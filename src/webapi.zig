@@ -1,7 +1,13 @@
-//! High-performance WebAssembly JavaScript bridge utilities and zero-global
-//! callback helpers.
+//! Type-safe handle-based access to JavaScript from Zig WebAssembly cores.
 //!
-//! Provides zero-allocation string extraction, compile-time tag name
+//! `webapi` builds on `zig-javascript-bridge` (`zjb`) to expose browser Web
+//! APIs and a pure-Zig WASI runtime to `wasm32-freestanding` and
+//! `wasm64-freestanding` cores. JavaScript objects are referenced via integer
+//! handles (`zjb.Handle` for dynamic objects released with `.release()`, and
+//! `zjb.ConstHandle` for memoized constants/globals) wrapped in type-safe Zig
+//! structs.
+//!
+//! Includes zero-allocation string extraction, compile-time tag name
 //! resolution, cryptographically secure pseudo-random number generator
 //! initialization via Web Crypto, singleton TextEncoder/TextDecoder caches,
 //! and context-bound callback wrappers (`boundFunction`, `boundEventListener`)

@@ -162,8 +162,23 @@ code {
   color: var(--muted);
 }
 
-.card p:last-child {
+.card p:last-child,
+.panel p:last-child {
   margin-bottom: 0;
+}
+
+.bullet-list {
+  margin: 0.75rem 0 0;
+  padding-left: 1.25rem;
+  color: var(--muted);
+}
+
+.bullet-list li + li {
+  margin-top: 0.45rem;
+}
+
+.bullet-list strong {
+  color: var(--text);
 }
 
 pre {
