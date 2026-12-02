@@ -16,23 +16,27 @@ const zjb = webapi.zjb;
 // 3. File-level struct members
 dav_root: []const u8,
 auth_header: ?[]const u8 = null,
+user_agent: ?[]const u8 = null,
 
 // 4. Options struct for init
 /// Initialization options for a `WebDAV` client handle.
 pub const Options = struct {
     dav_root: []const u8,
     auth_header: ?[]const u8 = null,
+    user_agent: ?[]const u8 = null,
 };
 
 // 5. init
-/// Creates a `WebDAV` client referencing borrowed `dav_root` and optional
-/// `Authorization` header slices.
+/// Creates a `WebDAV` client referencing borrowed `dav_root`, optional
+/// `Authorization` header, and optional `User-Agent` header slices.
 pub fn init(options: Options) WebDAV {
     std.debug.assert(options.dav_root.len > 0);
     if (options.auth_header) |h| std.debug.assert(h.len > 0);
+    if (options.user_agent) |ua| std.debug.assert(ua.len > 0);
     return .{
         .dav_root = options.dav_root,
         .auth_header = options.auth_header,
+        .user_agent = options.user_agent,
     };
 }
 
@@ -72,6 +76,7 @@ pub fn propfind(
     try request(alloc, url, .{
         .method = "PROPFIND",
         .auth_header = self.auth_header,
+        .user_agent = self.user_agent,
         .depth = @tagName(depth),
         .content_type = "application/xml; charset=utf-8",
         .body = propfind_xml_body,
@@ -500,6 +505,7 @@ pub const Depth = enum {
 pub const RequestOptions = struct {
     method: []const u8 = "GET",
     auth_header: ?[]const u8 = null,
+    user_agent: ?[]const u8 = null,
     depth: ?[]const u8 = null,
     content_type: ?[]const u8 = null,
     body: ?[]const u8 = null,
@@ -543,6 +549,7 @@ fn itemRequest(
     try request(alloc, url, .{
         .method = method,
         .auth_header = self.auth_header,
+        .user_agent = self.user_agent,
         .content_type = content_type,
         .body = body,
     }, Context, ctx, on_done);
@@ -566,6 +573,7 @@ fn MakeRequestContext(
 
         fn send(self: *@This(), url: []const u8, opts: RequestOptions) void {
             const has_hdrs = opts.auth_header != null or
+                opts.user_agent != null or
                 opts.depth != null or
                 opts.content_type != null;
             const hdrs: ?Fetch.Headers = if (has_hdrs)
@@ -576,6 +584,7 @@ fn MakeRequestContext(
 
             if (hdrs) |h| {
                 if (opts.auth_header) |a| h.set("Authorization", a);
+                if (opts.user_agent) |ua| h.set("User-Agent", ua);
                 if (opts.depth) |d| h.set("Depth", d);
                 if (opts.content_type) |ct| h.set("Content-Type", ct);
             }

@@ -1890,6 +1890,7 @@ test "webapi.WebDAV URL, paths, PROPFIND parsing, and Fetch dispatch" {
         const dav = WebDAV.init(.{
             .dav_root = dav_root,
             .auth_header = auth_hdr,
+            .user_agent = "zig-webapi-test/1.0",
         });
 
         const sample_xml =
