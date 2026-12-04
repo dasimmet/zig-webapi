@@ -75,6 +75,16 @@
     </section>
 
     <section class="panel">
+      <h2>WebGPU (<code>navigator.gpu</code> + WGSL)</h2>
+      <canvas id="webgpu-canvas" class="media-canvas" width="560" height="320" role="img" aria-label="WebGPU animated WGSL render pass canvas"></canvas>
+      <div class="row">
+        <button id="btn-webgpu-toggle" type="button">Pause Animation</button>
+        <button id="btn-webgpu-compute" type="button">Run Compute Shader</button>
+      </div>
+      <pre id="webgpu-output">Checking WebGPU support...</pre>
+    </section>
+
+    <section class="panel">
       <h2>DOM Input &amp; Keyboard Events</h2>
       <div class="row">
         <label for="text-input">Type here:</label>

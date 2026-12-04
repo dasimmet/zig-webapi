@@ -52,6 +52,7 @@ pub const WebAssembly = @import("WebAssembly.zig");
 pub const WebAudio = @import("WebAudio.zig");
 pub const WebDAV = @import("WebDAV.zig");
 pub const WebGL = @import("WebGL.zig");
+pub const WebGPU = @import("WebGPU.zig");
 pub const WebRTC = @import("WebRTC.zig");
 pub const WebSocket = @import("WebSocket.zig");
 pub const Worker = @import("Worker.zig");

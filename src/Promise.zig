@@ -137,12 +137,22 @@ pub fn Typed(comptime T: type) type {
             return .{ .promise = Promise.fromHandle(handle) };
         }
 
+        fn isSupportedType(comptime U: type) bool {
+            return switch (@typeInfo(U)) {
+                .void => true,
+                .int => U == i32 or U == i64,
+                .float => U == f32 or U == f64,
+                .@"struct" => @hasField(U, "handle"),
+                .optional => |opt| @typeInfo(opt.child) == .@"struct" and
+                    @hasField(opt.child, "handle"),
+                else => false,
+            };
+        }
+
         /// Reports whether the underlying `Promise` handle is null.
         pub fn isNull(self: @This()) bool {
             std.debug.assert(@sizeOf(@This()) == @sizeOf(Promise));
-            std.debug.assert(
-                T == void or T == i32 or @hasField(T, "handle"),
-            );
+            std.debug.assert(comptime isSupportedType(T));
             return self.promise.isNull();
         }
 
@@ -203,6 +213,13 @@ pub fn Typed(comptime T: type) type {
                             T,
                         );
                         okh(inner_ctx, code);
+                    } else if (@typeInfo(T) == .optional) {
+                        if (handle.isNull()) {
+                            okh(inner_ctx, null);
+                        } else {
+                            const Child = @typeInfo(T).optional.child;
+                            okh(inner_ctx, Child.fromHandle(handle));
+                        }
                     } else {
                         okh(inner_ctx, .fromHandle(handle));
                     }
@@ -220,9 +237,7 @@ pub fn Typed(comptime T: type) type {
         /// Releases the underlying JavaScript `Promise` handle.
         pub fn release(self: @This()) void {
             std.debug.assert(@sizeOf(@This()) == @sizeOf(Promise));
-            std.debug.assert(
-                T == void or T == i32 or @hasField(T, "handle"),
-            );
+            std.debug.assert(comptime isSupportedType(T));
             self.promise.release();
         }
     };

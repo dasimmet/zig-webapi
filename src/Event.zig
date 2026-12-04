@@ -13,6 +13,8 @@ pub const CloseEvent = @import("Event/CloseEvent.zig");
 pub const DragEvent = @import("Event/DragEvent.zig");
 pub const ErrorEvent = @import("Event/ErrorEvent.zig");
 pub const FocusEvent = @import("Event/FocusEvent.zig");
+pub const GPUUncapturedErrorEvent =
+    @import("Event/GPUUncapturedErrorEvent.zig");
 pub const HashChangeEvent = @import("Event/HashChangeEvent.zig");
 pub const InputEvent = @import("Event/InputEvent.zig");
 pub const KeyboardEvent = @import("Event/KeyboardEvent.zig");
@@ -217,6 +219,7 @@ pub fn EventFor(comptime event_name: []const u8) type {
         .{ "datachannel", RTCDataChannelEvent },
         .{ "addtrack", MediaStreamTrackEvent },
         .{ "removetrack", MediaStreamTrackEvent },
+        .{ "uncapturederror", GPUUncapturedErrorEvent },
     };
     inline for (mappings) |entry| {
         if (std.mem.eql(u8, event_name, entry[0])) return entry[1];

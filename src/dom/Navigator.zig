@@ -90,6 +90,20 @@ pub fn mediaDevices(self: Navigator) MediaDevices {
     return MediaDevices.fromHandle(h);
 }
 
+/// Returns the `WebGPU` (`GPU`) entrypoint from `navigator.gpu`, or `.null` if
+/// unsupported. Caller must `.release()` when non-null.
+/// https://developer.mozilla.org/en-US/docs/Web/API/Navigator/gpu
+pub fn gpu(self: Navigator) webapi.WebGPU {
+    std.debug.assert(!self.handle.isNull());
+    std.debug.assert(@backingInt(self.handle) != 0);
+    const h = self.handle.get("gpu", zjb.Handle);
+    if (h.isNull()) {
+        h.release();
+        return .null;
+    }
+    return webapi.WebGPU.fromHandle(h);
+}
+
 /// Returns true if `navigator.share` is defined on this `Navigator`.
 /// https://developer.mozilla.org/en-US/docs/Web/API/Navigator/share
 pub fn isShareSupported(self: Navigator) bool {

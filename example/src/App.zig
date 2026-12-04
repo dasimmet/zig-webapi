@@ -17,6 +17,7 @@ const VideoInputDemo = @import("VideoInputDemo.zig");
 const WasiDemo = @import("WasiDemo.zig");
 const WebAudioDemo = @import("WebAudioDemo.zig");
 const WebGLDemo = @import("WebGLDemo.zig");
+const WebGPUDemo = @import("WebGPUDemo.zig");
 const WorkerDemo = @import("WorkerDemo.zig");
 
 // 2. Shortcuts on imports
@@ -25,6 +26,7 @@ const dom = webapi.dom;
 
 // 3. File-level struct members
 webgl: WebGLDemo,
+webgpu: WebGPUDemo = .{},
 dom_events: DomEventsDemo,
 fetch_demo: FetchDemo,
 crypto: CryptoDemo,
@@ -74,6 +76,7 @@ pub fn start(self: *App) void {
     self.webgl.bind();
     self.webgl.updateBannerText(WebGLDemo.default_banner_text);
     self.webgl.rasterizeDice();
+    self.webgpu.bind();
 
     self.dom_events.bind(&self.webgl);
     self.fetch_demo.bind(&self.webgl);

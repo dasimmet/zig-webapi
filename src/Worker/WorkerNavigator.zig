@@ -82,6 +82,20 @@ pub fn locks(self: WorkerNavigator) zjb.Handle {
     return self.handle.get("locks", zjb.Handle);
 }
 
+/// Returns the `WebGPU` (`GPU`) entrypoint from `navigator.gpu`, or `.null` if
+/// unsupported in this Worker context. Caller must `.release()` when non-null.
+/// https://developer.mozilla.org/en-US/docs/Web/API/WorkerNavigator/gpu
+pub fn gpu(self: WorkerNavigator) webapi.WebGPU {
+    std.debug.assert(!self.handle.isNull());
+    std.debug.assert(@backingInt(self.handle) != 0);
+    const h = self.handle.get("gpu", zjb.Handle);
+    if (h.isNull()) {
+        h.release();
+        return .null;
+    }
+    return webapi.WebGPU.fromHandle(h);
+}
+
 // 8. Extra classes and constants
 
 // 9. Private declarations
