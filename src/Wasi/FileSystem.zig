@@ -217,6 +217,20 @@ pub fn getBaseDir(self: *const FileSystem, dirfd: i32) []const u8 {
     return "/";
 }
 
+/// Joins two POSIX path segments with `'/'` regardless of host OS separator.
+pub fn joinPosixAlloc(
+    allocator: std.mem.Allocator,
+    base: []const u8,
+    sub: []const u8,
+) ![]u8 {
+    if (base.len == 0) return allocator.dupe(u8, sub);
+    if (sub.len == 0) return allocator.dupe(u8, base);
+    return std.fmt.allocPrint(allocator, "{s}/{s}", .{
+        std.mem.trimEnd(u8, base, "/"),
+        std.mem.trimStart(u8, sub, "/"),
+    });
+}
+
 /// Joins `raw_subpath` onto `dirfd`'s base directory and normalizes it.
 pub fn resolveNormalizedPath(
     self: *const FileSystem,
@@ -224,9 +238,10 @@ pub fn resolveNormalizedPath(
     raw_subpath: []const u8,
 ) ![]u8 {
     const base_dir = self.getBaseDir(dirfd);
-    const full_path = try std.fs.path.join(
+    const full_path = try joinPosixAlloc(
         self.allocator,
-        &.{ base_dir, raw_subpath },
+        base_dir,
+        raw_subpath,
     );
     defer self.allocator.free(full_path);
 
@@ -859,9 +874,10 @@ pub fn mountTar(
     while (try it.next()) |file| {
         switch (file.kind) {
             .directory => {
-                const full_dir = try std.fs.path.join(
+                const full_dir = try joinPosixAlloc(
                     self.allocator,
-                    &.{ mount_prefix, file.name },
+                    mount_prefix,
+                    file.name,
                 );
                 defer self.allocator.free(full_dir);
                 const norm_dir = try self.normalizePath(full_dir);
@@ -875,9 +891,10 @@ pub fn mountTar(
                 }
             },
             .file => {
-                const full_path = try std.fs.path.join(
+                const full_path = try joinPosixAlloc(
                     self.allocator,
-                    &.{ mount_prefix, file.name },
+                    mount_prefix,
+                    file.name,
                 );
                 defer self.allocator.free(full_path);
 
@@ -1379,9 +1396,10 @@ fn resolvePreloadPrefix(
     const norm = if (preload_path[0] == '/')
         try self.normalizePath(preload_path)
     else blk: {
-        const joined = try std.fs.path.join(
+        const joined = try joinPosixAlloc(
             self.allocator,
-            &.{ dir_path, preload_path },
+            dir_path,
+            preload_path,
         );
         defer self.allocator.free(joined);
         break :blk try self.normalizePath(joined);

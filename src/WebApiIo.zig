@@ -33,12 +33,12 @@ db_name: ?[]const u8 = "webapi_fs",
 store_name: []const u8 = "files",
 base_origin: ?[]const u8 = null,
 instance: webapi.WebAssembly.Instance = .null,
-owns_instance: bool = false,
 sockets: std.AutoHashMapUnmanaged(i32, *HttpSocket) = .empty,
 hosts: std.ArrayList(HostMapping) = .empty,
 prefetched: std.ArrayList(PrefetchedEntry) = .empty,
 futex_waiters: std.ArrayList(*FutexWaiter) = .empty,
 mount_waiters: std.ArrayList(zjb.Handle) = .empty,
+jspi_waiters: std.ArrayList(zjb.Handle) = .empty,
 next_socket_id: i32 = FIRST_DYNAMIC_FD,
 next_host_index: u32 = 1,
 virtual_clock_offset_ns: i96 = 0,
@@ -46,10 +46,10 @@ prng_counter: u64 = 0x9E37_79B9_7F4A_7C15,
 cancel_pending: bool = false,
 cancel_protection: Io.CancelProtection = .unblocked,
 jspi_initialized: bool = false,
+jspi_in_flight: bool = false,
 jspi_depth: u32 = 0,
 jspi_suspend_slot: i32 = -1,
 jspi_promising_entry: zjb.Handle = .null,
-jspi_tail_promise: zjb.Handle = .null,
 jspi_stack: ?[]align(16) u8 = null,
 mock_fetch: ?MockFetchFn = null,
 mock_fetch_ctx: ?*anyopaque = null,
@@ -79,7 +79,7 @@ pub const Options = struct {
     /// Optional base origin URL (e.g. `"https://example.com"`) used to resolve
     /// requests targeting `"origin.local"` or relative paths.
     base_origin: ?[]const u8 = null,
-    /// Optional WASM instance providing `exports` and
+    /// Borrowed optional WASM instance providing `exports` and
     /// `__indirect_function_table` for JSPI suspension (auto-detected from
     /// `window.zjb.instance` if `.null`).
     instance: webapi.WebAssembly.Instance = .null,
@@ -101,17 +101,15 @@ pub fn init(self: *WebApiIo, options: Options) !void {
         .db_name = options.db_name,
         .store_name = options.store_name,
         .base_origin = options.base_origin,
-        .instance = if (!options.instance.isNull())
-            webapi.WebAssembly.Instance.fromHandle(
-                webapi.retainHandle(options.instance.handle),
-            )
-        else
-            .null,
-        .owns_instance = !options.instance.isNull(),
+        .instance = options.instance,
         .user_mount_cb = options.on_mount_ready,
         .user_mount_ctx = options.on_mount_ready_ctx,
     };
     errdefer self.deinit();
+
+    if (!options.instance.isNull()) {
+        self.ensureJspiInitialized();
+    }
 
     var default_preopen: [1]FileSystem.Preopen = undefined;
     const preopens: []const FileSystem.Preopen = if (options.preopens.len > 0)
@@ -152,6 +150,11 @@ pub fn deinit(self: *WebApiIo) void {
     }
     self.mount_waiters.deinit(self.gpa);
 
+    for (self.jspi_waiters.items) |resolve_h| {
+        if (!resolve_h.isNull()) resolve_h.release();
+    }
+    self.jspi_waiters.deinit(self.gpa);
+
     for (self.futex_waiters.items) |w| {
         w.deinit(self.gpa);
     }
@@ -177,17 +180,9 @@ pub fn deinit(self: *WebApiIo) void {
         self.jspi_promising_entry.release();
         self.jspi_promising_entry = .null;
     }
-    if (!self.jspi_tail_promise.isNull()) {
-        self.jspi_tail_promise.release();
-        self.jspi_tail_promise = .null;
-    }
     if (self.jspi_stack) |stack| {
         self.gpa.free(stack);
         self.jspi_stack = null;
-    }
-    if (self.owns_instance) {
-        self.instance.release();
-        self.owns_instance = false;
     }
 
     if (self.fs_initialized) {
@@ -335,15 +330,23 @@ pub fn callPromising(
         }
     };
 
-    if (is_wasm and self.isJspiSupported() and self.jspi_depth == 0) {
+    if (is_wasm and
+        self.isJspiSupported() and
+        self.jspi_depth == 0 and
+        !self.jspi_in_flight)
+    {
+        self.jspi_in_flight = true;
         const p = self.callJspiPromisingEntry(&Tramp.run, @ptrCast(ctx));
         if (!p.isNull()) {
-            if (!self.jspi_tail_promise.isNull()) {
-                self.jspi_tail_promise.release();
-            }
-            self.jspi_tail_promise = webapi.retainHandle(p);
+            Promise.fromHandle(p).thenFn(
+                WebApiIo,
+                self,
+                onJspiTaskSettled,
+                onJspiTaskSettled,
+            );
             return .fromHandle(p);
         }
+        self.jspi_in_flight = false;
     }
 
     const fallback = try self.gpa.create(FallbackRunContext);
@@ -355,8 +358,8 @@ pub fn callPromising(
 
     const gate_p: Promise.Typed(void) = if (is_wasm and
         self.isJspiSupported() and
-        !self.jspi_tail_promise.isNull())
-        .fromHandle(webapi.retainHandle(self.jspi_tail_promise))
+        self.jspi_in_flight)
+        self.waitJspiReady()
     else
         try self.waitMountsReady();
     defer gate_p.release();
@@ -372,12 +375,6 @@ pub fn callPromising(
     defer bound.release();
 
     const outer = prom_cls.new(.{bound});
-    if (is_wasm and self.isJspiSupported()) {
-        if (!self.jspi_tail_promise.isNull()) {
-            self.jspi_tail_promise.release();
-        }
-        self.jspi_tail_promise = webapi.retainHandle(outer);
-    }
     gate_p.thenFn(
         FallbackRunContext,
         fallback,
@@ -425,7 +422,7 @@ pub fn clearMockFetch(self: *WebApiIo) void {
 /// Provides a `std_options_cwd` implementation for `wasm32-freestanding` roots.
 pub fn freestandingCwd() Dir {
     return .{
-        .handle = if (Dir.Handle == void) {} else CWD_SENTINEL_FD,
+        .handle = fdToIoHandle(Dir.Handle, CWD_SENTINEL_FD),
     };
 }
 
@@ -958,12 +955,19 @@ const FallbackRunContext = struct {
             self.owner.isJspiSupported() and
             self.owner.jspi_depth == 0)
         {
+            self.owner.jspi_in_flight = true;
             const inner_p = self.owner.callJspiPromisingEntry(
                 self.tramp,
                 self.ctx_raw,
             );
             if (!inner_p.isNull()) {
                 defer inner_p.release();
+                Promise.fromHandle(inner_p).thenFn(
+                    WebApiIo,
+                    self.owner,
+                    onJspiTaskSettled,
+                    onJspiTaskSettled,
+                );
                 if (!self.resolve_h.isNull()) {
                     self.resolve_h.call(
                         "call",
@@ -976,6 +980,7 @@ const FallbackRunContext = struct {
                 self.owner.gpa.destroy(self);
                 return;
             }
+            self.owner.advanceJspiQueue();
         }
         self.tramp(self.ctx_raw, self.owner.io());
         if (!self.resolve_h.isNull()) {
@@ -1132,6 +1137,63 @@ fn fallbackExecutor(
     const ctx: *FallbackRunContext = @ptrFromInt(@as(usize, @bitCast(ctx_ptr)));
     ctx.resolve_h = resolve_h;
     ctx.reject_h = reject_h;
+}
+
+fn waitJspiReady(self: *WebApiIo) Promise.Typed(void) {
+    if (!self.jspi_in_flight) {
+        return .fromHandle(Promise.resolve(zjb.Handle.null).handle);
+    }
+
+    const prom_cls = zjb.global("Promise");
+    const exec_fn = zjb.fnHandle(
+        "webapi_io_jspi_wait_exec",
+        &jspiWaitExecutor,
+    );
+    const self_ptr: JsPtrInt = @bitCast(@intFromPtr(self));
+    const bound = exec_fn.call(
+        "bind",
+        .{ zjb.Handle.null, self_ptr },
+        zjb.Handle,
+    );
+    defer bound.release();
+
+    const p = prom_cls.new(.{bound});
+    std.debug.assert(!p.isNull());
+    return .fromHandle(p);
+}
+
+fn jspiWaitExecutor(
+    ctx_ptr: JsPtrInt,
+    resolve_h: zjb.Handle,
+    reject_h: zjb.Handle,
+) callconv(.c) void {
+    if (!reject_h.isNull()) reject_h.release();
+    const self: *WebApiIo = @ptrFromInt(@as(usize, @bitCast(ctx_ptr)));
+    if (!self.jspi_in_flight) {
+        resolve_h.call("call", .{ zjb.Handle.null, zjb.Handle.null }, void);
+        resolve_h.release();
+        return;
+    }
+    self.jspi_waiters.append(self.gpa, resolve_h) catch {
+        resolve_h.call("call", .{ zjb.Handle.null, zjb.Handle.null }, void);
+        resolve_h.release();
+    };
+}
+
+fn onJspiTaskSettled(self: *WebApiIo, _: zjb.Handle) void {
+    self.advanceJspiQueue();
+}
+
+fn advanceJspiQueue(self: *WebApiIo) void {
+    while (self.jspi_waiters.items.len > 0) {
+        const resolve_h = self.jspi_waiters.orderedRemove(0);
+        if (!resolve_h.isNull()) {
+            resolve_h.call("call", .{ zjb.Handle.null, zjb.Handle.null }, void);
+            resolve_h.release();
+            return;
+        }
+    }
+    self.jspi_in_flight = false;
 }
 
 fn storePrefetched(self: *WebApiIo, entry: PrefetchedEntry) !void {
@@ -1794,6 +1856,34 @@ fn setCwdInternal(self: *WebApiIo, raw_path: []const u8) !void {
     self.cwd_len = @intCast(norm.len);
 }
 
+fn fdToIoHandle(comptime H: type, fd: i32) H {
+    return switch (@typeInfo(H)) {
+        .void => {},
+        .int => @intCast(fd),
+        .pointer => blk: {
+            std.debug.assert(fd > 0);
+            break :blk @ptrFromInt((@as(usize, @intCast(fd)) << 1) | 1);
+        },
+        else => @compileError("unsupported std.Io handle type: " ++ @typeName(H)),
+    };
+}
+
+fn ioHandleToFd(handle: anytype, fallback: i32) i32 {
+    const H = @TypeOf(handle);
+    return switch (@typeInfo(H)) {
+        .void => fallback,
+        .int => @intCast(handle),
+        .pointer => blk: {
+            const addr = @intFromPtr(handle);
+            if ((addr & 1) == 0) break :blk fallback;
+            const decoded = addr >> 1;
+            if (decoded == 0 or decoded > std.math.maxInt(i32)) break :blk fallback;
+            break :blk @intCast(decoded);
+        },
+        else => fallback,
+    };
+}
+
 fn makeDirFromFd(self: *WebApiIo, fd: i32) Dir {
     if (Dir.Handle == void) {
         if (self.void_dir_len < MAX_VOID_HANDLES) {
@@ -1802,7 +1892,7 @@ fn makeDirFromFd(self: *WebApiIo, fd: i32) Dir {
         }
         return .{ .handle = {} };
     }
-    return .{ .handle = @intCast(fd) };
+    return .{ .handle = fdToIoHandle(Dir.Handle, fd) };
 }
 
 fn makeFileFromFd(self: *WebApiIo, fd: i32, nonblocking: bool) File {
@@ -1814,7 +1904,7 @@ fn makeFileFromFd(self: *WebApiIo, fd: i32, nonblocking: bool) File {
         return .{ .handle = {}, .flags = .{ .nonblocking = nonblocking } };
     }
     return .{
-        .handle = @intCast(fd),
+        .handle = fdToIoHandle(File.Handle, fd),
         .flags = .{ .nonblocking = nonblocking },
     };
 }
@@ -1826,10 +1916,10 @@ fn resolveDirFd(self: *const WebApiIo, dir: Dir) i32 {
         }
         return CWD_SENTINEL_FD;
     }
-    if (@TypeOf(dir.handle) == isize or @TypeOf(dir.handle) == i32) {
-        return @intCast(dir.handle);
+    if (!is_wasm and dir.handle == Dir.cwd().handle) {
+        return CWD_SENTINEL_FD;
     }
-    return CWD_SENTINEL_FD;
+    return ioHandleToFd(dir.handle, CWD_SENTINEL_FD);
 }
 
 fn resolveFileFd(self: *const WebApiIo, file: File) i32 {
@@ -1839,10 +1929,7 @@ fn resolveFileFd(self: *const WebApiIo, file: File) i32 {
         }
         return -1;
     }
-    if (@TypeOf(file.handle) == isize or @TypeOf(file.handle) == i32) {
-        return @intCast(file.handle);
-    }
-    return -1;
+    return ioHandleToFd(file.handle, -1);
 }
 
 fn getDirBasePath(self: *const WebApiIo, dir: Dir) ?[]const u8 {
@@ -1878,7 +1965,7 @@ fn resolveSubPath(
         return self.fs.normalizePath(sub_path) catch error.SystemResources;
     }
     const base = self.getDirBasePath(dir) orelse return error.FileNotFound;
-    const joined = std.fs.path.join(self.gpa, &.{ base, sub_path }) catch {
+    const joined = FileSystem.joinPosixAlloc(self.gpa, base, sub_path) catch {
         return error.SystemResources;
     };
     defer self.gpa.free(joined);
@@ -2009,7 +2096,9 @@ fn checkAncestorsAreDirs(
 
 fn makeInode(path: []const u8) File.INode {
     if (File.INode == void) return {};
-    return @intCast(std.hash.Wyhash.hash(0, path));
+    const U = @Int(.unsigned, @bitSizeOf(File.INode));
+    const truncated: U = @truncate(std.hash.Wyhash.hash(0, path));
+    return @bitCast(truncated);
 }
 
 fn makeNLink() File.NLink {
@@ -3353,7 +3442,7 @@ fn ioNetConnectIp(
         }
         return .{ .handle = {}, .address = address.* };
     }
-    return .{ .handle = @intCast(id), .address = address.* };
+    return .{ .handle = fdToIoHandle(net.Socket.Handle, id), .address = address.* };
 }
 
 fn resolveSocketId(self: *const WebApiIo, handle: net.Socket.Handle) i32 {
@@ -3363,10 +3452,7 @@ fn resolveSocketId(self: *const WebApiIo, handle: net.Socket.Handle) i32 {
         }
         return -1;
     }
-    if (@TypeOf(handle) == isize or @TypeOf(handle) == i32) {
-        return @intCast(handle);
-    }
-    return -1;
+    return ioHandleToFd(handle, -1);
 }
 
 fn ioNetWriteFile(
