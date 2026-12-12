@@ -4,8 +4,8 @@
     .fingerprint = 0x355c5a72c489077e,
     .dependencies = .{
         .javascript_bridge = .{
-            .url = "git+https://github.com/dasimmet/zig-javascript-bridge.git#daa451d0cc28650046b00e09ad9242bf46281eca",
-            .hash = "javascript_bridge-0.0.0-E-FZAWT4AAD-I1nKIpdEhjzgxJdnpWqrw0nAD1gkZhX5",
+            .url = "git+https://github.com/dasimmet/zig-javascript-bridge.git#48ef813cc428e07f9818a363134394e2bc71db31",
+            .hash = "javascript_bridge-0.0.0-E-FZAWT4AAAzQ0hSN2kz5h1ZX7CT9Y__y3d2NVQTKNhU",
         },
     },
     .minimum_zig_version = "0.17.1",
