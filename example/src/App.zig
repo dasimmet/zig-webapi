@@ -80,9 +80,9 @@ pub fn start(self: *App) void {
 
     self.dom_events.bind(&self.webgl);
     self.fetch_demo.bind(&self.webgl);
-    self.crypto.bind();
+    self.crypto.bind(&self.dom_events);
     self.wasi.bind();
-    self.worker.bind();
+    self.worker.bind(&self.dom_events);
     self.web_audio.bind();
     self.audio_input.bind();
     self.video_input.bind();

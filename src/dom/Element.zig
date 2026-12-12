@@ -333,6 +333,25 @@ pub fn getValueAlloc(
     return try webapi.stringFromHandleAlloc(allocator, val_h);
 }
 
+/// Reads the element's `value` property into `list`, reusing its backing
+/// capacity across calls, or returns null if unset.
+pub fn getValueIntoArrayList(
+    self: Element,
+    allocator: std.mem.Allocator,
+    list: *std.ArrayList(u8),
+) !?[]u8 {
+    std.debug.assert(!self.handle.isNull());
+    std.debug.assert(@backingInt(self.handle) != 0);
+    const val_h = self.handle.get("value", zjb.Handle);
+    if (val_h.isNull()) {
+        val_h.release();
+        list.clearRetainingCapacity();
+        return null;
+    }
+    defer val_h.release();
+    return try webapi.stringFromHandleIntoArrayList(allocator, list, val_h);
+}
+
 /// Sets the element's `value` property to `val`.
 pub fn setValue(self: Element, val: []const u8) void {
     std.debug.assert(!self.handle.isNull());

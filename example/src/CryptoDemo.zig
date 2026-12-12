@@ -14,10 +14,12 @@ const zjb = webapi.zjb;
 
 // 3. File-level struct members
 allocator: std.mem.Allocator,
+dom_events: ?*DomEventsDemo = null,
 
 // 7. Public functions
 /// Attaches `#btn-crypto-uuid` and `#btn-crypto-digest` click listeners.
-pub fn bind(self: *CryptoDemo) void {
+pub fn bind(self: *CryptoDemo, dom_events: *DomEventsDemo) void {
+    self.dom_events = dom_events;
     const doc = dom.document();
     if (doc.getElementById("btn-crypto-uuid")) |btn| {
         defer btn.release();
@@ -74,13 +76,12 @@ fn onCryptoDigestClick(self: *CryptoDemo, _: Event.PointerEvent) void {
         return;
     }
 
-    const input = DomEventsDemo.readInputOrFallback(
-        self.allocator,
-        "hello from zig-webapi",
-    );
-    defer input.deinit(self.allocator);
+    const text = if (self.dom_events) |de|
+        de.readInputOrFallback("hello from zig-webapi")
+    else
+        "hello from zig-webapi";
 
-    const digest_p = subtle.digest(.@"SHA-256", input.text);
+    const digest_p = subtle.digest(.@"SHA-256", text);
     defer digest_p.release();
     digest_p.thenFn(CryptoDemo, self, onCryptoDigestDone, onCryptoError);
 }

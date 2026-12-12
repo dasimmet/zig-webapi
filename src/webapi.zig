@@ -155,6 +155,27 @@ pub fn stringFromHandleAlloc(
     return stringFromHandle(h, buf);
 }
 
+/// Encodes a JavaScript string handle `h` to UTF-8 and writes the bytes into
+/// `list`, reusing its backing capacity across calls. Returns the written slice.
+pub fn stringFromHandleIntoArrayList(
+    allocator: std.mem.Allocator,
+    list: *std.ArrayList(u8),
+    h: zjb.Handle,
+) ![]u8 {
+    list.clearRetainingCapacity();
+    if (h.isNull()) return list.items;
+    const encoded = codec.encode(h);
+    defer encoded.release();
+    const len = encoded.get("length", i32);
+    if (len <= 0) return list.items;
+    const ulen: usize = @intCast(len);
+    try list.resize(allocator, ulen);
+    const view = zjb.u8ArrayView(list.items);
+    defer view.release();
+    view.call("set", .{encoded}, void);
+    return list.items;
+}
+
 /// Concatenates multiple JavaScript string handles in `h_arr` into a single
 /// caller-provided buffer `buf` without heap allocations. Returns the slice.
 pub fn stringFromHandles(h_arr: []const zjb.Handle, buf: []u8) []u8 {

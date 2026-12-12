@@ -12,11 +12,13 @@ const Event = webapi.Event;
 
 // 3. File-level struct members
 allocator: std.mem.Allocator,
+dom_events: ?*DomEventsDemo = null,
 worker: webapi.Worker = .null,
 
 // 7. Public functions
 /// Attaches `#btn-worker-send` and `#btn-worker-terminate` click listeners.
-pub fn bind(self: *WorkerDemo) void {
+pub fn bind(self: *WorkerDemo, dom_events: *DomEventsDemo) void {
+    self.dom_events = dom_events;
     const doc = dom.document();
     if (doc.getElementById("btn-worker-send")) |btn| {
         defer btn.release();
@@ -53,13 +55,12 @@ fn onWorkerSendClick(self: *WorkerDemo, _: Event.PointerEvent) void {
         dom.document().setElemText("worker-output", "Starting worker.wasm...");
     }
 
-    const input = DomEventsDemo.readInputOrFallback(
-        self.allocator,
-        "hello from main thread",
-    );
-    defer input.deinit(self.allocator);
+    const text = if (self.dom_events) |de|
+        de.readInputOrFallback("hello from main thread")
+    else
+        "hello from main thread";
 
-    self.worker.postText(input.text);
+    self.worker.postText(text);
 }
 
 fn onWorkerTerminateClick(self: *WorkerDemo, _: Event.PointerEvent) void {

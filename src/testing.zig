@@ -500,6 +500,38 @@ test "webapi.dom wrappers release handles without leaks" {
         _ = mqle.matches();
         _ = mqle.media(&str_buf);
 
+        const ie = webapi.Event.InputEvent.fromEvent(ev);
+        _ = ie.data(&str_buf);
+        if (try ie.dataAlloc(std.testing.allocator)) |idata| {
+            if (idata.len > 0) std.testing.allocator.free(idata);
+        }
+        var into_list: std.ArrayList(u8) = .empty;
+        defer into_list.deinit(std.testing.allocator);
+        _ = try ie.dataInto(std.testing.allocator, &into_list);
+
+        const s_long = zjb.string("hello-into");
+        defer s_long.release();
+        try std.testing.expectEqualStrings(
+            "hello-into",
+            try webapi.stringFromHandleIntoArrayList(
+                std.testing.allocator,
+                &into_list,
+                s_long,
+            ),
+        );
+        const s_short = zjb.string("hi");
+        defer s_short.release();
+        try std.testing.expectEqualStrings(
+            "hi",
+            try webapi.stringFromHandleIntoArrayList(
+                std.testing.allocator,
+                &into_list,
+                s_short,
+            ),
+        );
+        _ = ie.inputType(&str_buf);
+        _ = ie.isComposing();
+
         const ev_ns = webapi.Event;
         try std.testing.expect(
             ev_ns.EventFor("keydown") == ev_ns.KeyboardEvent,
@@ -520,6 +552,9 @@ test "webapi.dom wrappers release handles without leaks" {
         const el_h = Mock.allocHandle("mock_el");
         const el = dom.Element.fromHandle(el_h);
         defer el.release();
+        var val_list: std.ArrayList(u8) = .empty;
+        defer val_list.deinit(std.testing.allocator);
+        _ = try el.getValueIntoArrayList(std.testing.allocator, &val_list);
         const st = el.style();
         defer st.release();
         st.setProperty("cursor", "text");

@@ -68,6 +68,40 @@ pub fn data(self: InputEvent, buf: []u8) ?[]const u8 {
     return webapi.stringFromHandle(data_h, buf);
 }
 
+/// Allocates and returns the inserted characters (`event.data`), or null if none.
+/// https://developer.mozilla.org/en-US/docs/Web/API/InputEvent/data
+pub fn dataAlloc(
+    self: InputEvent,
+    allocator: std.mem.Allocator,
+) !?[]u8 {
+    std.debug.assert(!self.handle.isNull());
+    std.debug.assert(@backingInt(self.handle) != 0);
+    const data_h = self.handle.get("data", zjb.Handle);
+    defer data_h.release();
+    if (data_h.isNull()) return null;
+    return try webapi.stringFromHandleAlloc(allocator, data_h);
+}
+
+/// Reads `event.data` into `list`, reusing its backing capacity across calls,
+/// or returns null if none.
+/// https://developer.mozilla.org/en-US/docs/Web/API/InputEvent/data
+pub fn dataInto(
+    self: InputEvent,
+    allocator: std.mem.Allocator,
+    list: *std.ArrayList(u8),
+) !?[]u8 {
+    std.debug.assert(!self.handle.isNull());
+    std.debug.assert(@backingInt(self.handle) != 0);
+    const data_h = self.handle.get("data", zjb.Handle);
+    if (data_h.isNull()) {
+        data_h.release();
+        list.clearRetainingCapacity();
+        return null;
+    }
+    defer data_h.release();
+    return try webapi.stringFromHandleIntoArrayList(allocator, list, data_h);
+}
+
 /// Copies the type of change for editable content into `buf`.
 /// https://developer.mozilla.org/en-US/docs/Web/API/InputEvent/inputType
 pub fn inputType(self: InputEvent, buf: []u8) []const u8 {
