@@ -243,6 +243,123 @@ pub fn bytesFromHandle(
     dst_view.call("set", .{src_view}, void);
 }
 
+fn arrayBufferSliceView(buffer_h: zjb.Handle, offset: usize, len: usize) zjb.Handle {
+    std.debug.assert(!buffer_h.isNull());
+    return zjb.global("Uint8Array").new(.{
+        buffer_h,
+        @as(f64, @floatFromInt(offset)),
+        @as(f64, @floatFromInt(len)),
+    });
+}
+
+/// Copies `dst.len` bytes from a JS `ArrayBuffer` (or `SharedArrayBuffer`)
+/// `buffer_h` starting at `offset` directly into `dst` without creating an
+/// intermediate JS copy.
+pub fn bytesFromArrayBuffer(
+    dst: []u8,
+    buffer_h: zjb.Handle,
+    offset: usize,
+) !void {
+    if (buffer_h.isNull()) return error.NullHandle;
+    if (dst.len == 0) return;
+    std.debug.assert(@intFromPtr(dst.ptr) != 0);
+
+    const src_view = arrayBufferSliceView(buffer_h, offset, dst.len);
+    defer src_view.release();
+
+    const dst_view = zjb.u8ArrayView(dst);
+    defer dst_view.release();
+
+    dst_view.call("set", .{src_view}, void);
+}
+
+/// Allocates a slice of `len` bytes and copies `len` bytes from a JS
+/// `ArrayBuffer` (or `SharedArrayBuffer`) `buffer_h` starting at `offset`.
+pub fn bytesFromArrayBufferAlloc(
+    allocator: std.mem.Allocator,
+    buffer_h: zjb.Handle,
+    offset: usize,
+    len: usize,
+) ![]u8 {
+    if (buffer_h.isNull()) return error.NullHandle;
+    if (len == 0) return try allocator.alloc(u8, 0);
+
+    const out = try allocator.alloc(u8, len);
+    errdefer allocator.free(out);
+    try bytesFromArrayBuffer(out, buffer_h, offset);
+    return out;
+}
+
+/// Reads a NUL-terminated byte string from a JS `ArrayBuffer` (or
+/// `SharedArrayBuffer`) `buffer_h` starting at `offset` into an allocated slice
+/// (excluding the NUL byte).
+pub fn cStringFromArrayBufferAlloc(
+    allocator: std.mem.Allocator,
+    buffer_h: zjb.Handle,
+    offset: usize,
+) ![]u8 {
+    if (buffer_h.isNull()) return error.NullHandle;
+
+    const view = zjb.global("Uint8Array").new(.{
+        buffer_h,
+        @as(f64, @floatFromInt(offset)),
+    });
+    defer view.release();
+    const len = view.call("indexOf", .{@as(i32, 0)}, i32);
+    if (len <= 0) return try allocator.alloc(u8, 0);
+    return bytesFromArrayBufferAlloc(allocator, buffer_h, offset, @intCast(len));
+}
+
+/// Writes `src` bytes into a JS `ArrayBuffer` (or `SharedArrayBuffer`)
+/// `buffer_h` starting at `offset`.
+pub fn writeBytesToArrayBuffer(
+    buffer_h: zjb.Handle,
+    offset: usize,
+    src: []const u8,
+) !void {
+    if (buffer_h.isNull()) return error.NullHandle;
+    if (src.len == 0) return;
+    std.debug.assert(@intFromPtr(src.ptr) != 0);
+
+    const dst_view = arrayBufferSliceView(buffer_h, offset, src.len);
+    defer dst_view.release();
+
+    const src_view = zjb.u8ArrayView(src);
+    defer src_view.release();
+
+    dst_view.call("set", .{src_view}, void);
+}
+
+/// Copies `len` bytes from a JS array-like byte view handle `src_h` into a JS
+/// `ArrayBuffer` `buffer_h` starting at `offset`.
+pub fn writeHandleToArrayBuffer(
+    buffer_h: zjb.Handle,
+    offset: usize,
+    len: usize,
+    src_h: zjb.Handle,
+) !void {
+    if (buffer_h.isNull() or src_h.isNull()) return error.NullHandle;
+    if (len == 0) return;
+
+    const dst_view = arrayBufferSliceView(buffer_h, offset, len);
+    defer dst_view.release();
+
+    dst_view.call("set", .{src_h}, void);
+}
+
+/// Writes a single byte `value` into a JS `ArrayBuffer` `buffer_h` at `offset`.
+pub fn writeByteToArrayBuffer(
+    buffer_h: zjb.Handle,
+    offset: usize,
+    value: u8,
+) !void {
+    if (buffer_h.isNull()) return error.NullHandle;
+
+    const dst_view = arrayBufferSliceView(buffer_h, offset, 1);
+    defer dst_view.release();
+    dst_view.indexSet(@as(i32, 0), @as(i32, value));
+}
+
 /// Creates a JavaScript callback function bound to a specific context pointer
 /// `ctx`. When called from JavaScript, the shared callback dispatcher invokes
 /// an internal per-type trampoline that unpacks `ctx` and calls `f`, releasing

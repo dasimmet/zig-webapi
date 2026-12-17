@@ -3266,3 +3266,72 @@ test "webapi.WebGPU, Navigator.gpu, WorkerNavigator.gpu, and GPUUncapturedErrorE
     }
     try Mock.assertNoHandleLeaks();
 }
+
+test "webapi ArrayBuffer slice helpers and WebAssembly.Memory byte API" {
+    Mock.reset();
+    {
+        const allocator = std.testing.allocator;
+        const ab = Mock.allocHandle("ArrayBuffer");
+        defer ab.release();
+
+        var out: [8]u8 = @splat(0);
+        try webapi.bytesFromArrayBuffer(&out, ab, 4);
+        try webapi.bytesFromArrayBuffer(out[0..0], ab, 0);
+
+        const slice = try webapi.bytesFromArrayBufferAlloc(allocator, ab, 4, 8);
+        defer allocator.free(slice);
+        try std.testing.expectEqual(@as(usize, 8), slice.len);
+
+        const empty = try webapi.bytesFromArrayBufferAlloc(allocator, ab, 0, 0);
+        defer allocator.free(empty);
+        try std.testing.expectEqual(@as(usize, 0), empty.len);
+
+        const cstr = try webapi.cStringFromArrayBufferAlloc(allocator, ab, 0);
+        defer allocator.free(cstr);
+
+        const src_h = Mock.allocHandle("Uint8Array");
+        defer src_h.release();
+        try webapi.writeBytesToArrayBuffer(ab, 12, "hello");
+        try webapi.writeBytesToArrayBuffer(ab, 0, "");
+        try webapi.writeHandleToArrayBuffer(ab, 12, 4, src_h);
+        try webapi.writeHandleToArrayBuffer(ab, 12, 0, src_h);
+        try webapi.writeByteToArrayBuffer(ab, 16, 0x42);
+
+        try std.testing.expectError(
+            error.NullHandle,
+            webapi.bytesFromArrayBuffer(&out, .null, 0),
+        );
+        try std.testing.expectError(
+            error.NullHandle,
+            webapi.bytesFromArrayBufferAlloc(allocator, .null, 0, 4),
+        );
+        try std.testing.expectError(
+            error.NullHandle,
+            webapi.writeBytesToArrayBuffer(.null, 0, "abc"),
+        );
+        try std.testing.expectError(
+            error.NullHandle,
+            webapi.writeHandleToArrayBuffer(.null, 0, 1, src_h),
+        );
+        try std.testing.expectError(
+            error.NullHandle,
+            webapi.writeByteToArrayBuffer(.null, 0, 0),
+        );
+
+        const mem = webapi.WebAssembly.Memory.fromHandle(Mock.allocHandle("WebAssembly.Memory"));
+        defer mem.release();
+        try mem.writeBytes(32, "world");
+        try mem.writeByte(37, 0);
+        try mem.writeHandle(40, 4, src_h);
+        try mem.readBytes(32, out[0..5]);
+        const mem_alloc = try mem.readBytesAlloc(allocator, 32, 5);
+        defer allocator.free(mem_alloc);
+        const mem_cstr = try mem.readCStringAlloc(allocator, 32);
+        defer allocator.free(mem_cstr);
+
+        const null_mem = webapi.WebAssembly.Memory.null;
+        try std.testing.expectError(error.NullHandle, null_mem.readBytes(0, &out));
+        try std.testing.expectError(error.NullHandle, null_mem.writeByte(0, 1));
+    }
+    try Mock.assertNoHandleLeaks();
+}

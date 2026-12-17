@@ -170,6 +170,72 @@ pub const Memory = struct {
         std.debug.assert(pages >= 0);
         return self.handle.call("grow", .{pages}, i32);
     }
+
+    /// Reads `dst.len` bytes from linear memory starting at `offset` into `dst`.
+    pub fn readBytes(self: Memory, offset: usize, dst: []u8) !void {
+        if (self.handle.isNull()) return error.NullHandle;
+        if (dst.len == 0) return;
+        const buf = self.buffer();
+        defer buf.release();
+        return webapi.bytesFromArrayBuffer(dst, buf, offset);
+    }
+
+    /// Allocates and reads `len` bytes from linear memory starting at `offset`.
+    pub fn readBytesAlloc(
+        self: Memory,
+        allocator: std.mem.Allocator,
+        offset: usize,
+        len: usize,
+    ) ![]u8 {
+        if (self.handle.isNull()) return error.NullHandle;
+        if (len == 0) return try allocator.alloc(u8, 0);
+        const buf = self.buffer();
+        defer buf.release();
+        return webapi.bytesFromArrayBufferAlloc(allocator, buf, offset, len);
+    }
+
+    /// Reads a NUL-terminated string from linear memory starting at `offset`.
+    pub fn readCStringAlloc(
+        self: Memory,
+        allocator: std.mem.Allocator,
+        offset: usize,
+    ) ![]u8 {
+        if (self.handle.isNull()) return error.NullHandle;
+        const buf = self.buffer();
+        defer buf.release();
+        return webapi.cStringFromArrayBufferAlloc(allocator, buf, offset);
+    }
+
+    /// Writes `src` bytes into linear memory starting at `offset`.
+    pub fn writeBytes(self: Memory, offset: usize, src: []const u8) !void {
+        if (self.handle.isNull()) return error.NullHandle;
+        if (src.len == 0) return;
+        const buf = self.buffer();
+        defer buf.release();
+        return webapi.writeBytesToArrayBuffer(buf, offset, src);
+    }
+
+    /// Copies `len` bytes from a JS byte view handle `src_h` into linear memory at `offset`.
+    pub fn writeHandle(
+        self: Memory,
+        offset: usize,
+        len: usize,
+        src_h: zjb.Handle,
+    ) !void {
+        if (self.handle.isNull()) return error.NullHandle;
+        if (len == 0) return;
+        const buf = self.buffer();
+        defer buf.release();
+        return webapi.writeHandleToArrayBuffer(buf, offset, len, src_h);
+    }
+
+    /// Writes a single byte `value` into linear memory at `offset`.
+    pub fn writeByte(self: Memory, offset: usize, value: u8) !void {
+        if (self.handle.isNull()) return error.NullHandle;
+        const buf = self.buffer();
+        defer buf.release();
+        return webapi.writeByteToArrayBuffer(buf, offset, value);
+    }
 };
 
 /// Represents a compiled WebAssembly module.

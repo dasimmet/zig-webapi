@@ -742,30 +742,14 @@ fn writeTargetBytes(self: *Wasi, dest_ptr: i32, data: []const u8) void {
     if (data.len == 0) return;
     const buf = self.getTargetBuffer();
     defer buf.release();
-    const src_view = zjb.u8ArrayView(data);
-    defer src_view.release();
-    const target_view = zjb.global("Uint8Array").new(.{
-        buf,
-        dest_ptr,
-        @as(i32, @intCast(data.len)),
-    });
-    defer target_view.release();
-    target_view.call("set", .{src_view}, void);
+    webapi.writeBytesToArrayBuffer(buf, @intCast(@as(u32, @bitCast(dest_ptr))), data) catch {};
 }
 
 fn readTargetBytes(self: *Wasi, src_ptr: i32, dest: []u8) void {
     if (dest.len == 0) return;
     const buf = self.getTargetBuffer();
     defer buf.release();
-    const dest_view = zjb.u8ArrayView(dest);
-    defer dest_view.release();
-    const target_view = zjb.global("Uint8Array").new(.{
-        buf,
-        src_ptr,
-        @as(i32, @intCast(dest.len)),
-    });
-    defer target_view.release();
-    dest_view.call("set", .{target_view}, void);
+    webapi.bytesFromArrayBuffer(dest, buf, @intCast(@as(u32, @bitCast(src_ptr)))) catch {};
 }
 
 // =========================================================================
