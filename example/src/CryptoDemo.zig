@@ -87,7 +87,7 @@ fn onCryptoDigestClick(self: *CryptoDemo, _: Event.PointerEvent) void {
 }
 
 fn onCryptoDigestDone(self: *CryptoDemo, buf_h: zjb.Handle) void {
-    const bytes = webapi.bytesFromHandleAlloc(self.allocator, buf_h) catch {
+    const bytes = webapi.Uint8Array.bytesFromHandleAlloc(self.allocator, buf_h) catch {
         dom.document().setElemText("crypto-output", "Failed to read digest bytes.");
         return;
     };

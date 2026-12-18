@@ -42,10 +42,10 @@ pub fn fromBytes(data: []const u8, options: ?Options) Blob {
     std.debug.assert(@intFromPtr(data.ptr) != 0 or data.len == 0);
     std.debug.assert(data.len <= 1024 * 1024 * 512);
 
-    const bytes_view = zjb.u8ArrayView(data);
+    const bytes_view = webapi.Uint8Array.viewOf(data);
     defer bytes_view.release();
 
-    const parts = zjb.global("Array").new(.{bytes_view});
+    const parts = zjb.global("Array").new(.{bytes_view.handle});
     defer parts.release();
     return init(parts, options);
 }

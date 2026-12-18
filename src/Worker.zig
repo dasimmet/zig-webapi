@@ -100,9 +100,9 @@ pub fn postText(self: Worker, text: []const u8) void {
 pub fn postBytes(self: Worker, data: []const u8) void {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(@intFromPtr(data.ptr) != 0 or data.len == 0);
-    const standalone = webapi.createStandaloneUint8Array(data);
+    const standalone = webapi.Uint8Array.fromBytes(data);
     defer standalone.release();
-    self.postMessage(standalone);
+    self.postMessage(standalone.handle);
 }
 
 /// Immediately terminates the worker without letting pending operations finish.

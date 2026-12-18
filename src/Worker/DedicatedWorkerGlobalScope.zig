@@ -105,9 +105,9 @@ pub fn postText(self: DedicatedWorkerGlobalScope, text: []const u8) void {
 pub fn postBytes(self: DedicatedWorkerGlobalScope, data: []const u8) void {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(@intFromPtr(data.ptr) != 0 or data.len == 0);
-    const standalone = webapi.createStandaloneUint8Array(data);
+    const standalone = webapi.Uint8Array.fromBytes(data);
     defer standalone.release();
-    self.postMessage(standalone);
+    self.postMessage(standalone.handle);
 }
 
 /// Synchronously imports a classic script URL into the worker scope.

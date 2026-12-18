@@ -326,7 +326,7 @@ pub fn getDataAlloc(
     defer text_h.release();
     const enc = webapi.codec.encode(text_h);
     defer enc.release();
-    return try webapi.bytesFromHandleAlloc(allocator, enc);
+    return try webapi.Uint8Array.bytesFromHandleAlloc(allocator, enc);
 }
 
 /// Sets drag/clipboard data for MIME `format` to `data`.

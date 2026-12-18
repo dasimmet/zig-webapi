@@ -337,9 +337,9 @@ pub fn bufferData(
     data: []const u8,
     usage: i32,
 ) void {
-    const view = zjb.u8ArrayView(data);
+    const view = webapi.Uint8Array.viewOf(data);
     defer view.release();
-    self.handle.call("bufferData", .{ target, view, usage }, void);
+    self.handle.call("bufferData", .{ target, view.handle, usage }, void);
 }
 
 // Texture Management
@@ -415,7 +415,7 @@ pub fn texImage2D(
     @"type": i32,
     pixels: []const u8,
 ) void {
-    const u8_view = zjb.u8ArrayView(pixels);
+    const u8_view = webapi.Uint8Array.viewOf(pixels);
     defer u8_view.release();
     self.handle.call("texImage2D", .{
         target,
@@ -426,7 +426,7 @@ pub fn texImage2D(
         border,
         format,
         @"type",
-        u8_view,
+        u8_view.handle,
     }, void);
 }
 
@@ -443,7 +443,7 @@ pub fn texSubImage2D(
     @"type": i32,
     pixels: []const u8,
 ) void {
-    const u8_view = zjb.u8ArrayView(pixels);
+    const u8_view = webapi.Uint8Array.viewOf(pixels);
     defer u8_view.release();
     self.handle.call("texSubImage2D", .{
         target,
@@ -454,7 +454,7 @@ pub fn texSubImage2D(
         height,
         format,
         @"type",
-        u8_view,
+        u8_view.handle,
     }, void);
 }
 
@@ -883,13 +883,13 @@ pub fn uniformMatrix4fv(
 pub fn uploadMat4(self: WebGL, location: UniformLocation, mat: [16]f32) void {
     const bytes: []const u8 = std.mem.sliceAsBytes(&mat);
 
-    const u8_view = zjb.u8ArrayView(bytes);
+    const u8_view = webapi.Uint8Array.viewOf(bytes);
     defer u8_view.release();
-    const buf_h = u8_view.get("buffer", zjb.Handle);
+    const buf_h = u8_view.buffer();
     defer buf_h.release();
     const f32_arr = zjb.global("Float32Array").new(.{
         buf_h,
-        u8_view.get("byteOffset", i32),
+        @as(i32, @intCast(u8_view.byteOffset())),
         16,
     });
     defer f32_arr.release();

@@ -3335,3 +3335,71 @@ test "webapi ArrayBuffer slice helpers and WebAssembly.Memory byte API" {
     }
     try Mock.assertNoHandleLeaks();
 }
+
+test "webapi.Uint8Array constructors, views, indexing, and byte helpers without handle leaks" {
+    Mock.reset();
+    {
+        const allocator = std.testing.allocator;
+        const Uint8Array = webapi.Uint8Array;
+
+        try std.testing.expect(Uint8Array.null.isNull());
+        _ = Uint8Array.isSupported();
+
+        const empty = Uint8Array.init(0);
+        defer empty.release();
+        try std.testing.expect(!empty.isNull());
+
+        const standalone = Uint8Array.fromBytes("hello-uint8");
+        defer standalone.release();
+        _ = standalone.length();
+        _ = standalone.byteLength();
+        _ = standalone.byteOffset();
+        const buf_h = standalone.buffer();
+        defer buf_h.release();
+
+        standalone.indexSet(0, 0x7f);
+        _ = standalone.indexGet(0);
+        _ = standalone.indexOf('e');
+        standalone.setWithOffset(buf_h, 0);
+
+        const sub = standalone.subarray(1, 5);
+        sub.release();
+        const sub_open = standalone.subarray(2, null);
+        sub_open.release();
+
+        const sliced = standalone.slice(0, 4);
+        sliced.release();
+        const sliced_open = standalone.slice(1, null);
+        sliced_open.release();
+
+        var dst: [5]u8 = @splat(0);
+        standalone.copyTo(&dst);
+        standalone.setBytes("world");
+
+        const view = Uint8Array.viewOf("sync-view");
+        defer view.release();
+
+        const ab = Mock.allocHandle("ArrayBuffer");
+        defer ab.release();
+
+        const ab_view = Uint8Array.fromArrayBuffer(ab);
+        defer ab_view.release();
+        const ab_off = Uint8Array.fromArrayBufferOffset(ab, 4);
+        defer ab_off.release();
+        const ab_slice = Uint8Array.fromArrayBufferSlice(ab, 4, 8);
+        defer ab_slice.release();
+
+        try Uint8Array.bytesFromHandle(&dst, ab);
+        try std.testing.expectError(
+            error.NullHandle,
+            Uint8Array.bytesFromHandle(&dst, .null),
+        );
+        const copied = try Uint8Array.bytesFromHandleAlloc(allocator, ab);
+        defer allocator.free(copied);
+        try std.testing.expectError(
+            error.NullHandle,
+            Uint8Array.bytesFromHandleAlloc(allocator, .null),
+        );
+    }
+    try Mock.assertNoHandleLeaks();
+}

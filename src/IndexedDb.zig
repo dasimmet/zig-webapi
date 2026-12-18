@@ -61,7 +61,7 @@ pub const ObjectStore = struct {
         defer if (has_data_field) data_h.release();
 
         const target_h = if (has_data_field) data_h else val_h;
-        const bytes = webapi.bytesFromHandleAlloc(
+        const bytes = webapi.Uint8Array.bytesFromHandleAlloc(
             allocator,
             target_h,
         ) catch return null;
@@ -134,7 +134,7 @@ pub const ObjectStore = struct {
         const key_s = zjb.string(key);
         defer key_s.release();
 
-        const standalone = createStandaloneUint8Array(data);
+        const standalone = webapi.Uint8Array.fromBytes(data);
         defer standalone.release();
 
         const obj = zjb.global("Object").new(.{});
@@ -142,7 +142,7 @@ pub const ObjectStore = struct {
 
         const lo: i32 = @bitCast(@as(u32, @truncate(mtime)));
         const hi: i32 = @bitCast(@as(u32, @truncate(mtime >> 32)));
-        obj.set("data", standalone);
+        obj.set("data", standalone.handle);
         obj.set("mtime_lo", lo);
         obj.set("mtime_hi", hi);
 
@@ -163,12 +163,12 @@ pub const ObjectStore = struct {
         const key_s = zjb.string(key);
         defer key_s.release();
 
-        const standalone = createStandaloneUint8Array(data);
+        const standalone = webapi.Uint8Array.fromBytes(data);
         defer standalone.release();
 
         const req = self.handle.call(
             "put",
-            .{ standalone, key_s },
+            .{ standalone.handle, key_s },
             zjb.Handle,
         );
         if (!req.isNull()) req.release();
@@ -566,7 +566,7 @@ fn BatchLoadHandler(comptime Ctx: type) type {
                     var key_buf: [1024]u8 = undefined;
                     const key_str = webapi.stringFromHandle(key_h, &key_buf);
                     if (key_str.len > 0) {
-                        if (webapi.bytesFromHandleAlloc(
+                        if (webapi.Uint8Array.bytesFromHandleAlloc(
                             self.allocator,
                             val_h,
                         )) |data| {

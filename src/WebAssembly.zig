@@ -177,7 +177,7 @@ pub const Memory = struct {
         if (dst.len == 0) return;
         const buf = self.buffer();
         defer buf.release();
-        return webapi.bytesFromArrayBuffer(dst, buf, offset);
+        return webapi.Uint8Array.bytesFromArrayBuffer(dst, buf, offset);
     }
 
     /// Allocates and reads `len` bytes from linear memory starting at `offset`.
@@ -191,7 +191,7 @@ pub const Memory = struct {
         if (len == 0) return try allocator.alloc(u8, 0);
         const buf = self.buffer();
         defer buf.release();
-        return webapi.bytesFromArrayBufferAlloc(allocator, buf, offset, len);
+        return webapi.Uint8Array.bytesFromArrayBufferAlloc(allocator, buf, offset, len);
     }
 
     /// Reads a NUL-terminated string from linear memory starting at `offset`.
@@ -203,7 +203,7 @@ pub const Memory = struct {
         if (self.handle.isNull()) return error.NullHandle;
         const buf = self.buffer();
         defer buf.release();
-        return webapi.cStringFromArrayBufferAlloc(allocator, buf, offset);
+        return webapi.Uint8Array.cStringFromArrayBufferAlloc(allocator, buf, offset);
     }
 
     /// Writes `src` bytes into linear memory starting at `offset`.
@@ -212,7 +212,7 @@ pub const Memory = struct {
         if (src.len == 0) return;
         const buf = self.buffer();
         defer buf.release();
-        return webapi.writeBytesToArrayBuffer(buf, offset, src);
+        return webapi.Uint8Array.writeBytesToArrayBuffer(buf, offset, src);
     }
 
     /// Copies `len` bytes from a JS byte view handle `src_h` into linear memory at `offset`.
@@ -226,7 +226,7 @@ pub const Memory = struct {
         if (len == 0) return;
         const buf = self.buffer();
         defer buf.release();
-        return webapi.writeHandleToArrayBuffer(buf, offset, len, src_h);
+        return webapi.Uint8Array.writeHandleToArrayBuffer(buf, offset, len, src_h);
     }
 
     /// Writes a single byte `value` into linear memory at `offset`.
@@ -234,7 +234,7 @@ pub const Memory = struct {
         if (self.handle.isNull()) return error.NullHandle;
         const buf = self.buffer();
         defer buf.release();
-        return webapi.writeByteToArrayBuffer(buf, offset, value);
+        return webapi.Uint8Array.writeByteToArrayBuffer(buf, offset, value);
     }
 };
 
@@ -255,10 +255,10 @@ pub const Module = struct {
         const mod_class = wasm_global.get("Module", zjb.Handle);
         defer mod_class.release();
 
-        const view = zjb.u8ArrayView(bytes);
+        const view = webapi.Uint8Array.viewOf(bytes);
         defer view.release();
 
-        const mod = mod_class.new(.{view});
+        const mod = mod_class.new(.{view.handle});
         if (mod.isNull()) return error.CompileFailed;
 
         return fromHandle(mod);
@@ -273,10 +273,10 @@ pub const Module = struct {
         const wasm_global = zjb.global("WebAssembly");
         if (wasm_global.isNull()) return error.CompileFailed;
 
-        const standalone = webapi.createStandaloneUint8Array(bytes);
+        const standalone = webapi.Uint8Array.fromBytes(bytes);
         defer standalone.release();
 
-        const p = wasm_global.call("compile", .{standalone}, zjb.Handle);
+        const p = wasm_global.call("compile", .{standalone.handle}, zjb.Handle);
         if (p.isNull()) return error.CompileFailed;
         return .fromHandle(p);
     }
@@ -386,10 +386,10 @@ pub fn validate(bytes: []const u8) bool {
     const wasm_global = zjb.global("WebAssembly");
     if (wasm_global.isNull()) return false;
 
-    const view = zjb.u8ArrayView(bytes);
+    const view = webapi.Uint8Array.viewOf(bytes);
     defer view.release();
 
-    return wasm_global.call("validate", .{view}, bool);
+    return wasm_global.call("validate", .{view.handle}, bool);
 }
 
 /// Asynchronously compiles WebAssembly bytes via `WebAssembly.compile`.
@@ -428,7 +428,7 @@ pub fn instantiateAsync(
     const wasm_global = zjb.global("WebAssembly");
     if (wasm_global.isNull()) return error.InstantiateFailed;
 
-    const standalone = webapi.createStandaloneUint8Array(wasm_bytes);
+    const standalone = webapi.Uint8Array.fromBytes(wasm_bytes);
     defer standalone.release();
 
     const imp = if (import_object) |h|
@@ -439,7 +439,7 @@ pub fn instantiateAsync(
 
     const p = wasm_global.call(
         "instantiate",
-        .{ standalone, imp },
+        .{ standalone.handle, imp },
         zjb.Handle,
     );
     if (p.isNull()) return error.InstantiateFailed;

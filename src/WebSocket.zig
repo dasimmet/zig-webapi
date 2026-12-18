@@ -234,9 +234,9 @@ pub fn send(self: WebSocket, data: []const u8) void {
 /// https://developer.mozilla.org/en-US/docs/Web/API/WebSocket/send
 pub fn sendBytes(self: WebSocket, data: []const u8) void {
     std.debug.assert(!self.handle.isNull());
-    const view = zjb.u8ArrayView(data);
+    const view = webapi.Uint8Array.viewOf(data);
     defer view.release();
-    self.handle.call("send", .{view}, void);
+    self.handle.call("send", .{view.handle}, void);
 }
 
 /// Enqueues UTF-8 `text` to be transmitted as a text WebSocket frame (`string`).

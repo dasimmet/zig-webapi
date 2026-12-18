@@ -104,9 +104,9 @@ pub fn getRandomValues(self: Crypto, buf: []u8) void {
     var offset: usize = 0;
     while (offset < buf.len) {
         const chunk_len = @min(buf.len - offset, max_random_values_bytes);
-        const view = zjb.u8ArrayView(buf[offset .. offset + chunk_len]);
+        const view = webapi.Uint8Array.viewOf(buf[offset .. offset + chunk_len]);
         defer view.release();
-        self.handle.call("getRandomValues", .{view}, void);
+        self.handle.call("getRandomValues", .{view.handle}, void);
         offset += chunk_len;
     }
 }
@@ -283,11 +283,11 @@ pub const SubtleCrypto = struct {
         data: []const u8,
     ) webapi.Promise {
         std.debug.assert(!self.handle.isNull());
-        const view = zjb.u8ArrayView(data);
+        const view = webapi.Uint8Array.viewOf(data);
         defer view.release();
         const alg = webapi.constTagName(algorithm);
         return webapi.Promise.fromHandle(
-            self.handle.call("digest", .{ alg, view }, zjb.Handle),
+            self.handle.call("digest", .{ alg, view.handle }, zjb.Handle),
         );
     }
 
@@ -303,10 +303,10 @@ pub const SubtleCrypto = struct {
         std.debug.assert(!self.handle.isNull());
         std.debug.assert(!algorithm.isNull());
         std.debug.assert(!key.isNull());
-        const view = zjb.u8ArrayView(data);
+        const view = webapi.Uint8Array.viewOf(data);
         defer view.release();
         return webapi.Promise.fromHandle(
-            self.handle.call("encrypt", .{ algorithm, key.handle, view }, zjb.Handle),
+            self.handle.call("encrypt", .{ algorithm, key.handle, view.handle }, zjb.Handle),
         );
     }
 
@@ -322,10 +322,10 @@ pub const SubtleCrypto = struct {
         std.debug.assert(!self.handle.isNull());
         std.debug.assert(!algorithm.isNull());
         std.debug.assert(!key.isNull());
-        const view = zjb.u8ArrayView(data);
+        const view = webapi.Uint8Array.viewOf(data);
         defer view.release();
         return webapi.Promise.fromHandle(
-            self.handle.call("decrypt", .{ algorithm, key.handle, view }, zjb.Handle),
+            self.handle.call("decrypt", .{ algorithm, key.handle, view.handle }, zjb.Handle),
         );
     }
 
@@ -341,10 +341,10 @@ pub const SubtleCrypto = struct {
         std.debug.assert(!self.handle.isNull());
         std.debug.assert(!algorithm.isNull());
         std.debug.assert(!key.isNull());
-        const view = zjb.u8ArrayView(data);
+        const view = webapi.Uint8Array.viewOf(data);
         defer view.release();
         return webapi.Promise.fromHandle(
-            self.handle.call("sign", .{ algorithm, key.handle, view }, zjb.Handle),
+            self.handle.call("sign", .{ algorithm, key.handle, view.handle }, zjb.Handle),
         );
     }
 
@@ -361,14 +361,14 @@ pub const SubtleCrypto = struct {
         std.debug.assert(!self.handle.isNull());
         std.debug.assert(!algorithm.isNull());
         std.debug.assert(!key.isNull());
-        const sig_view = zjb.u8ArrayView(signature);
+        const sig_view = webapi.Uint8Array.viewOf(signature);
         defer sig_view.release();
-        const data_view = zjb.u8ArrayView(data);
+        const data_view = webapi.Uint8Array.viewOf(data);
         defer data_view.release();
         return webapi.Promise.fromHandle(
             self.handle.call(
                 "verify",
-                .{ algorithm, key.handle, sig_view, data_view },
+                .{ algorithm, key.handle, sig_view.handle, data_view.handle },
                 zjb.Handle,
             ),
         );
@@ -477,9 +477,9 @@ pub const SubtleCrypto = struct {
     ) webapi.Promise.Typed(CryptoKey) {
         std.debug.assert(!self.handle.isNull());
         std.debug.assert(!algorithm.isNull());
-        const view = zjb.u8ArrayView(key_data);
+        const view = webapi.Uint8Array.viewOf(key_data);
         defer view.release();
-        return self.importKey(format, view, algorithm, extractable, key_usages);
+        return self.importKey(format, view.handle, algorithm, extractable, key_usages);
     }
 
     /// Exports `key` in the requested `format`, returning a `Promise`.
@@ -540,7 +540,7 @@ pub const SubtleCrypto = struct {
         std.debug.assert(!unwrapping_key.isNull());
         std.debug.assert(!unwrap_algorithm.isNull());
         std.debug.assert(!unwrapped_key_algorithm.isNull());
-        const view = zjb.u8ArrayView(wrapped_key);
+        const view = webapi.Uint8Array.viewOf(wrapped_key);
         defer view.release();
         const usages_arr = keyUsagesToJsArray(key_usages);
         defer usages_arr.release();
@@ -549,7 +549,7 @@ pub const SubtleCrypto = struct {
                 "unwrapKey",
                 .{
                     webapi.constTagName(format),
-                    view,
+                    view.handle,
                     unwrapping_key.handle,
                     unwrap_algorithm,
                     unwrapped_key_algorithm,

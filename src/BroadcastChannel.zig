@@ -41,9 +41,9 @@ pub fn release(self: BroadcastChannel) void {
 }
 
 pub fn postMessage(self: BroadcastChannel, message: []const u8) void {
-    const view = zjb.u8ArrayView(message);
+    const view = webapi.Uint8Array.viewOf(message);
     defer view.release();
-    self.handle.call("postMessage", .{view}, void);
+    self.handle.call("postMessage", .{view.handle}, void);
 }
 
 pub fn close(self: BroadcastChannel) void {

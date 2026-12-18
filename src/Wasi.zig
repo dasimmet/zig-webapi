@@ -742,14 +742,22 @@ fn writeTargetBytes(self: *Wasi, dest_ptr: i32, data: []const u8) void {
     if (data.len == 0) return;
     const buf = self.getTargetBuffer();
     defer buf.release();
-    webapi.writeBytesToArrayBuffer(buf, @intCast(@as(u32, @bitCast(dest_ptr))), data) catch {};
+    webapi.Uint8Array.writeBytesToArrayBuffer(
+        buf,
+        @intCast(@as(u32, @bitCast(dest_ptr))),
+        data,
+    ) catch {};
 }
 
 fn readTargetBytes(self: *Wasi, src_ptr: i32, dest: []u8) void {
     if (dest.len == 0) return;
     const buf = self.getTargetBuffer();
     defer buf.release();
-    webapi.bytesFromArrayBuffer(dest, buf, @intCast(@as(u32, @bitCast(src_ptr)))) catch {};
+    webapi.Uint8Array.bytesFromArrayBuffer(
+        dest,
+        buf,
+        @intCast(@as(u32, @bitCast(src_ptr))),
+    ) catch {};
 }
 
 // =========================================================================
@@ -1757,21 +1765,23 @@ fn wasi_path_symlink(
 }
 
 fn wasi_random_get(ctx_ptr: JsPtrInt, buf_ptr: i32, buf_len: i32) callconv(.c) i32 {
+    if (buf_len == 0) return 0;
+    if (buf_len < 0) return 28;
     const wasi: *Wasi = @ptrFromInt(@as(usize, @bitCast(ctx_ptr)));
     const buf = wasi.getTargetBuffer();
     defer buf.release();
 
-    const target_view = zjb.global("Uint8Array").new(.{
+    const target_view = webapi.Uint8Array.fromArrayBufferSlice(
         buf,
-        buf_ptr,
-        buf_len,
-    });
+        @intCast(@as(u32, @bitCast(buf_ptr))),
+        @intCast(buf_len),
+    );
     defer target_view.release();
 
     const crypto = zjb.global("window").get("crypto", zjb.Handle);
     defer crypto.release();
 
-    crypto.call("getRandomValues", .{target_view}, void);
+    crypto.call("getRandomValues", .{target_view.handle}, void);
     return 0;
 }
 

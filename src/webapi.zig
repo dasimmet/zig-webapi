@@ -46,6 +46,7 @@ pub const MediaStream = @import("MediaStream.zig");
 pub const MediaStreamTrack = MediaStream.MediaStreamTrack;
 pub const Promise = @import("Promise.zig");
 pub const testing = @import("testing.zig");
+pub const Uint8Array = @import("Uint8Array.zig");
 pub const URL = @import("URL.zig");
 pub const Wasi = @import("Wasi.zig");
 pub const WebAssembly = @import("WebAssembly.zig");
@@ -131,9 +132,9 @@ pub fn stringFromHandle(h: zjb.Handle, buf: []u8) []u8 {
         );
         @panic("handleToString buffer overflow");
     }
-    const view = zjb.u8ArrayView(buf);
+    const view = Uint8Array.viewOf(buf);
     defer view.release();
-    view.call("set", .{encoded}, void);
+    view.set(encoded);
 
     return buf[0..ulen];
 }
@@ -170,9 +171,9 @@ pub fn stringFromHandleIntoArrayList(
     if (len <= 0) return list.items;
     const ulen: usize = @intCast(len);
     try list.resize(allocator, ulen);
-    const view = zjb.u8ArrayView(list.items);
+    const view = Uint8Array.viewOf(list.items);
     defer view.release();
-    view.call("set", .{encoded}, void);
+    view.set(encoded);
     return list.items;
 }
 
@@ -192,173 +193,41 @@ pub fn stringFromHandles(h_arr: []const zjb.Handle, buf: []u8) []u8 {
 /// WebAssembly linear memory buffer, preventing Structured Clone or async APIs
 /// from holding views across memory growth.
 pub fn createStandaloneUint8Array(data: []const u8) zjb.Handle {
-    std.debug.assert(@intFromPtr(data.ptr) != 0 or data.len == 0);
-    std.debug.assert(data.len <= 1024 * 1024 * 512);
-
-    const uint8_ctor = zjb.global("Uint8Array");
-    const standalone = uint8_ctor.new(.{@as(i32, @intCast(data.len))});
-    std.debug.assert(!standalone.isNull());
-
-    if (data.len > 0) {
-        const view = zjb.u8ArrayView(data);
-        defer view.release();
-        standalone.call("set", .{view}, void);
-    }
-    return standalone;
+    return Uint8Array.fromBytes(data).handle;
 }
 
 /// Extracts raw bytes from a binary `ArrayBuffer`/`Uint8Array` or string
 /// without encoding into allocated slice.
-pub fn bytesFromHandleAlloc(
-    allocator: std.mem.Allocator,
-    data_h: zjb.Handle,
-) ![]u8 {
-    if (data_h.isNull()) return error.NullHandle;
-
-    const byte_len = data_h.get("byteLength", i32);
-    if (byte_len > 0) {
-        const ulen: usize = @intCast(byte_len);
-        const buf = try allocator.alloc(u8, ulen);
-
-        try bytesFromHandle(buf, data_h);
-        return buf;
-    }
-    return try allocator.alloc(u8, 0);
-}
+pub const bytesFromHandleAlloc = Uint8Array.bytesFromHandleAlloc;
 
 /// Extracts raw bytes from a binary `ArrayBuffer`/`Uint8Array` or string
 /// without encoding into buffer.
-pub fn bytesFromHandle(
-    buf: []u8,
-    data_h: zjb.Handle,
-) !void {
-    if (buf.len == 0) return;
-    const uint8_cls = zjb.global("Uint8Array");
-    const src_view = uint8_cls.new(.{data_h});
-    defer src_view.release();
-
-    const dst_view = zjb.u8ArrayView(buf);
-    defer dst_view.release();
-
-    dst_view.call("set", .{src_view}, void);
-}
-
-fn arrayBufferSliceView(buffer_h: zjb.Handle, offset: usize, len: usize) zjb.Handle {
-    std.debug.assert(!buffer_h.isNull());
-    return zjb.global("Uint8Array").new(.{
-        buffer_h,
-        @as(f64, @floatFromInt(offset)),
-        @as(f64, @floatFromInt(len)),
-    });
-}
+pub const bytesFromHandle = Uint8Array.bytesFromHandle;
 
 /// Copies `dst.len` bytes from a JS `ArrayBuffer` (or `SharedArrayBuffer`)
 /// `buffer_h` starting at `offset` directly into `dst` without creating an
 /// intermediate JS copy.
-pub fn bytesFromArrayBuffer(
-    dst: []u8,
-    buffer_h: zjb.Handle,
-    offset: usize,
-) !void {
-    if (buffer_h.isNull()) return error.NullHandle;
-    if (dst.len == 0) return;
-    std.debug.assert(@intFromPtr(dst.ptr) != 0);
-
-    const src_view = arrayBufferSliceView(buffer_h, offset, dst.len);
-    defer src_view.release();
-
-    const dst_view = zjb.u8ArrayView(dst);
-    defer dst_view.release();
-
-    dst_view.call("set", .{src_view}, void);
-}
+pub const bytesFromArrayBuffer = Uint8Array.bytesFromArrayBuffer;
 
 /// Allocates a slice of `len` bytes and copies `len` bytes from a JS
 /// `ArrayBuffer` (or `SharedArrayBuffer`) `buffer_h` starting at `offset`.
-pub fn bytesFromArrayBufferAlloc(
-    allocator: std.mem.Allocator,
-    buffer_h: zjb.Handle,
-    offset: usize,
-    len: usize,
-) ![]u8 {
-    if (buffer_h.isNull()) return error.NullHandle;
-    if (len == 0) return try allocator.alloc(u8, 0);
-
-    const out = try allocator.alloc(u8, len);
-    errdefer allocator.free(out);
-    try bytesFromArrayBuffer(out, buffer_h, offset);
-    return out;
-}
+pub const bytesFromArrayBufferAlloc = Uint8Array.bytesFromArrayBufferAlloc;
 
 /// Reads a NUL-terminated byte string from a JS `ArrayBuffer` (or
 /// `SharedArrayBuffer`) `buffer_h` starting at `offset` into an allocated slice
 /// (excluding the NUL byte).
-pub fn cStringFromArrayBufferAlloc(
-    allocator: std.mem.Allocator,
-    buffer_h: zjb.Handle,
-    offset: usize,
-) ![]u8 {
-    if (buffer_h.isNull()) return error.NullHandle;
-
-    const view = zjb.global("Uint8Array").new(.{
-        buffer_h,
-        @as(f64, @floatFromInt(offset)),
-    });
-    defer view.release();
-    const len = view.call("indexOf", .{@as(i32, 0)}, i32);
-    if (len <= 0) return try allocator.alloc(u8, 0);
-    return bytesFromArrayBufferAlloc(allocator, buffer_h, offset, @intCast(len));
-}
+pub const cStringFromArrayBufferAlloc = Uint8Array.cStringFromArrayBufferAlloc;
 
 /// Writes `src` bytes into a JS `ArrayBuffer` (or `SharedArrayBuffer`)
 /// `buffer_h` starting at `offset`.
-pub fn writeBytesToArrayBuffer(
-    buffer_h: zjb.Handle,
-    offset: usize,
-    src: []const u8,
-) !void {
-    if (buffer_h.isNull()) return error.NullHandle;
-    if (src.len == 0) return;
-    std.debug.assert(@intFromPtr(src.ptr) != 0);
-
-    const dst_view = arrayBufferSliceView(buffer_h, offset, src.len);
-    defer dst_view.release();
-
-    const src_view = zjb.u8ArrayView(src);
-    defer src_view.release();
-
-    dst_view.call("set", .{src_view}, void);
-}
+pub const writeBytesToArrayBuffer = Uint8Array.writeBytesToArrayBuffer;
 
 /// Copies `len` bytes from a JS array-like byte view handle `src_h` into a JS
 /// `ArrayBuffer` `buffer_h` starting at `offset`.
-pub fn writeHandleToArrayBuffer(
-    buffer_h: zjb.Handle,
-    offset: usize,
-    len: usize,
-    src_h: zjb.Handle,
-) !void {
-    if (buffer_h.isNull() or src_h.isNull()) return error.NullHandle;
-    if (len == 0) return;
-
-    const dst_view = arrayBufferSliceView(buffer_h, offset, len);
-    defer dst_view.release();
-
-    dst_view.call("set", .{src_h}, void);
-}
+pub const writeHandleToArrayBuffer = Uint8Array.writeHandleToArrayBuffer;
 
 /// Writes a single byte `value` into a JS `ArrayBuffer` `buffer_h` at `offset`.
-pub fn writeByteToArrayBuffer(
-    buffer_h: zjb.Handle,
-    offset: usize,
-    value: u8,
-) !void {
-    if (buffer_h.isNull()) return error.NullHandle;
-
-    const dst_view = arrayBufferSliceView(buffer_h, offset, 1);
-    defer dst_view.release();
-    dst_view.indexSet(@as(i32, 0), @as(i32, value));
-}
+pub const writeByteToArrayBuffer = Uint8Array.writeByteToArrayBuffer;
 
 /// Creates a JavaScript callback function bound to a specific context pointer
 /// `ctx`. When called from JavaScript, the shared callback dispatcher invokes

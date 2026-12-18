@@ -100,9 +100,9 @@ pub const RTCDataChannel = struct {
     }
 
     pub fn send(self: RTCDataChannel, data: []const u8) void {
-        const view = zjb.u8ArrayView(data);
+        const view = webapi.Uint8Array.viewOf(data);
         defer view.release();
-        self.handle.call("send", .{view}, void);
+        self.handle.call("send", .{view.handle}, void);
     }
 
     pub fn close(self: RTCDataChannel) void {

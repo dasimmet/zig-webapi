@@ -96,9 +96,9 @@ pub fn setSmoothingTimeConstant(self: AnalyserNode, val: f64) void {
 pub fn getByteTimeDomainData(self: AnalyserNode, dest: []u8) void {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(dest.len > 0);
-    const view = zjb.u8ArrayView(dest);
+    const view = webapi.Uint8Array.viewOf(dest);
     defer view.release();
-    self.handle.call("getByteTimeDomainData", .{view}, void);
+    self.handle.call("getByteTimeDomainData", .{view.handle}, void);
 }
 
 /// Copies the current 8-bit FFT frequency spectrum magnitudes into `dest`.
@@ -106,9 +106,9 @@ pub fn getByteTimeDomainData(self: AnalyserNode, dest: []u8) void {
 pub fn getByteFrequencyData(self: AnalyserNode, dest: []u8) void {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(dest.len > 0);
-    const view = zjb.u8ArrayView(dest);
+    const view = webapi.Uint8Array.viewOf(dest);
     defer view.release();
-    self.handle.call("getByteFrequencyData", .{view}, void);
+    self.handle.call("getByteFrequencyData", .{view.handle}, void);
 }
 
 /// Copies the current 32-bit float time-domain PCM waveform into `dest`.

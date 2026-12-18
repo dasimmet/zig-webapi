@@ -110,11 +110,9 @@ pub const WritableStreamDefaultWriter = struct {
     /// https://developer.mozilla.org/en-US/docs/Web/API/WritableStreamDefaultWriter/write
     pub fn writeBytes(self: WritableStreamDefaultWriter, bytes: []const u8) webapi.Promise {
         std.debug.assert(!self.handle.isNull());
-        const view = zjb.u8ArrayView(bytes);
-        defer view.release();
-        const copy = zjb.global("Uint8Array").new(.{view});
+        const copy = webapi.Uint8Array.fromBytes(bytes);
         defer copy.release();
-        return self.write(copy);
+        return self.write(copy.handle);
     }
 
     /// Closes the associated writable stream.
@@ -255,11 +253,9 @@ pub fn transformBytes(
     format: CompressionFormat,
     bytes: []const u8,
 ) webapi.Fetch.Response {
-    const view = zjb.u8ArrayView(bytes);
-    defer view.release();
-    const copy = zjb.global("Uint8Array").new(.{view});
+    const copy = webapi.Uint8Array.fromBytes(bytes);
     defer copy.release();
-    return transformHandle(ctor_name, format, copy);
+    return transformHandle(ctor_name, format, copy.handle);
 }
 
 /// Shared helper for `CompressionStream` and `DecompressionStream` to pipe

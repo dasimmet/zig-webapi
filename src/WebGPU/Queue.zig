@@ -84,11 +84,11 @@ pub fn writeBuffer(
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(!buffer.isNull());
     if (data.len == 0) return;
-    const view = zjb.u8ArrayView(data);
+    const view = webapi.Uint8Array.viewOf(data);
     defer view.release();
     self.handle.call(
         "writeBuffer",
-        .{ buffer.handle, types.jsNum(buffer_offset), view },
+        .{ buffer.handle, types.jsNum(buffer_offset), view.handle },
         void,
     );
 }
@@ -115,7 +115,7 @@ pub fn writeTexture(
     std.debug.assert(!self.handle.isNull());
     const dst_h = destination.toHandle();
     defer dst_h.release();
-    const view = zjb.u8ArrayView(data);
+    const view = webapi.Uint8Array.viewOf(data);
     defer view.release();
     const layout_h = data_layout.toHandle();
     defer layout_h.release();
@@ -123,7 +123,7 @@ pub fn writeTexture(
     defer sz_h.release();
     self.handle.call(
         "writeTexture",
-        .{ dst_h, view, layout_h, sz_h },
+        .{ dst_h, view.handle, layout_h, sz_h },
         void,
     );
 }

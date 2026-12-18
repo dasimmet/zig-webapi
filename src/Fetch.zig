@@ -107,9 +107,9 @@ pub const RequestInit = struct {
             obj.set("headers", h.handle);
         }
         if (self.body) |b| {
-            const body_view = zjb.u8ArrayView(b);
+            const body_view = webapi.Uint8Array.viewOf(b);
             defer body_view.release();
-            obj.set("body", body_view);
+            obj.set("body", body_view.handle);
         }
         if (self.mode) |m| {
             const m_s = zjb.string(m);

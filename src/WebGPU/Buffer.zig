@@ -141,11 +141,9 @@ pub fn writeMappedRange(self: Buffer, offset: u64, data: []const u8) void {
     }
     defer ab.release();
 
-    const dst = zjb.global("Uint8Array").new(.{ab});
+    const dst = webapi.Uint8Array.fromArrayBuffer(ab);
     defer dst.release();
-    const src = zjb.u8ArrayView(data);
-    defer src.release();
-    dst.call("set", .{src}, void);
+    dst.setBytes(data);
 }
 
 /// Copies bytes from the currently mapped range starting at `offset` into `out`.
@@ -158,7 +156,7 @@ pub fn readMappedRange(self: Buffer, offset: u64, out: []u8) void {
         return;
     }
     defer ab.release();
-    webapi.bytesFromHandle(out, ab) catch {};
+    webapi.Uint8Array.bytesFromHandle(out, ab) catch {};
 }
 
 /// Unmaps the mapped range of the buffer (`buffer.unmap`).

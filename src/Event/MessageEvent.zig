@@ -130,7 +130,7 @@ pub fn dataBytes(self: MessageEvent, buf: []u8) !usize {
     const raw_len = d.get("byteLength", i32);
     if (raw_len <= 0) return 0;
     const copy_len = @min(buf.len, @as(usize, @intCast(raw_len)));
-    try webapi.bytesFromHandle(buf[0..copy_len], d);
+    try webapi.Uint8Array.bytesFromHandle(buf[0..copy_len], d);
     return copy_len;
 }
 
@@ -139,7 +139,7 @@ pub fn dataBytesAlloc(self: MessageEvent, allocator: std.mem.Allocator) ![]u8 {
     const data_h = self.data();
     if (data_h.isNull()) return try allocator.alloc(u8, 0);
     defer data_h.release();
-    return try webapi.bytesFromHandleAlloc(allocator, data_h);
+    return try webapi.Uint8Array.bytesFromHandleAlloc(allocator, data_h);
 }
 
 /// Wraps `event.data` as a `webapi.Blob` (or `.null` if null/undefined).
