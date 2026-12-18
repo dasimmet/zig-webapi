@@ -17,10 +17,6 @@ pub const TransactionMode = enum {
     versionchange,
 };
 
-/// Allocates an independent JavaScript `Uint8Array` of exact size `data.len`
-/// and copies bytes into it.
-pub const createStandaloneUint8Array = webapi.createStandaloneUint8Array;
-
 /// Deletes an IndexedDB database by name.
 pub fn deleteDatabase(name: []const u8) void {
     std.debug.assert(name.len > 0);
@@ -564,7 +560,7 @@ fn BatchLoadHandler(comptime Ctx: type) type {
                     defer val_h.release();
 
                     var key_buf: [1024]u8 = undefined;
-                    const key_str = webapi.stringFromHandle(key_h, &key_buf);
+                    const key_str = webapi.String.readHandle(key_h, &key_buf);
                     if (key_str.len > 0) {
                         if (webapi.Uint8Array.bytesFromHandleAlloc(
                             self.allocator,

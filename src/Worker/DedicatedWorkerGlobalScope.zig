@@ -49,7 +49,7 @@ pub fn name(self: DedicatedWorkerGlobalScope, buf: []u8) []u8 {
     const name_h = self.handle.get("name", zjb.Handle);
     defer name_h.release();
     if (name_h.isNull()) return "";
-    return webapi.stringFromHandle(name_h, buf);
+    return webapi.String.readHandle(name_h, buf);
 }
 
 /// Returns the `WorkerLocation` associated with this worker.

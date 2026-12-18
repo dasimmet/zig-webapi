@@ -78,7 +78,7 @@ fn onWorkerMessage(_: *WorkerDemo, ev: Event.MessageEvent) void {
     const data_h = ev.data();
     defer data_h.release();
     var buf: [1024]u8 = undefined;
-    const text = webapi.stringFromHandle(data_h, &buf);
+    const text = webapi.String.readHandle(data_h, &buf);
     dom.document().setElemText("worker-output", text);
 }
 

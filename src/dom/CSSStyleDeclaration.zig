@@ -59,7 +59,7 @@ pub fn getPropertyValue(
     const val_h = self.handle.call("getPropertyValue", .{prop_s}, zjb.Handle);
     defer val_h.release();
     if (val_h.isNull()) return "";
-    return webapi.stringFromHandle(val_h, buf);
+    return webapi.String.readHandle(val_h, buf);
 }
 
 /// Allocates and returns the value of CSS property `prop`.
@@ -75,5 +75,5 @@ pub fn getPropertyValueAlloc(
     defer prop_s.release();
     const val_h = self.handle.call("getPropertyValue", .{prop_s}, zjb.Handle);
     defer val_h.release();
-    return webapi.stringFromHandleAlloc(allocator, val_h);
+    return webapi.String.readHandleAlloc(allocator, val_h);
 }

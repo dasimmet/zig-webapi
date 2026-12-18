@@ -82,5 +82,5 @@ pub fn url(self: RTCPeerConnectionIceEvent, buf: []u8) ?[]const u8 {
     const url_h = self.handle.get("url", zjb.Handle);
     defer url_h.release();
     if (url_h.isNull()) return null;
-    return webapi.stringFromHandle(url_h, buf);
+    return webapi.String.readHandle(url_h, buf);
 }

@@ -416,7 +416,7 @@ fn onError(self: *WebGPUDemo, err_h: zjb.Handle) void {
     const msg_h = err_h.get("message", zjb.Handle);
     defer msg_h.release();
     const err_msg = if (!msg_h.isNull())
-        webapi.stringFromHandle(msg_h, &buf)
+        webapi.String.readHandle(msg_h, &buf)
     else
         "WebGPU operation failed.";
     var out_buf: [320]u8 = undefined;

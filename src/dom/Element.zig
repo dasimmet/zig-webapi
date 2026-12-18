@@ -268,7 +268,7 @@ pub fn getAttribute(
         return null;
     }
     defer attr_h.release();
-    return webapi.stringFromHandle(attr_h, buf);
+    return webapi.String.readHandle(attr_h, buf);
 }
 
 /// Allocates and returns attribute `name` value, or null if absent.
@@ -289,7 +289,7 @@ pub fn getAttributeAlloc(
         return null;
     }
     defer attr_h.release();
-    return try webapi.stringFromHandleAlloc(allocator, attr_h);
+    return try webapi.String.readHandleAlloc(allocator, attr_h);
 }
 
 /// Sets `element.innerText` to `text`.
@@ -330,7 +330,7 @@ pub fn getValueAlloc(
         return null;
     }
     defer val_h.release();
-    return try webapi.stringFromHandleAlloc(allocator, val_h);
+    return try webapi.String.readHandleAlloc(allocator, val_h);
 }
 
 /// Reads the element's `value` property into `list`, reusing its backing
@@ -349,7 +349,7 @@ pub fn getValueIntoArrayList(
         return null;
     }
     defer val_h.release();
-    return try webapi.stringFromHandleIntoArrayList(allocator, list, val_h);
+    return try webapi.String.readHandleIntoArrayList(allocator, list, val_h);
 }
 
 /// Sets the element's `value` property to `val`.
@@ -372,7 +372,7 @@ pub fn getValueInt(self: Element) ?i32 {
     }
     defer val_h.release();
     var buf: [16]u8 = undefined;
-    const str = webapi.stringFromHandle(val_h, &buf);
+    const str = webapi.String.readHandle(val_h, &buf);
     return std.fmt.parseInt(i32, str, 10) catch null;
 }
 

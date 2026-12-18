@@ -89,7 +89,7 @@ pub fn dataKind(self: MessageEvent) DataKind {
     defer tag_h.release();
 
     var tag_buf: [32]u8 = undefined;
-    const tag = webapi.stringFromHandle(tag_h, &tag_buf);
+    const tag = webapi.String.readHandle(tag_h, &tag_buf);
     if (std.mem.eql(u8, tag, "[object String]")) return .text;
     if (std.mem.eql(u8, tag, "[object ArrayBuffer]")) return .array_buffer;
     if (std.mem.eql(u8, tag, "[object Blob]") or std.mem.eql(u8, tag, "[object File]")) return .blob;
@@ -103,7 +103,7 @@ pub fn dataText(self: MessageEvent, buf: []u8) []u8 {
     const data_h = self.data();
     if (data_h.isNull()) return "";
     defer data_h.release();
-    return webapi.stringFromHandle(data_h, buf);
+    return webapi.String.readHandle(data_h, buf);
 }
 
 /// Alias for `dataText`.
@@ -115,7 +115,7 @@ pub fn dataTextAlloc(self: MessageEvent, allocator: std.mem.Allocator) ![]u8 {
     const data_h = self.data();
     if (data_h.isNull()) return "";
     defer data_h.release();
-    return try webapi.stringFromHandleAlloc(allocator, data_h);
+    return try webapi.String.readHandleAlloc(allocator, data_h);
 }
 
 /// Alias for `dataTextAlloc`.
@@ -156,7 +156,7 @@ pub fn origin(self: MessageEvent, buf: []u8) []const u8 {
     std.debug.assert(buf.len > 0);
     const origin_h = self.handle.get("origin", zjb.Handle);
     defer origin_h.release();
-    return webapi.stringFromHandle(origin_h, buf);
+    return webapi.String.readHandle(origin_h, buf);
 }
 
 /// Copies the unique ID for the event into `buf`.
@@ -166,7 +166,7 @@ pub fn lastEventId(self: MessageEvent, buf: []u8) []const u8 {
     std.debug.assert(buf.len > 0);
     const id_h = self.handle.get("lastEventId", zjb.Handle);
     defer id_h.release();
-    return webapi.stringFromHandle(id_h, buf);
+    return webapi.String.readHandle(id_h, buf);
 }
 
 /// Returns an owned JS handle to the `MessageEventSource` that sent the message.

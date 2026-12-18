@@ -199,7 +199,7 @@ pub fn formatCorsError(
             break :blk "this origin";
         }
         defer orig_h.release();
-        const s = webapi.stringFromHandle(orig_h, &origin_buf);
+        const s = webapi.String.readHandle(orig_h, &origin_buf);
         break :blk if (s.len > 0) s else "this origin";
     };
 
@@ -627,7 +627,7 @@ fn MakeRequestContext(
             self.etag = null;
 
             const body_txt = if (!text_h.isNull())
-                webapi.stringFromHandleAlloc(alloc, text_h) catch null
+                webapi.String.readHandleAlloc(alloc, text_h) catch null
             else
                 null;
             defer if (body_txt) |b| alloc.free(b);
@@ -648,7 +648,7 @@ fn MakeRequestContext(
                 const msg_h = err_h.get("message", zjb.Handle);
                 defer msg_h.release();
                 if (msg_h.isNull()) break :blk null;
-                break :blk webapi.stringFromHandleAlloc(
+                break :blk webapi.String.readHandleAlloc(
                     alloc,
                     msg_h,
                 ) catch null;
@@ -750,7 +750,7 @@ fn firstElementTextAlloc(
     const txt_h = child.get("textContent", zjb.Handle);
     defer txt_h.release();
     if (txt_h.isNull()) return null;
-    const txt = try webapi.stringFromHandleAlloc(alloc, txt_h);
+    const txt = try webapi.String.readHandleAlloc(alloc, txt_h);
     if (txt.len == 0) {
         alloc.free(txt);
         return null;

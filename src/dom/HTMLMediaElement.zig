@@ -96,7 +96,7 @@ pub fn getSrc(self: HTMLMediaElement, buf: []u8) []u8 {
     const h = self.handle.get("src", zjb.Handle);
     defer h.release();
     if (h.isNull()) return "";
-    return webapi.stringFromHandle(h, buf);
+    return webapi.String.readHandle(h, buf);
 }
 
 /// Starts or resumes playback of the media resource.

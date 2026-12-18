@@ -65,7 +65,7 @@ pub fn key(self: KeyboardEvent, buf: []u8) []const u8 {
     std.debug.assert(buf.len > 0);
     const key_h = self.handle.get("key", zjb.Handle);
     defer key_h.release();
-    return webapi.stringFromHandle(key_h, buf);
+    return webapi.String.readHandle(key_h, buf);
 }
 
 /// Copies the physical key code on the keyboard (e.g. "KeyA", "Backspace").
@@ -75,7 +75,7 @@ pub fn code(self: KeyboardEvent, buf: []u8) []const u8 {
     std.debug.assert(buf.len > 0);
     const code_h = self.handle.get("code", zjb.Handle);
     defer code_h.release();
-    return webapi.stringFromHandle(code_h, buf);
+    return webapi.String.readHandle(code_h, buf);
 }
 
 /// Returns true if the Control key was active when the key event occurred.

@@ -117,8 +117,8 @@ fn onShareError(_: *ShareDemo, err_h: zjb.Handle) void {
     defer name_h.release();
     const msg_h = err_h.get("message", zjb.Handle);
     defer msg_h.release();
-    const err_name = webapi.stringFromHandle(name_h, &name_buf);
-    const err_msg = webapi.stringFromHandle(msg_h, &msg_buf);
+    const err_name = webapi.String.readHandle(name_h, &name_buf);
+    const err_msg = webapi.String.readHandle(msg_h, &msg_buf);
 
     var out_buf: [280]u8 = undefined;
     const text = std.fmt.bufPrint(

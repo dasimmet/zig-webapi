@@ -139,7 +139,7 @@ pub fn randomUUID(self: Crypto, buf: []u8) []u8 {
     std.debug.assert(@backingInt(self.handle) != 0);
     const h = self.handle.call("randomUUID", .{}, zjb.Handle);
     defer h.release();
-    return webapi.stringFromHandle(h, buf);
+    return webapi.String.readHandle(h, buf);
 }
 
 /// Generates a v4 UUID string using `crypto.randomUUID()` into a newly
@@ -150,7 +150,7 @@ pub fn randomUUIDAlloc(self: Crypto, allocator: std.mem.Allocator) ![]u8 {
     std.debug.assert(@backingInt(self.handle) != 0);
     const h = self.handle.call("randomUUID", .{}, zjb.Handle);
     defer h.release();
-    return try webapi.stringFromHandleAlloc(allocator, h);
+    return try webapi.String.readHandleAlloc(allocator, h);
 }
 
 /// Type-safe wrapper for `CryptoKey`.
@@ -185,7 +185,7 @@ pub const CryptoKey = struct {
         defer type_h.release();
         if (type_h.isNull()) return null;
         var buf: [16]u8 = undefined;
-        const s = webapi.stringFromHandle(type_h, &buf);
+        const s = webapi.String.readHandle(type_h, &buf);
         return std.meta.stringToEnum(KeyType, s);
     }
 

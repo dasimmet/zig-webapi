@@ -65,7 +65,7 @@ pub fn data(self: InputEvent, buf: []u8) ?[]const u8 {
     const data_h = self.handle.get("data", zjb.Handle);
     defer data_h.release();
     if (data_h.isNull()) return null;
-    return webapi.stringFromHandle(data_h, buf);
+    return webapi.String.readHandle(data_h, buf);
 }
 
 /// Allocates and returns the inserted characters (`event.data`), or null if none.
@@ -79,7 +79,7 @@ pub fn dataAlloc(
     const data_h = self.handle.get("data", zjb.Handle);
     defer data_h.release();
     if (data_h.isNull()) return null;
-    return try webapi.stringFromHandleAlloc(allocator, data_h);
+    return try webapi.String.readHandleAlloc(allocator, data_h);
 }
 
 /// Reads `event.data` into `list`, reusing its backing capacity across calls,
@@ -99,7 +99,7 @@ pub fn dataInto(
         return null;
     }
     defer data_h.release();
-    return try webapi.stringFromHandleIntoArrayList(allocator, list, data_h);
+    return try webapi.String.readHandleIntoArrayList(allocator, list, data_h);
 }
 
 /// Copies the type of change for editable content into `buf`.
@@ -109,7 +109,7 @@ pub fn inputType(self: InputEvent, buf: []u8) []const u8 {
     std.debug.assert(buf.len > 0);
     const type_h = self.handle.get("inputType", zjb.Handle);
     defer type_h.release();
-    return webapi.stringFromHandle(type_h, buf);
+    return webapi.String.readHandle(type_h, buf);
 }
 
 /// Returns true if the event is fired after compositionstart and before compositionend.

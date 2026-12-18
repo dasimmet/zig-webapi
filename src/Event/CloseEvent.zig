@@ -83,7 +83,7 @@ pub fn reason(self: CloseEvent, buf: []u8) []const u8 {
     std.debug.assert(buf.len > 0);
     const reason_h = self.handle.get("reason", zjb.Handle);
     defer reason_h.release();
-    return webapi.stringFromHandle(reason_h, buf);
+    return webapi.String.readHandle(reason_h, buf);
 }
 
 /// Allocates and returns the UTF-8 close reason string (`CloseEvent.reason`).
@@ -96,7 +96,7 @@ pub fn reasonAlloc(
     const reason_h = self.handle.get("reason", zjb.Handle);
     defer reason_h.release();
     if (reason_h.isNull()) return "";
-    return try webapi.stringFromHandleAlloc(allocator, reason_h);
+    return try webapi.String.readHandleAlloc(allocator, reason_h);
 }
 
 /// Returns true if the connection closed cleanly.

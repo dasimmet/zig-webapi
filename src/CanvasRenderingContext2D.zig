@@ -259,7 +259,7 @@ pub fn getFont(self: CanvasRenderingContext2D, buf: []u8) []u8 {
     const h = self.handle.get("font", zjb.Handle);
     defer h.release();
     if (h.isNull()) return "";
-    return webapi.stringFromHandle(h, buf);
+    return webapi.String.readHandle(h, buf);
 }
 
 /// Sets the horizontal alignment used when drawing text (`textAlign`).

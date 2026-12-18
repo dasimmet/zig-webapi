@@ -87,7 +87,7 @@ pub fn pointerType(self: PointerEvent, buf: []u8) []const u8 {
     std.debug.assert(buf.len > 0);
     const type_h = self.handle.get("pointerType", zjb.Handle);
     defer type_h.release();
-    return webapi.stringFromHandle(type_h, buf);
+    return webapi.String.readHandle(type_h, buf);
 }
 
 /// Returns true if this pointer represents the primary pointer of its type.

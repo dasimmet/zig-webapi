@@ -268,6 +268,11 @@ pub const Mock = struct {
                     return @as(RetType, @intCast(str.len));
                 }
                 return 0;
+            } else if (RetType == f64 or RetType == f32) {
+                if (getString(self)) |str| {
+                    return @as(RetType, @floatFromInt(str.len));
+                }
+                return 0.0;
             }
         }
 

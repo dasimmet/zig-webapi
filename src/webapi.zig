@@ -45,6 +45,7 @@ pub const MediaDevices = MediaStream.MediaDevices;
 pub const MediaStream = @import("MediaStream.zig");
 pub const MediaStreamTrack = MediaStream.MediaStreamTrack;
 pub const Promise = @import("Promise.zig");
+pub const String = @import("String.zig");
 pub const testing = @import("testing.zig");
 pub const Uint8Array = @import("Uint8Array.zig");
 pub const URL = @import("URL.zig");
@@ -111,123 +112,8 @@ pub fn getUri(allocator: std.mem.Allocator) ![]u8 {
     const href = location.get("href", zjb.Handle);
     defer href.release();
 
-    return try stringFromHandleAlloc(allocator, href);
+    return try String.readHandleAlloc(allocator, href);
 }
-
-/// Encodes a JavaScript string handle `h` to UTF-8 using `TextEncoder` and
-/// copies the bytes directly into the caller-provided buffer `buf` without
-/// heap allocations. Returns the sliced slice.
-pub fn stringFromHandle(h: zjb.Handle, buf: []u8) []u8 {
-    if (h.isNull()) return "";
-    const encoded = codec.encode(h);
-    defer encoded.release();
-
-    const len = encoded.get("length", i32);
-    if (len <= 0) return "";
-    const ulen: usize = @intCast(len);
-    if (buf.len < ulen) {
-        std.log.err(
-            "handleToString cannot fit {d} into a buffer sized {d}",
-            .{ ulen, buf.len },
-        );
-        @panic("handleToString buffer overflow");
-    }
-    const view = Uint8Array.viewOf(buf);
-    defer view.release();
-    view.set(encoded);
-
-    return buf[0..ulen];
-}
-
-/// Encodes a JavaScript string handle `h` to UTF-8 and allocates a fresh slice
-/// sized to the exact string length using `allocator`.
-pub fn stringFromHandleAlloc(
-    allocator: std.mem.Allocator,
-    h: zjb.Handle,
-) ![]u8 {
-    if (h.isNull()) return error.NullHandle;
-    const encoded = codec.encode(h);
-    defer encoded.release();
-    const len = encoded.get("length", i32);
-    if (len <= 0) return "";
-    const ulen: usize = @intCast(len);
-    const buf = try allocator.alloc(u8, ulen);
-    errdefer allocator.free(buf);
-    return stringFromHandle(h, buf);
-}
-
-/// Encodes a JavaScript string handle `h` to UTF-8 and writes the bytes into
-/// `list`, reusing its backing capacity across calls. Returns the written slice.
-pub fn stringFromHandleIntoArrayList(
-    allocator: std.mem.Allocator,
-    list: *std.ArrayList(u8),
-    h: zjb.Handle,
-) ![]u8 {
-    list.clearRetainingCapacity();
-    if (h.isNull()) return list.items;
-    const encoded = codec.encode(h);
-    defer encoded.release();
-    const len = encoded.get("length", i32);
-    if (len <= 0) return list.items;
-    const ulen: usize = @intCast(len);
-    try list.resize(allocator, ulen);
-    const view = Uint8Array.viewOf(list.items);
-    defer view.release();
-    view.set(encoded);
-    return list.items;
-}
-
-/// Concatenates multiple JavaScript string handles in `h_arr` into a single
-/// caller-provided buffer `buf` without heap allocations. Returns the slice.
-pub fn stringFromHandles(h_arr: []const zjb.Handle, buf: []u8) []u8 {
-    var size: usize = 0;
-    for (h_arr) |h| {
-        const s = stringFromHandle(h, buf[size..]);
-        size += s.len;
-    }
-    return buf[0..size];
-}
-
-/// Allocates an independent JavaScript `Uint8Array` of exact size `data.len`
-/// and copies bytes into it. This detaches the stored buffer from the
-/// WebAssembly linear memory buffer, preventing Structured Clone or async APIs
-/// from holding views across memory growth.
-pub fn createStandaloneUint8Array(data: []const u8) zjb.Handle {
-    return Uint8Array.fromBytes(data).handle;
-}
-
-/// Extracts raw bytes from a binary `ArrayBuffer`/`Uint8Array` or string
-/// without encoding into allocated slice.
-pub const bytesFromHandleAlloc = Uint8Array.bytesFromHandleAlloc;
-
-/// Extracts raw bytes from a binary `ArrayBuffer`/`Uint8Array` or string
-/// without encoding into buffer.
-pub const bytesFromHandle = Uint8Array.bytesFromHandle;
-
-/// Copies `dst.len` bytes from a JS `ArrayBuffer` (or `SharedArrayBuffer`)
-/// `buffer_h` starting at `offset` directly into `dst` without creating an
-/// intermediate JS copy.
-pub const bytesFromArrayBuffer = Uint8Array.bytesFromArrayBuffer;
-
-/// Allocates a slice of `len` bytes and copies `len` bytes from a JS
-/// `ArrayBuffer` (or `SharedArrayBuffer`) `buffer_h` starting at `offset`.
-pub const bytesFromArrayBufferAlloc = Uint8Array.bytesFromArrayBufferAlloc;
-
-/// Reads a NUL-terminated byte string from a JS `ArrayBuffer` (or
-/// `SharedArrayBuffer`) `buffer_h` starting at `offset` into an allocated slice
-/// (excluding the NUL byte).
-pub const cStringFromArrayBufferAlloc = Uint8Array.cStringFromArrayBufferAlloc;
-
-/// Writes `src` bytes into a JS `ArrayBuffer` (or `SharedArrayBuffer`)
-/// `buffer_h` starting at `offset`.
-pub const writeBytesToArrayBuffer = Uint8Array.writeBytesToArrayBuffer;
-
-/// Copies `len` bytes from a JS array-like byte view handle `src_h` into a JS
-/// `ArrayBuffer` `buffer_h` starting at `offset`.
-pub const writeHandleToArrayBuffer = Uint8Array.writeHandleToArrayBuffer;
-
-/// Writes a single byte `value` into a JS `ArrayBuffer` `buffer_h` at `offset`.
-pub const writeByteToArrayBuffer = Uint8Array.writeByteToArrayBuffer;
 
 /// Creates a JavaScript callback function bound to a specific context pointer
 /// `ctx`. When called from JavaScript, the shared callback dispatcher invokes

@@ -80,7 +80,7 @@ pub fn getSrc(self: Image, buf: []u8) []u8 {
     const h = self.handle.get("src", zjb.Handle);
     defer h.release();
     if (h.isNull()) return "";
-    return webapi.stringFromHandle(h, buf);
+    return webapi.String.readHandle(h, buf);
 }
 
 /// Copies `image.alt` into `buf`.
@@ -91,7 +91,7 @@ pub fn alt(self: Image, buf: []u8) []u8 {
     const h = self.handle.get("alt", zjb.Handle);
     defer h.release();
     if (h.isNull()) return "";
-    return webapi.stringFromHandle(h, buf);
+    return webapi.String.readHandle(h, buf);
 }
 
 /// Sets `image.alt`.

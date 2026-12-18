@@ -358,7 +358,7 @@ fn readStringProp(h: zjb.Handle, comptime prop: []const u8, buf: []u8) []u8 {
     const val_h = h.get(prop, zjb.Handle);
     defer val_h.release();
     if (val_h.isNull()) return "";
-    return webapi.stringFromHandle(val_h, buf);
+    return webapi.String.readHandle(val_h, buf);
 }
 
 fn readStringPropAlloc(
@@ -370,5 +370,5 @@ fn readStringPropAlloc(
     const val_h = h.get(prop, zjb.Handle);
     defer val_h.release();
     if (val_h.isNull()) return "";
-    return try webapi.stringFromHandleAlloc(allocator, val_h);
+    return try webapi.String.readHandleAlloc(allocator, val_h);
 }

@@ -64,7 +64,7 @@ pub fn state(self: AudioContext) ContextState {
     var buf: [32]u8 = undefined;
     return std.meta.stringToEnum(
         ContextState,
-        webapi.stringFromHandle(s_h, &buf),
+        webapi.String.readHandle(s_h, &buf),
     ) orelse .suspended;
 }
 

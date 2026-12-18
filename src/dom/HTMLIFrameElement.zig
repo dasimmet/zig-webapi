@@ -77,7 +77,7 @@ pub fn getSrc(self: HTMLIFrameElement, buf: []u8) []const u8 {
     const src_h = self.handle.get("src", zjb.Handle);
     defer src_h.release();
     if (src_h.isNull()) return "";
-    return webapi.stringFromHandle(src_h, buf);
+    return webapi.String.readHandle(src_h, buf);
 }
 
 /// Allocates and returns the `src` URL property of the iframe.
@@ -90,7 +90,7 @@ pub fn getSrcAlloc(
     std.debug.assert(@backingInt(self.handle) != 0);
     const src_h = self.handle.get("src", zjb.Handle);
     defer src_h.release();
-    return webapi.stringFromHandleAlloc(alloc, src_h);
+    return webapi.String.readHandleAlloc(alloc, src_h);
 }
 
 /// Returns the Document object inside the iframe, or null if unavailable.

@@ -513,7 +513,7 @@ test "webapi.dom wrappers release handles without leaks" {
         defer s_long.release();
         try std.testing.expectEqualStrings(
             "hello-into",
-            try webapi.stringFromHandleIntoArrayList(
+            try webapi.String.readHandleIntoArrayList(
                 std.testing.allocator,
                 &into_list,
                 s_long,
@@ -523,7 +523,7 @@ test "webapi.dom wrappers release handles without leaks" {
         defer s_short.release();
         try std.testing.expectEqualStrings(
             "hi",
-            try webapi.stringFromHandleIntoArrayList(
+            try webapi.String.readHandleIntoArrayList(
                 std.testing.allocator,
                 &into_list,
                 s_short,
@@ -2522,9 +2522,9 @@ test "webapi.WebSocket, Event.MessageEvent payload helpers, and Event.CloseEvent
         defer blob.release();
         ws.sendBlob(blob);
 
-        const ab = webapi.createStandaloneUint8Array("abc");
+        const ab = webapi.Uint8Array.fromBytes("abc");
         defer ab.release();
-        ws.sendArrayBuffer(ab);
+        ws.sendArrayBuffer(ab.handle);
 
         const Ctx = struct {
             fn onOpen(_: *@This(), _: webapi.Event) void {}
@@ -2624,9 +2624,9 @@ test "webapi.WebSocket, Event.MessageEvent, and Event.CloseEvent without handle 
         ws.sendBlob(blob);
         ws.sendHandle(blob.handle);
 
-        const ab = webapi.createStandaloneUint8Array("abc");
+        const ab = webapi.Uint8Array.fromBytes("abc");
         defer ab.release();
-        ws.sendArrayBuffer(ab);
+        ws.sendArrayBuffer(ab.handle);
 
         const Ctx = struct {
             fn onOpen(_: *@This(), _: Event) void {}
@@ -3275,47 +3275,47 @@ test "webapi ArrayBuffer slice helpers and WebAssembly.Memory byte API" {
         defer ab.release();
 
         var out: [8]u8 = @splat(0);
-        try webapi.bytesFromArrayBuffer(&out, ab, 4);
-        try webapi.bytesFromArrayBuffer(out[0..0], ab, 0);
+        try webapi.Uint8Array.bytesFromArrayBuffer(&out, ab, 4);
+        try webapi.Uint8Array.bytesFromArrayBuffer(out[0..0], ab, 0);
 
-        const slice = try webapi.bytesFromArrayBufferAlloc(allocator, ab, 4, 8);
+        const slice = try webapi.Uint8Array.bytesFromArrayBufferAlloc(allocator, ab, 4, 8);
         defer allocator.free(slice);
         try std.testing.expectEqual(@as(usize, 8), slice.len);
 
-        const empty = try webapi.bytesFromArrayBufferAlloc(allocator, ab, 0, 0);
+        const empty = try webapi.Uint8Array.bytesFromArrayBufferAlloc(allocator, ab, 0, 0);
         defer allocator.free(empty);
         try std.testing.expectEqual(@as(usize, 0), empty.len);
 
-        const cstr = try webapi.cStringFromArrayBufferAlloc(allocator, ab, 0);
+        const cstr = try webapi.Uint8Array.cStringFromArrayBufferAlloc(allocator, ab, 0);
         defer allocator.free(cstr);
 
         const src_h = Mock.allocHandle("Uint8Array");
         defer src_h.release();
-        try webapi.writeBytesToArrayBuffer(ab, 12, "hello");
-        try webapi.writeBytesToArrayBuffer(ab, 0, "");
-        try webapi.writeHandleToArrayBuffer(ab, 12, 4, src_h);
-        try webapi.writeHandleToArrayBuffer(ab, 12, 0, src_h);
-        try webapi.writeByteToArrayBuffer(ab, 16, 0x42);
+        try webapi.Uint8Array.writeBytesToArrayBuffer(ab, 12, "hello");
+        try webapi.Uint8Array.writeBytesToArrayBuffer(ab, 0, "");
+        try webapi.Uint8Array.writeHandleToArrayBuffer(ab, 12, 4, src_h);
+        try webapi.Uint8Array.writeHandleToArrayBuffer(ab, 12, 0, src_h);
+        try webapi.Uint8Array.writeByteToArrayBuffer(ab, 16, 0x42);
 
         try std.testing.expectError(
             error.NullHandle,
-            webapi.bytesFromArrayBuffer(&out, .null, 0),
+            webapi.Uint8Array.bytesFromArrayBuffer(&out, .null, 0),
         );
         try std.testing.expectError(
             error.NullHandle,
-            webapi.bytesFromArrayBufferAlloc(allocator, .null, 0, 4),
+            webapi.Uint8Array.bytesFromArrayBufferAlloc(allocator, .null, 0, 4),
         );
         try std.testing.expectError(
             error.NullHandle,
-            webapi.writeBytesToArrayBuffer(.null, 0, "abc"),
+            webapi.Uint8Array.writeBytesToArrayBuffer(.null, 0, "abc"),
         );
         try std.testing.expectError(
             error.NullHandle,
-            webapi.writeHandleToArrayBuffer(.null, 0, 1, src_h),
+            webapi.Uint8Array.writeHandleToArrayBuffer(.null, 0, 1, src_h),
         );
         try std.testing.expectError(
             error.NullHandle,
-            webapi.writeByteToArrayBuffer(.null, 0, 0),
+            webapi.Uint8Array.writeByteToArrayBuffer(.null, 0, 0),
         );
 
         const mem = webapi.WebAssembly.Memory.fromHandle(Mock.allocHandle("WebAssembly.Memory"));
@@ -3399,6 +3399,64 @@ test "webapi.Uint8Array constructors, views, indexing, and byte helpers without 
         try std.testing.expectError(
             error.NullHandle,
             Uint8Array.bytesFromHandleAlloc(allocator, .null),
+        );
+    }
+    try Mock.assertNoHandleLeaks();
+}
+
+test "webapi.String constructors, encoding, decoding, and handle helpers without handle leaks" {
+    const warmup = webapi.codec.encode(zjb.constString("").asHandle());
+    warmup.release();
+
+    Mock.reset();
+    {
+        const allocator = std.testing.allocator;
+        const String = webapi.String;
+
+        try std.testing.expect(String.null.isNull());
+        _ = String.isSupported();
+
+        const empty_s = String.init("");
+        defer empty_s.release();
+        try std.testing.expect(!empty_s.isNull());
+        try std.testing.expectEqual(@as(usize, 0), empty_s.length());
+
+        const s = String.init("hello-string");
+        defer s.release();
+        try std.testing.expectEqual(@as(usize, 12), s.length());
+
+        var buf: [32]u8 = undefined;
+        try std.testing.expectEqualStrings("hello-string", s.read(&buf));
+
+        const owned = try s.readAlloc(allocator);
+        defer if (owned.len > 0) allocator.free(owned);
+        try std.testing.expectEqualStrings("hello-string", owned);
+
+        var list: std.ArrayList(u8) = .empty;
+        defer list.deinit(allocator);
+        try std.testing.expectEqualStrings(
+            "hello-string",
+            try s.readIntoArrayList(allocator, &list),
+        );
+
+        const encoded = s.encode();
+        defer encoded.release();
+        const decoded = String.decode(encoded);
+        defer decoded.release();
+        try std.testing.expectEqualStrings("hello-string", decoded.read(&buf));
+
+        const s_a = String.init("abc");
+        defer s_a.release();
+        const s_b = String.init("xyz");
+        defer s_b.release();
+        try std.testing.expectEqualStrings(
+            "abcxyz",
+            String.readHandles(&.{ s_a.handle, s_b.handle }, &buf),
+        );
+
+        try std.testing.expectError(
+            error.NullHandle,
+            String.readHandleAlloc(allocator, .null),
         );
     }
     try Mock.assertNoHandleLeaks();

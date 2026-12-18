@@ -161,7 +161,7 @@ pub const PositionError = struct {
         std.debug.assert(buf.len > 0);
         const msg_h = self.handle.get("message", zjb.Handle);
         defer msg_h.release();
-        return webapi.stringFromHandle(msg_h, buf);
+        return webapi.String.readHandle(msg_h, buf);
     }
 };
 

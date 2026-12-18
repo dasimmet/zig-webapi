@@ -98,5 +98,5 @@ fn readStringProp(
     const h = self.handle.get(prop, zjb.Handle);
     defer h.release();
     if (h.isNull()) return "";
-    return webapi.stringFromHandle(h, buf);
+    return webapi.String.readHandle(h, buf);
 }

@@ -645,7 +645,7 @@ pub fn readStringProp(
     const val_h = h.get(prop, zjb.Handle);
     defer val_h.release();
     if (val_h.isNull()) return "";
-    return webapi.stringFromHandle(val_h, buf);
+    return webapi.String.readHandle(val_h, buf);
 }
 
 /// Reads a JS numeric property as `u32`, clamping non-positive values to 0.

@@ -62,7 +62,7 @@ pub const Headers = struct {
         defer name_s.release();
         const val_h = self.handle.call("get", .{name_s}, zjb.Handle);
         defer val_h.release();
-        return webapi.stringFromHandle(val_h, buf);
+        return webapi.String.readHandle(val_h, buf);
     }
 
     /// Checks whether a header exists by name.
@@ -170,7 +170,7 @@ pub const Response = struct {
         std.debug.assert(buf.len > 0);
         const st = self.handle.get("statusText", zjb.Handle);
         defer st.release();
-        return webapi.stringFromHandle(st, buf);
+        return webapi.String.readHandle(st, buf);
     }
 
     /// Retrieves the response headers object.

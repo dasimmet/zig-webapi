@@ -89,5 +89,5 @@ fn readStringProp(self: Location, comptime prop: []const u8, buf: []u8) []u8 {
     const h = self.handle.get(prop, zjb.Handle);
     if (h.isNull()) return "";
     defer h.release();
-    return webapi.stringFromHandle(h, buf);
+    return webapi.String.readHandle(h, buf);
 }

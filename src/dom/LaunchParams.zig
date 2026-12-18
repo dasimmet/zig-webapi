@@ -40,7 +40,7 @@ pub fn targetURL(self: LaunchParams, buf: []u8) ?[]const u8 {
     const url_h = self.handle.get("targetURL", zjb.Handle);
     defer url_h.release();
     if (url_h.isNull()) return null;
-    return webapi.stringFromHandle(url_h, buf);
+    return webapi.String.readHandle(url_h, buf);
 }
 
 /// Allocates and returns `launchParams.targetURL`, or null if unset.
@@ -54,7 +54,7 @@ pub fn targetURLAlloc(
     const url_h = self.handle.get("targetURL", zjb.Handle);
     defer url_h.release();
     if (url_h.isNull()) return null;
-    return try webapi.stringFromHandleAlloc(allocator, url_h);
+    return try webapi.String.readHandleAlloc(allocator, url_h);
 }
 
 /// Returns an owned JS handle to the `FileSystemHandle` array in `files`.

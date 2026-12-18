@@ -122,5 +122,5 @@ fn readOptionalString(
     const val_h = h.get(prop, zjb.Handle);
     defer val_h.release();
     if (val_h.isNull()) return null;
-    return webapi.stringFromHandle(val_h, buf);
+    return webapi.String.readHandle(val_h, buf);
 }

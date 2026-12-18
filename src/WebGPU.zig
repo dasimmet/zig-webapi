@@ -179,7 +179,7 @@ pub fn getPreferredCanvasFormatRaw(self: WebGPU, buf: []u8) []u8 {
     const fmt_h = self.handle.call("getPreferredCanvasFormat", .{}, zjb.Handle);
     defer fmt_h.release();
     if (fmt_h.isNull()) return "";
-    return webapi.stringFromHandle(fmt_h, buf);
+    return webapi.String.readHandle(fmt_h, buf);
 }
 
 /// Returns the `SupportedFeatures` set of supported WGSL language extensions

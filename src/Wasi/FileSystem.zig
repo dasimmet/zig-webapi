@@ -1319,7 +1319,7 @@ const IndexedFsPreloadContext = struct {
                 defer val_h.release();
 
                 var key_buf: [1024]u8 = undefined;
-                const key_str = webapi.stringFromHandle(key_h, &key_buf);
+                const key_str = webapi.String.readHandle(key_h, &key_buf);
                 if (key_str.len > 0 and
                     !val_h.isNull() and
                     storeKeyMatchesPrefix(key_str, self.prefix))

@@ -270,7 +270,7 @@ pub fn toString(self: URL, buf: []u8) []u8 {
     const s_h = self.handle.call("toString", .{}, zjb.Handle);
     defer s_h.release();
     if (s_h.isNull()) return "";
-    return webapi.stringFromHandle(s_h, buf);
+    return webapi.String.readHandle(s_h, buf);
 }
 
 /// Serializes the URL string via `url.toJSON()` into `buf`.
@@ -281,7 +281,7 @@ pub fn toJSON(self: URL, buf: []u8) []u8 {
     const s_h = self.handle.call("toJSON", .{}, zjb.Handle);
     defer s_h.release();
     if (s_h.isNull()) return "";
-    return webapi.stringFromHandle(s_h, buf);
+    return webapi.String.readHandle(s_h, buf);
 }
 
 // 8. Extra classes and constants
@@ -358,7 +358,7 @@ pub const SearchParams = struct {
         const val_h = self.handle.call("get", .{name_s}, zjb.Handle);
         defer val_h.release();
         if (val_h.isNull()) return null;
-        return webapi.stringFromHandle(val_h, buf);
+        return webapi.String.readHandle(val_h, buf);
     }
 
     /// Returns true if a parameter with `name` exists.
@@ -395,7 +395,7 @@ pub const SearchParams = struct {
         const s_h = self.handle.call("toString", .{}, zjb.Handle);
         defer s_h.release();
         if (s_h.isNull()) return "";
-        return webapi.stringFromHandle(s_h, buf);
+        return webapi.String.readHandle(s_h, buf);
     }
 };
 
@@ -428,7 +428,7 @@ fn readStringProp(self: URL, comptime prop: []const u8, buf: []u8) []u8 {
     const h = self.handle.get(prop, zjb.Handle);
     defer h.release();
     if (h.isNull()) return "";
-    return webapi.stringFromHandle(h, buf);
+    return webapi.String.readHandle(h, buf);
 }
 
 fn writeStringProp(self: URL, comptime prop: []const u8, value: []const u8) void {

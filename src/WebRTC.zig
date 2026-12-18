@@ -124,7 +124,7 @@ pub const RTCDataChannel = struct {
         const rs_h = self.readyState();
         defer rs_h.release();
         var buf: [16]u8 = undefined;
-        const s = webapi.stringFromHandle(rs_h, &buf);
+        const s = webapi.String.readHandle(rs_h, &buf);
         return std.mem.eql(u8, s, "open");
     }
 
@@ -414,7 +414,7 @@ pub const RTCPeerConnection = struct {
         if (h.isNull()) return .unknown;
         defer h.release();
         var buf: [32]u8 = undefined;
-        const s = webapi.stringFromHandle(h, &buf);
+        const s = webapi.String.readHandle(h, &buf);
         return ConnectionState.fromString(s);
     }
 
@@ -424,7 +424,7 @@ pub const RTCPeerConnection = struct {
         if (h.isNull()) return .unknown;
         defer h.release();
         var buf: [32]u8 = undefined;
-        const s = webapi.stringFromHandle(h, &buf);
+        const s = webapi.String.readHandle(h, &buf);
         return IceConnectionState.fromString(s);
     }
 
@@ -434,7 +434,7 @@ pub const RTCPeerConnection = struct {
         if (h.isNull()) return .unknown;
         defer h.release();
         var buf: [32]u8 = undefined;
-        const s = webapi.stringFromHandle(h, &buf);
+        const s = webapi.String.readHandle(h, &buf);
         return SignalingState.fromString(s);
     }
 
@@ -444,7 +444,7 @@ pub const RTCPeerConnection = struct {
         if (h.isNull()) return .unknown;
         defer h.release();
         var buf: [32]u8 = undefined;
-        const s = webapi.stringFromHandle(h, &buf);
+        const s = webapi.String.readHandle(h, &buf);
         return IceGatheringState.fromString(s);
     }
 

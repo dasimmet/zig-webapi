@@ -357,7 +357,7 @@ pub fn toJSON(self: Date, buf: []u8) ?[]u8 {
     const h = self.handle.call("toJSON", .{}, zjb.Handle);
     defer h.release();
     if (h.isNull()) return null;
-    return webapi.stringFromHandle(h, buf);
+    return webapi.String.readHandle(h, buf);
 }
 
 // 8. Extra classes
@@ -397,7 +397,7 @@ fn callStringMethod(
     const h = self.handle.call(method, .{}, zjb.Handle);
     defer h.release();
     if (h.isNull()) return "";
-    return webapi.stringFromHandle(h, buf);
+    return webapi.String.readHandle(h, buf);
 }
 
 fn callStringMethodAlloc(
@@ -409,7 +409,7 @@ fn callStringMethodAlloc(
     std.debug.assert(method.len > 0);
     const h = self.handle.call(method, .{}, zjb.Handle);
     defer h.release();
-    return webapi.stringFromHandleAlloc(allocator, h);
+    return webapi.String.readHandleAlloc(allocator, h);
 }
 
 fn callLocaleMethod(
@@ -428,5 +428,5 @@ fn callLocaleMethod(
     } else self.handle.call(method, .{}, zjb.Handle);
     defer h.release();
     if (h.isNull()) return "";
-    return webapi.stringFromHandle(h, buf);
+    return webapi.String.readHandle(h, buf);
 }

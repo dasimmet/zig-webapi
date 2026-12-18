@@ -236,7 +236,7 @@ fn readTopic(buf: []u8) ?[]const u8 {
 
     const raw_h = input_el.handle.get("value", zjb.Handle);
     defer raw_h.release();
-    const val = webapi.stringFromHandle(raw_h, buf);
+    const val = webapi.String.readHandle(raw_h, buf);
     const trimmed = std.mem.trim(u8, val, " \t\r\n");
     if (trimmed.len == 0) {
         @memcpy(buf[0..fallback.len], fallback);

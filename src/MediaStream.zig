@@ -74,7 +74,7 @@ pub fn id(self: MediaStream, buf: []u8) []u8 {
     const h = self.handle.get("id", zjb.Handle);
     defer h.release();
     if (h.isNull()) return "";
-    return webapi.stringFromHandle(h, buf);
+    return webapi.String.readHandle(h, buf);
 }
 
 /// Returns true if any `MediaStreamTrack` in this stream is still `live`.

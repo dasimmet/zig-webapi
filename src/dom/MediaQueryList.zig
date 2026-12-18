@@ -47,7 +47,7 @@ pub fn media(self: MediaQueryList, buf: []u8) []const u8 {
     std.debug.assert(buf.len > 0);
     const media_h = self.handle.get("media", zjb.Handle);
     defer media_h.release();
-    return webapi.stringFromHandle(media_h, buf);
+    return webapi.String.readHandle(media_h, buf);
 }
 
 /// Registers a context-bound listener for media query `"change"` events.

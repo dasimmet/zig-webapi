@@ -22,7 +22,7 @@ const WorkerApp = struct {
         defer data_h.release();
 
         var input_buf: [512]u8 = undefined;
-        const input = webapi.stringFromHandle(data_h, &input_buf);
+        const input = webapi.String.readHandle(data_h, &input_buf);
         self.msg_count += 1;
 
         var name_buf: [64]u8 = undefined;

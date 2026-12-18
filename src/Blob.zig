@@ -101,7 +101,7 @@ pub fn mimeType(self: Blob, buf: []u8) []u8 {
     const type_h = self.handle.get("type", zjb.Handle);
     defer type_h.release();
     if (type_h.isNull()) return "";
-    return webapi.stringFromHandle(type_h, buf);
+    return webapi.String.readHandle(type_h, buf);
 }
 
 /// Creates a new `Blob` containing the data in `[start, end)` of this blob.

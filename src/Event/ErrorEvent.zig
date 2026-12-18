@@ -64,7 +64,7 @@ pub fn message(self: ErrorEvent, buf: []u8) []const u8 {
     std.debug.assert(buf.len > 0);
     const msg_h = self.handle.get("message", zjb.Handle);
     defer msg_h.release();
-    return webapi.stringFromHandle(msg_h, buf);
+    return webapi.String.readHandle(msg_h, buf);
 }
 
 /// Copies the URL of the script in which the error occurred into `buf`.
@@ -74,7 +74,7 @@ pub fn filename(self: ErrorEvent, buf: []u8) []const u8 {
     std.debug.assert(buf.len > 0);
     const file_h = self.handle.get("filename", zjb.Handle);
     defer file_h.release();
-    return webapi.stringFromHandle(file_h, buf);
+    return webapi.String.readHandle(file_h, buf);
 }
 
 /// Returns the line number of the script file on which the error occurred.

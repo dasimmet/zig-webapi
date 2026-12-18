@@ -216,7 +216,7 @@ pub fn getTitle(self: Document, buf: []u8) []const u8 {
     const title_h = self.handle.get("title", zjb.Handle);
     defer title_h.release();
     if (title_h.isNull()) return "";
-    return webapi.stringFromHandle(title_h, buf);
+    return webapi.String.readHandle(title_h, buf);
 }
 
 /// Allocates and returns the document's `title` property.
@@ -229,5 +229,5 @@ pub fn getTitleAlloc(
     std.debug.assert(@backingInt(self.handle) != 0);
     const title_h = self.handle.get("title", zjb.Handle);
     defer title_h.release();
-    return webapi.stringFromHandleAlloc(alloc, title_h);
+    return webapi.String.readHandleAlloc(alloc, title_h);
 }

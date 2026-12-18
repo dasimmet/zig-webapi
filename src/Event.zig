@@ -142,7 +142,7 @@ pub fn eventType(self: Event, buf: []u8) []const u8 {
     std.debug.assert(buf.len > 0);
     const type_h = self.handle.get("type", zjb.Handle);
     defer type_h.release();
-    return webapi.stringFromHandle(type_h, buf);
+    return webapi.String.readHandle(type_h, buf);
 }
 
 /// Returns an owned JS handle to `event.target`.

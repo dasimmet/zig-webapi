@@ -65,7 +65,7 @@ pub fn address(self: RTCPeerConnectionIceErrorEvent, buf: []u8) []const u8 {
     std.debug.assert(buf.len > 0);
     const addr_h = self.handle.get("address", zjb.Handle);
     defer addr_h.release();
-    return webapi.stringFromHandle(addr_h, buf);
+    return webapi.String.readHandle(addr_h, buf);
 }
 
 /// Returns the port number over which the connection attempt was made.
@@ -83,7 +83,7 @@ pub fn url(self: RTCPeerConnectionIceErrorEvent, buf: []u8) []const u8 {
     std.debug.assert(buf.len > 0);
     const url_h = self.handle.get("url", zjb.Handle);
     defer url_h.release();
-    return webapi.stringFromHandle(url_h, buf);
+    return webapi.String.readHandle(url_h, buf);
 }
 
 /// Returns the numeric STUN or TURN error code associated with the failure.
@@ -101,5 +101,5 @@ pub fn errorText(self: RTCPeerConnectionIceErrorEvent, buf: []u8) []const u8 {
     std.debug.assert(buf.len > 0);
     const text_h = self.handle.get("errorText", zjb.Handle);
     defer text_h.release();
-    return webapi.stringFromHandle(text_h, buf);
+    return webapi.String.readHandle(text_h, buf);
 }

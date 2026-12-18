@@ -56,7 +56,7 @@ fn onFetchResponse(self: *FetchDemo, resp: Fetch.Response) void {
 
 fn onFetchText(_: *FetchDemo, text_h: zjb.Handle) void {
     var buf: [4096]u8 = undefined;
-    const body = webapi.stringFromHandle(text_h, &buf);
+    const body = webapi.String.readHandle(text_h, &buf);
     dom.document().setElemText("fetch-output", body);
 }
 
