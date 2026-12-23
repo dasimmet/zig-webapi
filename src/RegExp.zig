@@ -1,0 +1,425 @@
+//! Type-safe wrapper for the JavaScript `RegExp` built-in class and match
+//! results (`RegExpExecArray`).
+//! https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/RegExp
+
+// 1. Imports
+const std = @import("std");
+const webapi = @import("webapi.zig");
+
+// 2. Shortcuts on imports
+const RegExp = @This();
+const String = webapi.String;
+const zjb = webapi.zjb;
+
+// 3. File-level struct members
+handle: zjb.Handle,
+pub const @"null": RegExp = .{ .handle = .null };
+
+// 5. init
+/// Constructs a `RegExp` from UTF-8 `pattern` and `flags`
+/// (`new RegExp(pattern, flags)`). Caller must `.release()` the wrapper.
+/// https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/RegExp/RegExp
+pub fn init(pattern: []const u8, flags: []const u8) RegExp {
+    std.debug.assert(@intFromPtr(pattern.ptr) != 0 or pattern.len == 0);
+    std.debug.assert(@intFromPtr(flags.ptr) != 0 or flags.len == 0);
+    const pat_s = zjb.string(pattern);
+    defer pat_s.release();
+    const flg_s = zjb.string(flags);
+    defer flg_s.release();
+    const h = zjb.global("RegExp").new(.{ pat_s, flg_s });
+    std.debug.assert(!h.isNull());
+    return fromHandle(h);
+}
+
+/// Constructs a `RegExp` from `pattern` with no flags (`new RegExp(pattern)`).
+/// Caller must `.release()` the returned wrapper.
+/// https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/RegExp/RegExp
+pub fn initPattern(pattern: []const u8) RegExp {
+    std.debug.assert(@intFromPtr(pattern.ptr) != 0 or pattern.len == 0);
+    const pat_s = zjb.string(pattern);
+    defer pat_s.release();
+    const h = zjb.global("RegExp").new(.{pat_s});
+    std.debug.assert(!h.isNull());
+    return fromHandle(h);
+}
+
+// 7. Public functions
+/// Returns `true` if `RegExp` is available in the current global scope.
+pub fn isSupported() bool {
+    std.debug.assert(@sizeOf(RegExp) == @sizeOf(zjb.Handle));
+    const cls = zjb.ConstHandle.global.get("RegExp", zjb.Handle);
+    defer cls.release();
+    std.debug.assert(@backingInt(cls) != 0 or cls.isNull());
+    return !cls.isNull();
+}
+
+/// Wraps a non-null JavaScript `RegExp` handle.
+pub fn fromHandle(handle: zjb.Handle) RegExp {
+    std.debug.assert(!handle.isNull());
+    std.debug.assert(@backingInt(handle) != 0);
+    return .{ .handle = handle };
+}
+
+/// Returns `true` if the underlying JS handle is null or undefined.
+pub fn isNull(self: RegExp) bool {
+    return self.handle.isNull();
+}
+
+/// Releases the underlying JS handle.
+pub fn release(self: RegExp) void {
+    self.handle.release();
+}
+
+/// Escapes regular expression metacharacters in `literal` so it matches
+/// verbatim inside a `RegExp` pattern.
+/// https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/RegExp/escape_static
+pub fn escape(allocator: std.mem.Allocator, literal: []const u8) ![]u8 {
+    std.debug.assert(@intFromPtr(allocator.vtable) != 0);
+    std.debug.assert(@intFromPtr(literal.ptr) != 0 or literal.len == 0);
+    var out: std.ArrayList(u8) = .empty;
+    errdefer out.deinit(allocator);
+    try out.ensureTotalCapacity(allocator, literal.len);
+    for (literal) |c| {
+        if (isMetaChar(c)) {
+            try out.append(allocator, '\\');
+        }
+        try out.append(allocator, c);
+    }
+    return out.toOwnedSlice(allocator);
+}
+
+/// Returns the pattern text (`regExp.source`).
+/// https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/RegExp/source
+pub fn sourceAlloc(self: RegExp, allocator: std.mem.Allocator) ![]u8 {
+    return self.readStringProp(allocator, "source");
+}
+
+/// Returns the sorted flags string (`regExp.flags`).
+/// https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/RegExp/flags
+pub fn flagsAlloc(self: RegExp, allocator: std.mem.Allocator) ![]u8 {
+    return self.readStringProp(allocator, "flags");
+}
+
+/// Returns the string representation `/pattern/flags` (`regExp.toString()`).
+/// https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/RegExp/toString
+pub fn toStringAlloc(self: RegExp, allocator: std.mem.Allocator) ![]u8 {
+    std.debug.assert(!self.handle.isNull());
+    std.debug.assert(@backingInt(self.handle) != 0);
+    const s = self.handle.call("toString", .{}, zjb.Handle);
+    defer s.release();
+    return try String.readHandleAlloc(allocator, s);
+}
+
+/// Returns the index at which to start the next match (`regExp.lastIndex`).
+/// https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/RegExp/lastIndex
+pub fn lastIndex(self: RegExp) usize {
+    std.debug.assert(!self.handle.isNull());
+    std.debug.assert(@backingInt(self.handle) != 0);
+    const raw = self.handle.get("lastIndex", f64);
+    if (raw > 0.0 and raw < 9.0e15) {
+        return @intFromFloat(raw);
+    }
+    return 0;
+}
+
+/// Sets `regExp.lastIndex`.
+/// https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/RegExp/lastIndex
+pub fn setLastIndex(self: RegExp, index: usize) void {
+    std.debug.assert(!self.handle.isNull());
+    std.debug.assert(@backingInt(self.handle) != 0);
+    self.handle.set("lastIndex", @as(f64, @floatFromInt(index)));
+}
+
+/// Reports whether the `g` flag is set (`regExp.global`).
+pub fn global(self: RegExp) bool {
+    return self.readBoolProp("global");
+}
+
+/// Reports whether the `i` flag is set (`regExp.ignoreCase`).
+pub fn ignoreCase(self: RegExp) bool {
+    return self.readBoolProp("ignoreCase");
+}
+
+/// Reports whether the `m` flag is set (`regExp.multiline`).
+pub fn multiline(self: RegExp) bool {
+    return self.readBoolProp("multiline");
+}
+
+/// Reports whether the `s` flag is set (`regExp.dotAll`).
+pub fn dotAll(self: RegExp) bool {
+    return self.readBoolProp("dotAll");
+}
+
+/// Reports whether the `u` flag is set (`regExp.unicode`).
+pub fn unicode(self: RegExp) bool {
+    return self.readBoolProp("unicode");
+}
+
+/// Reports whether the `v` flag is set (`regExp.unicodeSets`).
+pub fn unicodeSets(self: RegExp) bool {
+    return self.readBoolProp("unicodeSets");
+}
+
+/// Reports whether the `y` flag is set (`regExp.sticky`).
+pub fn sticky(self: RegExp) bool {
+    return self.readBoolProp("sticky");
+}
+
+/// Reports whether the `d` flag is set (`regExp.hasIndices`).
+pub fn hasIndices(self: RegExp) bool {
+    return self.readBoolProp("hasIndices");
+}
+
+/// Executes a match test against UTF-8 `input` (`regExp.test(input)`).
+/// https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/RegExp/test
+pub fn testStr(self: RegExp, input: []const u8) bool {
+    std.debug.assert(!self.handle.isNull());
+    std.debug.assert(@intFromPtr(input.ptr) != 0 or input.len == 0);
+    const s = zjb.string(input);
+    defer s.release();
+    return self.testHandle(s);
+}
+
+/// Executes a match test against a JS string handle (`regExp.test(input)`).
+/// https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/RegExp/test
+pub fn testHandle(self: RegExp, input_h: zjb.Handle) bool {
+    std.debug.assert(!self.handle.isNull());
+    std.debug.assert(!input_h.isNull());
+    return self.handle.call("test", .{input_h}, bool);
+}
+
+/// Executes a search for a match in UTF-8 `input` (`regExp.exec(input)`).
+/// Caller must `.release()` the returned `Match` when non-null.
+/// https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/RegExp/exec
+pub fn exec(self: RegExp, input: []const u8) ?Match {
+    std.debug.assert(!self.handle.isNull());
+    std.debug.assert(@intFromPtr(input.ptr) != 0 or input.len == 0);
+    const s = zjb.string(input);
+    defer s.release();
+    return self.execHandle(s);
+}
+
+/// Executes a search for a match in a JS string handle (`regExp.exec(input)`).
+/// Caller must `.release()` the returned `Match` when non-null.
+/// https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/RegExp/exec
+pub fn execHandle(self: RegExp, input_h: zjb.Handle) ?Match {
+    std.debug.assert(!self.handle.isNull());
+    std.debug.assert(!input_h.isNull());
+    const h = self.handle.call("exec", .{input_h}, zjb.Handle);
+    if (h.isNull()) {
+        h.release();
+        return null;
+    }
+    return Match.fromHandle(h);
+}
+
+/// Matches `self` against `input` via `input.match(regExp)`.
+/// Caller must `.release()` the returned `Match` when non-null.
+/// https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/match
+pub fn match(self: RegExp, input: []const u8) ?Match {
+    std.debug.assert(!self.handle.isNull());
+    std.debug.assert(@intFromPtr(input.ptr) != 0 or input.len == 0);
+    const s = zjb.string(input);
+    defer s.release();
+    const h = s.call("match", .{self.handle}, zjb.Handle);
+    if (h.isNull()) {
+        h.release();
+        return null;
+    }
+    return Match.fromHandle(h);
+}
+
+/// Returns the index of the first match via `input.search(regExp)`, or `null`.
+/// https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/search
+pub fn search(self: RegExp, input: []const u8) ?usize {
+    std.debug.assert(!self.handle.isNull());
+    std.debug.assert(@intFromPtr(input.ptr) != 0 or input.len == 0);
+    const s = zjb.string(input);
+    defer s.release();
+    const idx = s.call("search", .{self.handle}, i32);
+    if (idx >= 0) {
+        return @intCast(idx);
+    }
+    return null;
+}
+
+/// Splits `input` using `input.split(regExp)`. Caller must `.release()` the
+/// returned JS array handle.
+/// https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/split
+pub fn split(self: RegExp, input: []const u8) zjb.Handle {
+    std.debug.assert(!self.handle.isNull());
+    std.debug.assert(@intFromPtr(input.ptr) != 0 or input.len == 0);
+    const s = zjb.string(input);
+    defer s.release();
+    return s.call("split", .{self.handle}, zjb.Handle);
+}
+
+/// Replaces matches using `input.replace(regExp, replacement)`.
+/// Caller must `.release()` the returned `String`.
+/// https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/replace
+pub fn replace(
+    self: RegExp,
+    input: []const u8,
+    replacement: []const u8,
+) String {
+    return self.callReplace("replace", input, replacement);
+}
+
+/// Replaces matches using `input.replace(regExp, replacement)` into an owned
+/// UTF-8 slice.
+pub fn replaceAlloc(
+    self: RegExp,
+    allocator: std.mem.Allocator,
+    input: []const u8,
+    replacement: []const u8,
+) ![]u8 {
+    const out = self.replace(input, replacement);
+    defer out.release();
+    return try out.readAlloc(allocator);
+}
+
+/// Replaces all matches using `input.replaceAll(regExp, replacement)`.
+/// Requires `self` to have the global (`g`) flag in JavaScript.
+/// Caller must `.release()` the returned `String`.
+/// https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/replaceAll
+pub fn replaceAll(
+    self: RegExp,
+    input: []const u8,
+    replacement: []const u8,
+) String {
+    return self.callReplace("replaceAll", input, replacement);
+}
+
+/// Replaces all matches using `input.replaceAll(regExp, replacement)` into an
+/// owned UTF-8 slice.
+pub fn replaceAllAlloc(
+    self: RegExp,
+    allocator: std.mem.Allocator,
+    input: []const u8,
+    replacement: []const u8,
+) ![]u8 {
+    const out = self.replaceAll(input, replacement);
+    defer out.release();
+    return try out.readAlloc(allocator);
+}
+
+// 8. Extra classes
+/// Wrapper for a JavaScript `RegExpExecArray` returned by `exec` or `match`.
+pub const Match = struct {
+    handle: zjb.Handle,
+
+    /// Wraps a non-null JS `RegExpExecArray` handle.
+    pub fn fromHandle(handle: zjb.Handle) Match {
+        std.debug.assert(!handle.isNull());
+        std.debug.assert(@backingInt(handle) != 0);
+        return .{ .handle = handle };
+    }
+
+    /// Returns `true` if the underlying JS handle is null or undefined.
+    pub fn isNull(self: Match) bool {
+        return self.handle.isNull();
+    }
+
+    /// Releases the underlying JS handle.
+    pub fn release(self: Match) void {
+        self.handle.release();
+    }
+
+    /// Returns the 0-based UTF-16 match start index (`match.index`).
+    pub fn index(self: Match) usize {
+        std.debug.assert(!self.handle.isNull());
+        std.debug.assert(@backingInt(self.handle) != 0);
+        const raw = self.handle.get("index", f64);
+        if (raw > 0.0 and raw < 9.0e15) {
+            return @intFromFloat(raw);
+        }
+        return 0;
+    }
+
+    /// Returns the number of entries in the match array (`match.length`).
+    pub fn length(self: Match) usize {
+        std.debug.assert(!self.handle.isNull());
+        std.debug.assert(@backingInt(self.handle) != 0);
+        const raw = self.handle.get("length", f64);
+        if (raw > 0.0 and raw < 9.0e15) {
+            return @intFromFloat(raw);
+        }
+        return 0;
+    }
+
+    /// Returns the original input string (`match.input`).
+    pub fn inputAlloc(self: Match, allocator: std.mem.Allocator) ![]u8 {
+        std.debug.assert(!self.handle.isNull());
+        std.debug.assert(@backingInt(self.handle) != 0);
+        const h = self.handle.get("input", zjb.Handle);
+        defer h.release();
+        return try String.readHandleAlloc(allocator, h);
+    }
+
+    /// Returns the raw JS handle for capture group `idx` (0 = full match).
+    /// Caller must `.release()` the returned handle when non-null.
+    pub fn groupHandle(self: Match, idx: usize) zjb.Handle {
+        std.debug.assert(!self.handle.isNull());
+        std.debug.assert(@backingInt(self.handle) != 0);
+        return self.handle.indexGet(@as(f64, @floatFromInt(idx)), zjb.Handle);
+    }
+
+    /// Reads capture group `idx` (0 = full match) as UTF-8, or `null` if the
+    /// optional group did not participate in the match.
+    pub fn groupAlloc(
+        self: Match,
+        allocator: std.mem.Allocator,
+        idx: usize,
+    ) !?[]u8 {
+        const h = self.groupHandle(idx);
+        if (h.isNull()) {
+            h.release();
+            return null;
+        }
+        defer h.release();
+        return try String.readHandleAlloc(allocator, h);
+    }
+};
+
+// 9. Private declarations
+fn callReplace(
+    self: RegExp,
+    comptime method: []const u8,
+    input: []const u8,
+    replacement: []const u8,
+) String {
+    std.debug.assert(!self.handle.isNull());
+    std.debug.assert(@intFromPtr(input.ptr) != 0 or input.len == 0);
+    const in_s = zjb.string(input);
+    defer in_s.release();
+    const rep_s = zjb.string(replacement);
+    defer rep_s.release();
+    const out_h = in_s.call(method, .{ self.handle, rep_s }, zjb.Handle);
+    return String.fromHandle(out_h);
+}
+
+fn readBoolProp(self: RegExp, comptime prop: []const u8) bool {
+    std.debug.assert(!self.handle.isNull());
+    std.debug.assert(@backingInt(self.handle) != 0);
+    return self.handle.get(prop, bool);
+}
+
+fn readStringProp(
+    self: RegExp,
+    allocator: std.mem.Allocator,
+    comptime prop: []const u8,
+) ![]u8 {
+    std.debug.assert(!self.handle.isNull());
+    std.debug.assert(@backingInt(self.handle) != 0);
+    const h = self.handle.get(prop, zjb.Handle);
+    defer h.release();
+    return try String.readHandleAlloc(allocator, h);
+}
+
+fn isMetaChar(c: u8) bool {
+    return switch (c) {
+        '.', '*', '+', '?', '^', '$', '{', '}', '(', ')', '|', '[', ']' => true,
+        '\\' => true,
+        else => false,
+    };
+}

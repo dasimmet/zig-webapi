@@ -45,6 +45,7 @@ pub const MediaDevices = MediaStream.MediaDevices;
 pub const MediaStream = @import("MediaStream.zig");
 pub const MediaStreamTrack = MediaStream.MediaStreamTrack;
 pub const Promise = @import("Promise.zig");
+pub const RegExp = @import("RegExp.zig");
 pub const String = @import("String.zig");
 pub const testing = @import("testing.zig");
 pub const Uint8Array = @import("Uint8Array.zig");

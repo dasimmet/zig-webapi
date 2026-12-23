@@ -3461,3 +3461,69 @@ test "webapi.String constructors, encoding, decoding, and handle helpers without
     }
     try Mock.assertNoHandleLeaks();
 }
+
+test "webapi.RegExp lifecycle, properties, matching, replace, and escape" {
+    const RegExp = webapi.RegExp;
+    const allocator = std.testing.allocator;
+    Mock.reset();
+    {
+        _ = RegExp.isSupported();
+        const re = RegExp.init("foo([0-9]+)", "gi");
+        defer re.release();
+        try std.testing.expect(!re.isNull());
+        try std.testing.expectEqual(@as(usize, 0), re.lastIndex());
+        re.setLastIndex(3);
+        _ = re.global();
+        _ = re.ignoreCase();
+        _ = re.multiline();
+        _ = re.dotAll();
+        _ = re.unicode();
+        _ = re.unicodeSets();
+        _ = re.sticky();
+        _ = re.hasIndices();
+        _ = re.testStr("foo42");
+        _ = re.search("bar foo42");
+
+        const re_plain = RegExp.initPattern("bar");
+        defer re_plain.release();
+        try std.testing.expect(!re_plain.isNull());
+
+        if (re.exec("foo42")) |m| {
+            defer m.release();
+            _ = m.index();
+            _ = m.length();
+            const g0 = try m.groupAlloc(allocator, 0);
+            defer if (g0) |s| allocator.free(s);
+            const inp = try m.inputAlloc(allocator);
+            defer if (inp.len > 0) allocator.free(inp);
+        }
+
+        if (re.match("foo42")) |m| {
+            defer m.release();
+            try std.testing.expect(!m.isNull());
+        }
+
+        const parts = re.split("afoo1b");
+        defer parts.release();
+
+        const src = try re.sourceAlloc(allocator);
+        defer if (src.len > 0) allocator.free(src);
+        const flg = try re.flagsAlloc(allocator);
+        defer if (flg.len > 0) allocator.free(flg);
+        const str = try re.toStringAlloc(allocator);
+        defer if (str.len > 0) allocator.free(str);
+
+        const rep = try re.replaceAlloc(allocator, "foo42", "bar");
+        defer if (rep.len > 0) allocator.free(rep);
+        const rep_all = try re.replaceAllAlloc(allocator, "foo1 foo2", "x");
+        defer if (rep_all.len > 0) allocator.free(rep_all);
+
+        const escaped = try RegExp.escape(allocator, "a.b+c?(d)[e]{f}|^$\\");
+        defer allocator.free(escaped);
+        try std.testing.expectEqualStrings(
+            "a\\.b\\+c\\?\\(d\\)\\[e\\]\\{f\\}\\|\\^\\$\\\\",
+            escaped,
+        );
+    }
+    try Mock.assertNoHandleLeaks();
+}
