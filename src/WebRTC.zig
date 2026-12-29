@@ -40,29 +40,19 @@ pub const RTCConfiguration = struct {
 
     /// Converts this configuration into a JavaScript `RTCConfiguration` object.
     pub fn toJs(self: RTCConfiguration) zjb.Handle {
-        const config = zjb.global("Object").new(.{});
-        const ice_servers = zjb.global("Array").new(.{});
+        const config = webapi.Object.init();
+        const ice_servers = webapi.Array.init();
         defer ice_servers.release();
 
         for (self.iceServers) |server| {
-            const s = zjb.global("Object").new(.{});
+            const s = webapi.Object.init();
             defer s.release();
-            const urls_s = zjb.string(server.urls);
-            defer urls_s.release();
-            s.set("urls", urls_s);
-            if (server.username) |u| {
-                const u_s = zjb.string(u);
-                defer u_s.release();
-                s.set("username", u_s);
-            }
-            if (server.credential) |c| {
-                const c_s = zjb.string(c);
-                defer c_s.release();
-                s.set("credential", c_s);
-            }
-            ice_servers.call("push", .{s}, void);
+            s.setString("urls", server.urls);
+            if (server.username) |u| s.setString("username", u);
+            if (server.credential) |c| s.setString("credential", c);
+            ice_servers.push(s.handle);
         }
-        config.set("iceServers", ice_servers);
+        config.set("iceServers", ice_servers.handle);
         config.set("iceCandidatePoolSize", @as(i32, self.iceCandidatePoolSize));
         return config;
     }

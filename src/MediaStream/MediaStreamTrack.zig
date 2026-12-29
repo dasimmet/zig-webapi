@@ -262,7 +262,7 @@ fn readOptionalF64(h: zjb.Handle, comptime prop: []const u8) ?f64 {
     const val_h = h.get(prop, zjb.Handle);
     defer val_h.release();
     if (val_h.isNull()) return null;
-    return zjb.global("Number").call("call", .{ zjb.Handle.null, val_h }, f64);
+    return webapi.js.toNumber(f64, val_h);
 }
 
 fn readOptionalU32(h: zjb.Handle, comptime prop: []const u8) ?u32 {
@@ -275,9 +275,5 @@ fn readOptionalBool(h: zjb.Handle, comptime prop: []const u8) ?bool {
     const val_h = h.get(prop, zjb.Handle);
     defer val_h.release();
     if (val_h.isNull()) return null;
-    return zjb.global("Boolean").call(
-        "call",
-        .{ zjb.Handle.null, val_h },
-        bool,
-    );
+    return webapi.js.toBool(val_h);
 }

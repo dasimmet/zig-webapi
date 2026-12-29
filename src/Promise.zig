@@ -206,13 +206,7 @@ pub fn Typed(comptime T: type) type {
                         okh(inner_ctx);
                     } else if (T == i32 or T == i64 or T == f32 or T == f64) {
                         defer if (owned and !handle.isNull()) handle.release();
-                        const num_fn = zjb.global("Number");
-                        const code = num_fn.call(
-                            "call",
-                            .{ zjb.Handle.null, handle },
-                            T,
-                        );
-                        okh(inner_ctx, code);
+                        okh(inner_ctx, webapi.js.toNumber(T, handle));
                     } else if (@typeInfo(T) == .optional) {
                         if (handle.isNull()) {
                             okh(inner_ctx, null);

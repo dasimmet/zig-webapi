@@ -563,9 +563,9 @@ pub const SubtleCrypto = struct {
 };
 
 fn keyUsagesToJsArray(key_usages: []const KeyUsage) zjb.Handle {
-    const arr = zjb.global("Array").new(.{});
+    const arr = webapi.Array.init();
     for (key_usages) |usage| {
-        arr.call("push", .{webapi.constTagName(usage)}, void);
+        arr.push(webapi.constTagName(usage));
     }
-    return arr;
+    return arr.handle;
 }

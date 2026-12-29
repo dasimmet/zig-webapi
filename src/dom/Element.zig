@@ -219,6 +219,14 @@ pub fn click(self: Element) void {
     self.handle.call("click", .{}, void);
 }
 
+/// Options for `Element.scrollIntoViewOptions`.
+/// https://developer.mozilla.org/en-US/docs/Web/API/Element/scrollIntoView
+pub const ScrollIntoViewOptions = struct {
+    behavior: ?[]const u8 = null,
+    block: ?[]const u8 = null,
+    inline_align: ?[]const u8 = null,
+};
+
 /// Selects all text contents in an input or textarea element.
 pub fn select(self: Element) void {
     std.debug.assert(!self.handle.isNull());
@@ -226,11 +234,34 @@ pub fn select(self: Element) void {
     self.handle.call("select", .{}, void);
 }
 
+/// Sets the start and end positions of the current text selection in an
+/// `<input>` or `<textarea>` element.
+/// https://developer.mozilla.org/en-US/docs/Web/API/HTMLInputElement/setSelectionRange
+pub fn setSelectionRange(self: Element, start: i32, end: i32) void {
+    std.debug.assert(!self.handle.isNull());
+    std.debug.assert(@backingInt(self.handle) != 0);
+    self.handle.call("setSelectionRange", .{ start, end }, void);
+}
+
 /// Scrolls the element's ancestor containers into view.
 pub fn scrollIntoView(self: Element, align_to_top: bool) void {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(@backingInt(self.handle) != 0);
     self.handle.call("scrollIntoView", .{align_to_top}, void);
+}
+
+/// Scrolls the element into view using an options dictionary
+/// (`{ behavior, block, inline }`).
+/// https://developer.mozilla.org/en-US/docs/Web/API/Element/scrollIntoView
+pub fn scrollIntoViewOptions(self: Element, options: ScrollIntoViewOptions) void {
+    std.debug.assert(!self.handle.isNull());
+    std.debug.assert(@backingInt(self.handle) != 0);
+    const obj = webapi.Object.init();
+    defer obj.release();
+    if (options.behavior) |b| obj.setString("behavior", b);
+    if (options.block) |b| obj.setString("block", b);
+    if (options.inline_align) |i| obj.setString("inline", i);
+    self.handle.call("scrollIntoView", .{obj.handle}, void);
 }
 
 /// Sets attribute `name` on this element to `val`.
@@ -248,6 +279,21 @@ pub fn setAttribute(
         .{ zjb.constString(name), val_s },
         void,
     );
+}
+
+/// Sets runtime attribute `name` on this element to `val`.
+pub fn setAttributeDynamic(
+    self: Element,
+    name: []const u8,
+    val: []const u8,
+) void {
+    std.debug.assert(!self.handle.isNull());
+    std.debug.assert(name.len > 0);
+    const name_s = zjb.string(name);
+    defer name_s.release();
+    const val_s = zjb.string(val);
+    defer val_s.release();
+    self.handle.call("setAttribute", .{ name_s, val_s }, void);
 }
 
 /// Copies attribute `name` value into `buf`, or returns null if absent.
@@ -308,6 +354,54 @@ pub fn setTextContent(self: Element, text: []const u8) void {
     const s = zjb.string(text);
     defer s.release();
     self.handle.set("textContent", s);
+}
+
+/// Sets `element.innerHTML` to `html`.
+/// https://developer.mozilla.org/en-US/docs/Web/API/Element/innerHTML
+pub fn setInnerHTML(self: Element, html: []const u8) void {
+    std.debug.assert(!self.handle.isNull());
+    std.debug.assert(@backingInt(self.handle) != 0);
+    const s = zjb.string(html);
+    defer s.release();
+    self.handle.set("innerHTML", s);
+}
+
+/// Allocates and returns `element.innerHTML`.
+/// https://developer.mozilla.org/en-US/docs/Web/API/Element/innerHTML
+pub fn getInnerHTMLAlloc(self: Element, allocator: std.mem.Allocator) ![]u8 {
+    std.debug.assert(!self.handle.isNull());
+    std.debug.assert(@backingInt(self.handle) != 0);
+    const h = self.handle.get("innerHTML", zjb.Handle);
+    if (h.isNull()) {
+        h.release();
+        return allocator.dupe(u8, "");
+    }
+    defer h.release();
+    return try webapi.String.readHandleAlloc(allocator, h);
+}
+
+/// Sets `element.className` to `class_name`.
+/// https://developer.mozilla.org/en-US/docs/Web/API/Element/className
+pub fn setClassName(self: Element, class_name: []const u8) void {
+    std.debug.assert(!self.handle.isNull());
+    std.debug.assert(@backingInt(self.handle) != 0);
+    const s = zjb.string(class_name);
+    defer s.release();
+    self.handle.set("className", s);
+}
+
+/// Allocates and returns `element.className`.
+/// https://developer.mozilla.org/en-US/docs/Web/API/Element/className
+pub fn getClassNameAlloc(self: Element, allocator: std.mem.Allocator) ![]u8 {
+    std.debug.assert(!self.handle.isNull());
+    std.debug.assert(@backingInt(self.handle) != 0);
+    const h = self.handle.get("className", zjb.Handle);
+    if (h.isNull()) {
+        h.release();
+        return allocator.dupe(u8, "");
+    }
+    defer h.release();
+    return try webapi.String.readHandleAlloc(allocator, h);
 }
 
 /// Sets the element's `id` property to `id`.

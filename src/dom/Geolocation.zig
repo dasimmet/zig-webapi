@@ -296,5 +296,5 @@ fn readOptionalF64(h: zjb.Handle, comptime prop: []const u8) ?f64 {
     const val_h = h.get(prop, zjb.Handle);
     defer val_h.release();
     if (val_h.isNull()) return null;
-    return zjb.global("Number").call("call", .{ zjb.Handle.null, val_h }, f64);
+    return webapi.js.toNumber(f64, val_h);
 }

@@ -43,6 +43,19 @@ pub fn initPattern(pattern: []const u8) RegExp {
     return fromHandle(h);
 }
 
+/// Attempts to construct a `RegExp` via `webapi.js.tryConstruct`, returning
+/// `null` instead of trapping WASM if `pattern` or `flags` are invalid.
+/// Under strict CSPs without `'unsafe-eval'`, register a host helper via
+/// `webapi.js.registerTryConstruct` during initialization.
+pub fn tryInit(pattern: []const u8, flags: []const u8) ?RegExp {
+    const args = webapi.Array.init();
+    defer args.release();
+    args.pushString(pattern);
+    args.pushString(flags);
+    const h = webapi.js.tryConstruct(zjb.global("RegExp"), args) orelse return null;
+    return fromHandle(h);
+}
+
 // 7. Public functions
 /// Returns `true` if `RegExp` is available in the current global scope.
 pub fn isSupported() bool {

@@ -3527,3 +3527,88 @@ test "webapi.RegExp lifecycle, properties, matching, replace, and escape" {
     }
     try Mock.assertNoHandleLeaks();
 }
+
+test "webapi.Object, Array, js, codec.TextDecoder, and DOM additions" {
+    const alloc = std.testing.allocator;
+    Mock.reset();
+    {
+        // Object
+        const obj = webapi.Object.init();
+        defer obj.release();
+        obj.set("flag", true);
+        obj.setString("name", "zig");
+        obj.setConstString("kind", "ext");
+        _ = obj.get("flag", bool);
+        _ = obj.hasOwn("name");
+        if (try obj.getStringAlloc(alloc, "name")) |s| alloc.free(s);
+
+        // Array
+        const arr = webapi.Array.fromStrings(&.{ "a", "b" });
+        defer arr.release();
+        arr.pushString("c");
+        _ = arr.len();
+        _ = webapi.Array.isArray(arr.handle);
+        const item = arr.get(0, zjb.Handle);
+        item.release();
+        const strs = try arr.toStringsAlloc(alloc);
+        defer {
+            for (strs) |s| alloc.free(s);
+            alloc.free(strs);
+        }
+
+        // js coercion, timers, and tryCall/tryConstruct
+        _ = webapi.js.toBool(obj.handle);
+        _ = webapi.js.toNumber(i32, obj.handle);
+        const bh = webapi.js.boolHandle(true);
+        defer bh.release();
+
+        const cb = zjb.global("Object").new(.{});
+        defer cb.release();
+        const tid = webapi.setTimeout(cb, 10);
+        webapi.clearTimeout(tid);
+        const th = webapi.js.setTimeoutHandle(cb, 10);
+        webapi.js.clearTimeoutHandle(th);
+        th.release();
+        const iid = webapi.setInterval(cb, 10);
+        webapi.clearInterval(iid);
+
+        const tr = webapi.js.tryCall(cb, obj.handle, arr);
+        defer tr.release();
+        _ = tr.ok();
+        const tv = tr.value();
+        tv.release();
+        if (try tr.errorAlloc(alloc)) |e| alloc.free(e);
+
+        if (webapi.RegExp.tryInit("foo+", "i")) |re| {
+            defer re.release();
+            try std.testing.expect(!re.isNull());
+        }
+
+        if (webapi.codec.TextDecoder.tryInit("utf-8")) |dec| {
+            defer dec.release();
+            const decoded = try dec.decodeBytesAlloc(alloc, "hi");
+            alloc.free(decoded);
+        }
+        const enc_dec = try webapi.codec.decodeWithEncodingAlloc(alloc, "hi", "latin1");
+        alloc.free(enc_dec);
+
+        // Clear lazy internal helpers so Mock leak check sees 0 leaks.
+        webapi.js.clearHelpers();
+
+        // DOM additions
+        const doc = webapi.dom.document();
+        defer doc.release();
+        const svg = doc.createElementNS("http://www.w3.org/2000/svg", "svg");
+        defer svg.release();
+        svg.setAttributeDynamic("viewBox", "0 0 16 16");
+        svg.setClassName("icon");
+        const cls = try svg.getClassNameAlloc(alloc);
+        alloc.free(cls);
+        svg.setInnerHTML("<path/>");
+        const html = try svg.getInnerHTMLAlloc(alloc);
+        alloc.free(html);
+        svg.setSelectionRange(0, 2);
+        svg.scrollIntoViewOptions(.{ .block = "center" });
+    }
+    try Mock.assertNoHandleLeaks();
+}

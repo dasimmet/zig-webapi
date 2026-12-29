@@ -33,34 +33,21 @@ pub const Data = struct {
     /// Serializes this `ShareData` into a newly allocated JS object handle.
     pub fn toHandle(self: Data) zjb.Handle {
         std.debug.assert(!self.isEmpty());
-        const obj = zjb.global("Object").new(.{});
-        std.debug.assert(!obj.isNull());
+        const obj = webapi.Object.init();
 
-        if (self.title) |t| {
-            const s = zjb.string(t);
-            defer s.release();
-            obj.set("title", s);
-        }
-        if (self.text) |t| {
-            const s = zjb.string(t);
-            defer s.release();
-            obj.set("text", s);
-        }
-        if (self.url) |u| {
-            const s = zjb.string(u);
-            defer s.release();
-            obj.set("url", s);
-        }
+        if (self.title) |t| obj.setString("title", t);
+        if (self.text) |t| obj.setString("text", t);
+        if (self.url) |u| obj.setString("url", u);
         if (self.files.len > 0) {
-            const arr = zjb.global("Array").new(.{});
+            const arr = webapi.Array.init();
             defer arr.release();
             for (self.files) |file| {
                 std.debug.assert(!file.isNull());
-                arr.call("push", .{file.handle}, void);
+                arr.push(file.handle);
             }
-            obj.set("files", arr);
+            obj.set("files", arr.handle);
         }
-        return obj;
+        return obj.handle;
     }
 };
 

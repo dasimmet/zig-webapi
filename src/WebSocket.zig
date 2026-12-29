@@ -107,14 +107,9 @@ pub fn initWithProtocols(
     std.debug.assert(ws_url.len > 0);
     const url_s = zjb.string(ws_url);
     defer url_s.release();
-    const protos_arr = zjb.global("Array").new(.{});
+    const protos_arr = webapi.Array.fromStrings(subprotocols);
     defer protos_arr.release();
-    for (subprotocols) |proto| {
-        const proto_s = zjb.string(proto);
-        defer proto_s.release();
-        protos_arr.call("push", .{proto_s}, void);
-    }
-    return fromHandle(zjb.global("WebSocket").new(.{ url_s, protos_arr }));
+    return fromHandle(zjb.global("WebSocket").new(.{ url_s, protos_arr.handle }));
 }
 
 /// Opens a new `WebSocket` connection configured with `options` (`protocols` and `binary_type`).

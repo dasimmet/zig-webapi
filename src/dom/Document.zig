@@ -150,6 +150,26 @@ pub fn createElement(self: Document, comptime tag: []const u8) Element {
     );
 }
 
+/// Creates and returns an Element with the specified namespace URI and tag name
+/// (e.g. `"http://www.w3.org/2000/svg"`, `"svg"`).
+/// https://developer.mozilla.org/en-US/docs/Web/API/Document/createElementNS
+pub fn createElementNS(
+    self: Document,
+    comptime namespace_uri: []const u8,
+    comptime qualified_name: []const u8,
+) Element {
+    std.debug.assert(!self.handle.isNull());
+    std.debug.assert(namespace_uri.len > 0);
+    std.debug.assert(qualified_name.len > 0);
+    return Element.fromHandle(
+        self.handle.call(
+            "createElementNS",
+            .{ zjb.constString(namespace_uri), zjb.constString(qualified_name) },
+            zjb.Handle,
+        ),
+    );
+}
+
 /// Sets `textContent` on the element identified by `id` if it exists.
 pub fn setElemText(
     self: Document,

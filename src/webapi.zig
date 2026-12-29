@@ -23,6 +23,7 @@ pub const zjb = if (is_wasm) @import("zjb") else @import("testing/zjb.zig");
 
 const JsPtrInt = @Int(.signed, @bitSizeOf(usize));
 
+pub const Array = @import("Array.zig");
 pub const BroadcastChannel = @import("BroadcastChannel.zig");
 pub const Blob = @import("Blob.zig");
 const callback = @import("callback.zig");
@@ -40,10 +41,12 @@ pub const Fetch = @import("Fetch.zig");
 pub const File = @import("File.zig");
 pub const Image = @import("Image.zig");
 pub const IndexedDb = @import("IndexedDb.zig");
+pub const js = @import("js.zig");
 pub const MediaDeviceInfo = MediaStream.MediaDeviceInfo;
 pub const MediaDevices = MediaStream.MediaDevices;
 pub const MediaStream = @import("MediaStream.zig");
 pub const MediaStreamTrack = MediaStream.MediaStreamTrack;
+pub const Object = @import("Object.zig");
 pub const Promise = @import("Promise.zig");
 pub const RegExp = @import("RegExp.zig");
 pub const String = @import("String.zig");
@@ -62,6 +65,10 @@ pub const Worker = @import("Worker.zig");
 
 pub const fetch = Fetch.fetch;
 pub const panic = zjb.panic;
+pub const setTimeout = js.setTimeout;
+pub const clearTimeout = js.clearTimeout;
+pub const setInterval = js.setInterval;
+pub const clearInterval = js.clearInterval;
 
 /// Retrieves cryptographically random 64-bit entropy from
 /// `window.crypto.getRandomValues` and initializes a `std.Random.DefaultPrng`
