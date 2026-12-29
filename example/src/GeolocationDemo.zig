@@ -1,18 +1,18 @@
 //! Geolocation API (`navigator.geolocation`) one-shot and live watch demo.
 
-// 1. Imports
+// Imports
 const std = @import("std");
 const webapi = @import("webapi");
 
-// 2. Shortcuts on imports
+// Shortcuts on imports
 const GeolocationDemo = @This();
 const dom = webapi.dom;
 const Event = webapi.Event;
 
-// 3. File-level struct members
+// File-level struct members
 geo_watch_id: dom.Geolocation.WatchId = .invalid,
 
-// 7. Public functions
+// Public functions
 /// Attaches `#btn-geo-once` and `#btn-geo-watch` click listeners.
 pub fn bind(self: *GeolocationDemo) void {
     const doc = dom.document();
@@ -26,7 +26,7 @@ pub fn bind(self: *GeolocationDemo) void {
     }
 }
 
-// 9. Private declarations
+// Private declarations
 fn onGeoOnceClick(self: *GeolocationDemo, _: Event.PointerEvent) void {
     const geo = dom.Geolocation.fromNavigator();
     defer geo.release();

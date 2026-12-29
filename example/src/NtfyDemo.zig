@@ -1,10 +1,10 @@
 //! WebSocket subscription and HTTP Fetch publishing demo against `ntfy.sh`.
 
-// 1. Imports
+// Imports
 const std = @import("std");
 const webapi = @import("webapi");
 
-// 2. Shortcuts on imports
+// Shortcuts on imports
 const NtfyDemo = @This();
 const dom = webapi.dom;
 const Event = webapi.Event;
@@ -12,12 +12,12 @@ const Fetch = webapi.Fetch;
 const WebSocket = webapi.WebSocket;
 const zjb = webapi.zjb;
 
-// 3. File-level struct members
+// File-level struct members
 allocator: std.mem.Allocator,
 ws: WebSocket = .null,
-log_buf: std.ArrayList(u8) = .empty,
+log_buf: std.Io.Writer.Allocating,
 
-// 6. Types
+// Types
 const NtfyPacket = struct {
     id: []const u8 = "",
     time: i64 = 0,
@@ -28,7 +28,7 @@ const NtfyPacket = struct {
     priority: ?i32 = null,
 };
 
-// 7. Public functions
+// Public functions
 /// Attaches `#btn-ntfy-connect` and `#btn-ntfy-publish` click listeners.
 pub fn bind(self: *NtfyDemo) void {
     const doc = dom.document();
@@ -42,7 +42,7 @@ pub fn bind(self: *NtfyDemo) void {
     }
 }
 
-// 9. Private declarations
+// Private declarations
 fn onConnectClick(self: *NtfyDemo, _: Event.PointerEvent) void {
     if (!WebSocket.isSupported()) {
         self.appendLog("WebSocket is not supported in this browser.");
@@ -215,14 +215,14 @@ fn onPublishError(self: *NtfyDemo, err_h: zjb.Handle) void {
 }
 
 fn appendLog(self: *NtfyDemo, line: []const u8) void {
-    if (self.log_buf.items.len > 3000) {
+    if (self.log_buf.written().len > 3000) {
         self.log_buf.clearRetainingCapacity();
     }
-    if (self.log_buf.items.len > 0) {
-        self.log_buf.append(self.allocator, '\n') catch return;
+    if (self.log_buf.written().len > 0) {
+        self.log_buf.writer.writeByte('\n') catch return;
     }
-    self.log_buf.appendSlice(self.allocator, line) catch return;
-    dom.document().setElemText("ntfy-output", self.log_buf.items);
+    self.log_buf.writer.writeAll(line) catch return;
+    dom.document().setElemText("ntfy-output", self.log_buf.written());
 }
 
 fn readTopic(buf: []u8) ?[]const u8 {

@@ -1,19 +1,19 @@
 //! DOMTokenList Web API interface representing space-separated tokens.
 //! https://developer.mozilla.org/en-US/docs/Web/API/DOMTokenList
 
-// 1. Imports
+// Imports
 const std = @import("std");
 const webapi = @import("../webapi.zig");
 
-// 2. Shortcuts on imports
+// Shortcuts on imports
 const TokenList = @This();
 const zjb = webapi.zjb;
 
-// 3. File-level struct members
+// File-level struct members
 handle: zjb.Handle,
 pub const @"null": TokenList = .{ .handle = .null };
 
-// 7. Public functions
+// Public functions
 /// Wraps a non-null JS `DOMTokenList` handle.
 pub fn fromHandle(handle: zjb.Handle) TokenList {
     std.debug.assert(!handle.isNull());
@@ -31,12 +31,12 @@ pub fn release(self: TokenList) void {
     self.handle.release();
 }
 
-/// Returns the number of tokens stored in this DOMTokenList.
-pub fn length(self: TokenList) usize {
+/// Returns the number of tokens stored in this `DOMTokenList`.
+pub fn len(self: TokenList) usize {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(@backingInt(self.handle) != 0);
-    const len = self.handle.get("length", i32);
-    return if (len > 0) @intCast(len) else 0;
+    const count = self.handle.get("length", i32);
+    return if (count > 0) @intCast(count) else 0;
 }
 
 /// Adds `token` to the list if not already present.

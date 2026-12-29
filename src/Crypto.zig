@@ -1,22 +1,28 @@
 //! Type-safe wrapper for the browser Web Crypto API (`window.crypto`).
 //! https://developer.mozilla.org/en-US/docs/Web/API/Crypto
 
+// Imports
 const std = @import("std");
 const webapi = @import("webapi.zig");
+
+// Shortcuts on imports
+const Crypto = @This();
 const zjb = webapi.zjb;
 
-const Crypto = @This();
-
-/// Maximum byte length allowed per `Crypto.getRandomValues` call by the Web Crypto spec.
+/// Maximum byte length allowed per `Crypto.getRandomValues` call by the Web
+/// Crypto spec.
 pub const max_random_values_bytes: usize = 65536;
 
+// File-level struct members
 /// Underlying JavaScript `Crypto` handle.
 handle: zjb.Handle,
 
 /// Null `Crypto` sentinel.
 pub const @"null": Crypto = .{ .handle = .null };
 
-/// Supported cryptographic hash algorithms for `SubtleCrypto.digest` and key parameters.
+// Types
+/// Supported cryptographic hash algorithms for `SubtleCrypto.digest` and key
+/// parameters.
 pub const HashAlgorithm = enum {
     @"SHA-1",
     @"SHA-256",
@@ -24,8 +30,8 @@ pub const HashAlgorithm = enum {
     @"SHA-512",
 };
 
-/// Supported key serialization formats for `SubtleCrypto.importKey`, `exportKey`,
-/// `wrapKey`, and `unwrapKey`.
+/// Supported key serialization formats for `SubtleCrypto.importKey`,
+/// `exportKey`, `wrapKey`, and `unwrapKey`.
 pub const KeyFormat = enum {
     raw,
     pkcs8,
@@ -52,6 +58,7 @@ pub const KeyType = enum {
     secret,
 };
 
+// Public functions
 /// Returns `true` if `window.crypto` is available in the current environment.
 pub fn isSupported() bool {
     const window = zjb.global("window");
@@ -60,7 +67,8 @@ pub fn isSupported() bool {
     return !c.isNull();
 }
 
-/// Returns a non-owning `Crypto` handle referencing the global `crypto` object.
+/// Returns a non-owning `Crypto` handle referencing the global `crypto`
+/// object.
 /// https://developer.mozilla.org/en-US/docs/Web/API/Window/crypto
 pub fn global() Crypto {
     return fromHandle(zjb.global("crypto").asHandle());
@@ -84,7 +92,8 @@ pub fn release(self: Crypto) void {
 }
 
 /// Returns the `SubtleCrypto` interface (`crypto.subtle`) for low-level
-/// cryptographic operations. Note that `subtle` may be null in insecure contexts.
+/// cryptographic operations. Note that `subtle` may be null in insecure
+/// contexts.
 /// https://developer.mozilla.org/en-US/docs/Web/API/Crypto/subtle
 pub fn subtle(self: Crypto) SubtleCrypto {
     std.debug.assert(!self.handle.isNull());
@@ -104,14 +113,17 @@ pub fn getRandomValues(self: Crypto, buf: []u8) void {
     var offset: usize = 0;
     while (offset < buf.len) {
         const chunk_len = @min(buf.len - offset, max_random_values_bytes);
-        const view = webapi.Uint8Array.viewOf(buf[offset .. offset + chunk_len]);
+        const view = webapi.Uint8Array.viewOf(
+            buf[offset .. offset + chunk_len],
+        );
         defer view.release();
         self.handle.call("getRandomValues", .{view.handle}, void);
         offset += chunk_len;
     }
 }
 
-/// Generates a cryptographically random value of type `T` (e.g. `u32`, `u64`, `[16]u8`).
+/// Generates a cryptographically random value of type `T`
+/// (e.g. `u32`, `u64`, `[16]u8`).
 pub fn random(self: Crypto, comptime T: type) T {
     var val: T = undefined;
     self.getRandomValues(std.mem.asBytes(&val));
@@ -131,8 +143,8 @@ fn fillRandom(ptr: *anyopaque, buf: []u8) void {
     self.getRandomValues(buf);
 }
 
-/// Generates a v4 UUID string using `crypto.randomUUID()` into `buf` (at least 36 bytes)
-/// and returns the populated slice.
+/// Generates a v4 UUID string using `crypto.randomUUID()` into `buf` (at least
+/// 36 bytes) and returns the populated slice.
 /// https://developer.mozilla.org/en-US/docs/Web/API/Crypto/randomUUID
 pub fn randomUUID(self: Crypto, buf: []u8) []u8 {
     std.debug.assert(!self.handle.isNull());
@@ -177,7 +189,8 @@ pub const CryptoKey = struct {
         self.handle.release();
     }
 
-    /// Returns the `type` of the key (`public`, `private`, or `secret`), or `null` if unknown.
+    /// Returns the `type` of the key (`public`, `private`, or `secret`), or
+    /// `null` if unknown.
     /// https://developer.mozilla.org/en-US/docs/Web/API/CryptoKey/type
     pub fn keyType(self: CryptoKey) ?KeyType {
         std.debug.assert(!self.handle.isNull());
@@ -189,23 +202,24 @@ pub const CryptoKey = struct {
         return std.meta.stringToEnum(KeyType, s);
     }
 
-    /// Returns whether the key may be extracted using `SubtleCrypto.exportKey` or `wrapKey`.
+    /// Returns whether the key may be extracted using `SubtleCrypto.exportKey`
+    /// or `wrapKey`.
     /// https://developer.mozilla.org/en-US/docs/Web/API/CryptoKey/extractable
     pub fn extractable(self: CryptoKey) bool {
         std.debug.assert(!self.handle.isNull());
         return self.handle.get("extractable", bool);
     }
 
-    /// Returns the JS object describing the algorithm for which this key can be used.
-    /// Caller owns the returned handle.
+    /// Returns the JS object describing the algorithm for which this key can be
+    /// used. Caller owns the returned handle.
     /// https://developer.mozilla.org/en-US/docs/Web/API/CryptoKey/algorithm
     pub fn algorithm(self: CryptoKey) zjb.Handle {
         std.debug.assert(!self.handle.isNull());
         return self.handle.get("algorithm", zjb.Handle);
     }
 
-    /// Returns the JS array of `KeyUsage` strings indicating what can be done with this key.
-    /// Caller owns the returned handle.
+    /// Returns the JS array of `KeyUsage` strings indicating what can be done
+    /// with this key. Caller owns the returned handle.
     /// https://developer.mozilla.org/en-US/docs/Web/API/CryptoKey/usages
     pub fn usages(self: CryptoKey) zjb.Handle {
         std.debug.assert(!self.handle.isNull());
@@ -213,7 +227,8 @@ pub const CryptoKey = struct {
     }
 };
 
-/// Type-safe wrapper for an asymmetric `CryptoKeyPair` (`{ publicKey, privateKey }`).
+/// Type-safe wrapper for an asymmetric `CryptoKeyPair`
+/// (`{ publicKey, privateKey }`).
 /// https://developer.mozilla.org/en-US/docs/Web/API/CryptoKeyPair
 pub const CryptoKeyPair = struct {
     handle: zjb.Handle,
@@ -237,13 +252,15 @@ pub const CryptoKeyPair = struct {
         self.handle.release();
     }
 
-    /// Returns the public key of the pair. Caller owns the returned `CryptoKey` handle.
+    /// Returns the public key of the pair. Caller owns the returned `CryptoKey`
+    /// handle.
     pub fn publicKey(self: CryptoKeyPair) CryptoKey {
         std.debug.assert(!self.handle.isNull());
         return CryptoKey.fromHandle(self.handle.get("publicKey", zjb.Handle));
     }
 
-    /// Returns the private key of the pair. Caller owns the returned `CryptoKey` handle.
+    /// Returns the private key of the pair. Caller owns the returned
+    /// `CryptoKey` handle.
     pub fn privateKey(self: CryptoKeyPair) CryptoKey {
         std.debug.assert(!self.handle.isNull());
         return CryptoKey.fromHandle(self.handle.get("privateKey", zjb.Handle));
@@ -274,8 +291,8 @@ pub const SubtleCrypto = struct {
         self.handle.release();
     }
 
-    /// Computes a cryptographic digest of `data` using `algorithm`, returning a `Promise`
-    /// that resolves to an `ArrayBuffer`.
+    /// Computes a cryptographic digest of `data` using `algorithm`, returning a
+    /// `Promise` that resolves to an `ArrayBuffer`.
     /// https://developer.mozilla.org/en-US/docs/Web/API/SubtleCrypto/digest
     pub fn digest(
         self: SubtleCrypto,
@@ -306,7 +323,11 @@ pub const SubtleCrypto = struct {
         const view = webapi.Uint8Array.viewOf(data);
         defer view.release();
         return webapi.Promise.fromHandle(
-            self.handle.call("encrypt", .{ algorithm, key.handle, view.handle }, zjb.Handle),
+            self.handle.call(
+                "encrypt",
+                .{ algorithm, key.handle, view.handle },
+                zjb.Handle,
+            ),
         );
     }
 
@@ -325,7 +346,11 @@ pub const SubtleCrypto = struct {
         const view = webapi.Uint8Array.viewOf(data);
         defer view.release();
         return webapi.Promise.fromHandle(
-            self.handle.call("decrypt", .{ algorithm, key.handle, view.handle }, zjb.Handle),
+            self.handle.call(
+                "decrypt",
+                .{ algorithm, key.handle, view.handle },
+                zjb.Handle,
+            ),
         );
     }
 
@@ -344,12 +369,16 @@ pub const SubtleCrypto = struct {
         const view = webapi.Uint8Array.viewOf(data);
         defer view.release();
         return webapi.Promise.fromHandle(
-            self.handle.call("sign", .{ algorithm, key.handle, view.handle }, zjb.Handle),
+            self.handle.call(
+                "sign",
+                .{ algorithm, key.handle, view.handle },
+                zjb.Handle,
+            ),
         );
     }
 
-    /// Verifies `signature` against `data` using `key` and `algorithm`, returning a
-    /// `Promise` that resolves to a `boolean`.
+    /// Verifies `signature` against `data` using `key` and `algorithm`,
+    /// returning a `Promise` that resolves to a `boolean`.
     /// https://developer.mozilla.org/en-US/docs/Web/API/SubtleCrypto/verify
     pub fn verify(
         self: SubtleCrypto,
@@ -395,7 +424,8 @@ pub const SubtleCrypto = struct {
         );
     }
 
-    /// Derives a secret `CryptoKey` from `base_key`, returning a `Promise.Typed(CryptoKey)`.
+    /// Derives a secret `CryptoKey` from `base_key`, returning a
+    /// `Promise.Typed(CryptoKey)`.
     /// https://developer.mozilla.org/en-US/docs/Web/API/SubtleCrypto/deriveKey
     pub fn deriveKey(
         self: SubtleCrypto,
@@ -414,13 +444,20 @@ pub const SubtleCrypto = struct {
         return .fromHandle(
             self.handle.call(
                 "deriveKey",
-                .{ algorithm, base_key.handle, derived_key_type, extractable, usages_arr },
+                .{
+                    algorithm,
+                    base_key.handle,
+                    derived_key_type,
+                    extractable,
+                    usages_arr,
+                },
                 zjb.Handle,
             ),
         );
     }
 
-    /// Derives `length` bits from `base_key`, returning a `Promise` that resolves to an `ArrayBuffer`.
+    /// Derives `length` bits from `base_key`, returning a `Promise` that
+    /// resolves to an `ArrayBuffer`.
     /// https://developer.mozilla.org/en-US/docs/Web/API/SubtleCrypto/deriveBits
     pub fn deriveBits(
         self: SubtleCrypto,
@@ -440,8 +477,8 @@ pub const SubtleCrypto = struct {
         );
     }
 
-    /// Imports a key from a JS handle (`ArrayBuffer`, `TypedArray`, or JWK object),
-    /// returning a `Promise.Typed(CryptoKey)`.
+    /// Imports a key from a JS handle (`ArrayBuffer`, `TypedArray`, or JWK
+    /// object), returning a `Promise.Typed(CryptoKey)`.
     /// https://developer.mozilla.org/en-US/docs/Web/API/SubtleCrypto/importKey
     pub fn importKey(
         self: SubtleCrypto,
@@ -459,13 +496,20 @@ pub const SubtleCrypto = struct {
         return .fromHandle(
             self.handle.call(
                 "importKey",
-                .{ webapi.constTagName(format), key_data, algorithm, extractable, usages_arr },
+                .{
+                    webapi.constTagName(format),
+                    key_data,
+                    algorithm,
+                    extractable,
+                    usages_arr,
+                },
                 zjb.Handle,
             ),
         );
     }
 
-    /// Imports raw key bytes into a `CryptoKey`, returning a `Promise.Typed(CryptoKey)`.
+    /// Imports raw key bytes into a `CryptoKey`, returning a
+    /// `Promise.Typed(CryptoKey)`.
     /// https://developer.mozilla.org/en-US/docs/Web/API/SubtleCrypto/importKey
     pub fn importRawKey(
         self: SubtleCrypto,
@@ -479,7 +523,13 @@ pub const SubtleCrypto = struct {
         std.debug.assert(!algorithm.isNull());
         const view = webapi.Uint8Array.viewOf(key_data);
         defer view.release();
-        return self.importKey(format, view.handle, algorithm, extractable, key_usages);
+        return self.importKey(
+            format,
+            view.handle,
+            algorithm,
+            extractable,
+            key_usages,
+        );
     }
 
     /// Exports `key` in the requested `format`, returning a `Promise`.
@@ -517,7 +567,12 @@ pub const SubtleCrypto = struct {
         return webapi.Promise.fromHandle(
             self.handle.call(
                 "wrapKey",
-                .{ webapi.constTagName(format), key.handle, wrapping_key.handle, wrap_algorithm },
+                .{
+                    webapi.constTagName(format),
+                    key.handle,
+                    wrapping_key.handle,
+                    wrap_algorithm,
+                },
                 zjb.Handle,
             ),
         );

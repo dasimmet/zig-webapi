@@ -415,7 +415,7 @@ fn OpenHandler(comptime Ctx: type) type {
         on_success: *const fn (*Ctx, Database) void,
         on_error: ?*const fn (*Ctx, zjb.Handle) void,
 
-        pub fn onUpgradeNeeded(self: *Self, evt: zjb.Handle) void {
+        fn onUpgradeNeeded(self: *Self, evt: zjb.Handle) void {
             std.debug.assert(!evt.isNull());
             std.debug.assert(!self.open_req.isNull());
 
@@ -436,7 +436,7 @@ fn OpenHandler(comptime Ctx: type) type {
             db_h.release();
         }
 
-        pub fn onSuccess(self: *Self, evt: zjb.Handle) void {
+        fn onSuccess(self: *Self, evt: zjb.Handle) void {
             std.debug.assert(!evt.isNull());
             std.debug.assert(!self.open_req.isNull());
 
@@ -457,7 +457,7 @@ fn OpenHandler(comptime Ctx: type) type {
             self.allocator.destroy(self);
         }
 
-        pub fn onError(self: *Self, evt: zjb.Handle) void {
+        fn onError(self: *Self, evt: zjb.Handle) void {
             std.debug.assert(!evt.isNull());
             std.debug.assert(!self.open_req.isNull());
 
@@ -537,7 +537,7 @@ fn BatchLoadHandler(comptime Ctx: type) type {
         on_entry: *const fn (*Ctx, []const u8, []const u8) void,
         on_done: ?*const fn (*Ctx) void,
 
-        pub fn onSuccess(self: *Self, evt: zjb.Handle) void {
+        fn onSuccess(self: *Self, evt: zjb.Handle) void {
             _ = evt;
             std.debug.assert(!self.keys_req.isNull());
             std.debug.assert(!self.vals_req.isNull());
@@ -579,7 +579,7 @@ fn BatchLoadHandler(comptime Ctx: type) type {
             self.allocator.destroy(self);
         }
 
-        pub fn onError(self: *Self, _: zjb.Handle) void {
+        fn onError(self: *Self, _: zjb.Handle) void {
             self.keys_req.release();
             self.vals_req.release();
             if (self.on_done) |done_cb| {

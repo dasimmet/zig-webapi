@@ -1,20 +1,20 @@
 //! Type-safe wrapper for `GPUCommandBuffer` (`WebGPU`).
 //! https://developer.mozilla.org/en-US/docs/Web/API/GPUCommandBuffer
 
-// 1. Imports
+// Imports
 const std = @import("std");
 const webapi = @import("../webapi.zig");
 const types = @import("types.zig");
 
-// 2. Shortcuts on imports
+// Shortcuts on imports
 const CommandBuffer = @This();
 const zjb = webapi.zjb;
 
-// 3. File-level struct members
+// File-level struct members
 handle: zjb.Handle,
 pub const @"null": CommandBuffer = .{ .handle = .null };
 
-// 7. Public functions
+// Public functions
 /// Wraps a non-null JS `GPUCommandBuffer` handle.
 pub fn fromHandle(handle: zjb.Handle) CommandBuffer {
     std.debug.assert(!handle.isNull());
@@ -45,7 +45,7 @@ pub fn setLabel(self: CommandBuffer, value: []const u8) void {
     types.setStr(self.handle, "label", value);
 }
 
-// 8. Extra classes
+// Extra classes
 /// Descriptor passed to `CommandEncoder.finish` (`GPUCommandBufferDescriptor`).
 /// https://developer.mozilla.org/en-US/docs/Web/API/GPUCommandEncoder/finish
 pub const Descriptor = struct {

@@ -1,19 +1,19 @@
 //! Type-safe wrapper for the browser `Blob` Web API.
 //! https://developer.mozilla.org/en-US/docs/Web/API/Blob
 
-// 1. Imports
+// Imports
 const std = @import("std");
 const webapi = @import("webapi.zig");
 
-// 2. Shortcuts on imports
+// Shortcuts on imports
 const Blob = @This();
 const zjb = webapi.zjb;
 
-// 3. File-level struct members
+// File-level struct members
 handle: zjb.Handle,
 pub const @"null": Blob = .{ .handle = .null };
 
-// 7. Public functions
+// Public functions
 /// Returns true if `Blob` is available in the current global scope.
 pub fn isSupported() bool {
     const cls = zjb.ConstHandle.global.get("Blob", zjb.Handle);
@@ -183,7 +183,7 @@ pub fn stream(self: Blob) zjb.Handle {
     return self.handle.call("stream", .{}, zjb.Handle);
 }
 
-// 8. Extra classes and constants
+// Extra classes and constants
 
 /// Line-ending conversion mode for `Blob` construction.
 pub const Endings = enum {

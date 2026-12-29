@@ -1,22 +1,22 @@
-//! MessageEvent Web API interface representing a message received by a target object.
-//! Used by `"message"` and `"messageerror"` listeners on `WebSocket`, `BroadcastChannel`,
-//! `Worker`, and `RTCDataChannel` (inherits from Event).
+//! MessageEvent Web API interface representing a message received by a target
+//! object. Used by `"message"` and `"messageerror"` listeners on `WebSocket`,
+//! `BroadcastChannel`, `Worker`, and `RTCDataChannel` (inherits from `Event`).
 //! https://developer.mozilla.org/en-US/docs/Web/API/MessageEvent
 
-// 1. Imports
+// Imports
 const std = @import("std");
 const webapi = @import("../webapi.zig");
 const Event = @import("../Event.zig");
 
-// 2. Shortcuts on imports
+// Shortcuts on imports
 const MessageEvent = @This();
 const zjb = webapi.zjb;
 
-// 3. File-level struct members
+// File-level struct members
 handle: zjb.Handle,
 pub const @"null": MessageEvent = .{ .handle = .null };
 
-// 6. Types
+// Types
 /// Payload runtime kind reported for `MessageEvent.data`.
 pub const DataKind = enum {
     text,
@@ -25,7 +25,7 @@ pub const DataKind = enum {
     unknown,
 };
 
-// 7. Public functions
+// Public functions
 /// Wraps a non-null JS MessageEvent handle.
 pub fn fromHandle(handle: zjb.Handle) MessageEvent {
     std.debug.assert(!handle.isNull());
@@ -75,7 +75,8 @@ pub fn data(self: MessageEvent) zjb.Handle {
     return self.handle.get("data", zjb.Handle);
 }
 
-/// Inspects the runtime JavaScript type of `event.data` via `Object.prototype.toString`.
+/// Inspects the runtime JavaScript type of `event.data` via
+/// `Object.prototype.toString`.
 pub fn dataKind(self: MessageEvent) DataKind {
     const data_h = self.data();
     if (data_h.isNull()) return .unknown;
@@ -92,7 +93,11 @@ pub fn dataKind(self: MessageEvent) DataKind {
     const tag = webapi.String.readHandle(tag_h, &tag_buf);
     if (std.mem.eql(u8, tag, "[object String]")) return .text;
     if (std.mem.eql(u8, tag, "[object ArrayBuffer]")) return .array_buffer;
-    if (std.mem.eql(u8, tag, "[object Blob]") or std.mem.eql(u8, tag, "[object File]")) return .blob;
+    if (std.mem.eql(u8, tag, "[object Blob]") or
+        std.mem.eql(u8, tag, "[object File]"))
+    {
+        return .blob;
+    }
     return .unknown;
 }
 
@@ -106,9 +111,6 @@ pub fn dataText(self: MessageEvent, buf: []u8) []u8 {
     return webapi.String.readHandle(data_h, buf);
 }
 
-/// Alias for `dataText`.
-pub const dataString = dataText;
-
 /// Encodes a string `event.data` payload into a newly allocated UTF-8 slice.
 /// https://developer.mozilla.org/en-US/docs/Web/API/MessageEvent/data
 pub fn dataTextAlloc(self: MessageEvent, allocator: std.mem.Allocator) ![]u8 {
@@ -117,9 +119,6 @@ pub fn dataTextAlloc(self: MessageEvent, allocator: std.mem.Allocator) ![]u8 {
     defer data_h.release();
     return try webapi.String.readHandleAlloc(allocator, data_h);
 }
-
-/// Alias for `dataTextAlloc`.
-pub const dataStringAlloc = dataTextAlloc;
 
 /// Copies a binary `ArrayBuffer`/`Uint8Array` `event.data` payload into `buf`,
 /// returning the number of bytes copied.
@@ -134,8 +133,12 @@ pub fn dataBytes(self: MessageEvent, buf: []u8) !usize {
     return copy_len;
 }
 
-/// Copies binary `ArrayBuffer`/`Uint8Array` `event.data` bytes into an allocated slice.
-pub fn dataBytesAlloc(self: MessageEvent, allocator: std.mem.Allocator) ![]u8 {
+/// Copies binary `ArrayBuffer`/`Uint8Array` `event.data` bytes into an
+/// allocated slice.
+pub fn dataBytesAlloc(
+    self: MessageEvent,
+    allocator: std.mem.Allocator,
+) ![]u8 {
     const data_h = self.data();
     if (data_h.isNull()) return try allocator.alloc(u8, 0);
     defer data_h.release();
@@ -151,7 +154,7 @@ pub fn dataBlob(self: MessageEvent) webapi.Blob {
 
 /// Copies the origin of the message emitter into `buf`.
 /// https://developer.mozilla.org/en-US/docs/Web/API/MessageEvent/origin
-pub fn origin(self: MessageEvent, buf: []u8) []const u8 {
+pub fn origin(self: MessageEvent, buf: []u8) []u8 {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(buf.len > 0);
     const origin_h = self.handle.get("origin", zjb.Handle);
@@ -161,7 +164,7 @@ pub fn origin(self: MessageEvent, buf: []u8) []const u8 {
 
 /// Copies the unique ID for the event into `buf`.
 /// https://developer.mozilla.org/en-US/docs/Web/API/MessageEvent/lastEventId
-pub fn lastEventId(self: MessageEvent, buf: []u8) []const u8 {
+pub fn lastEventId(self: MessageEvent, buf: []u8) []u8 {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(buf.len > 0);
     const id_h = self.handle.get("lastEventId", zjb.Handle);
@@ -169,7 +172,8 @@ pub fn lastEventId(self: MessageEvent, buf: []u8) []const u8 {
     return webapi.String.readHandle(id_h, buf);
 }
 
-/// Returns an owned JS handle to the `MessageEventSource` that sent the message.
+/// Returns an owned JS handle to the `MessageEventSource` that sent the
+/// message.
 /// https://developer.mozilla.org/en-US/docs/Web/API/MessageEvent/source
 pub fn source(self: MessageEvent) zjb.Handle {
     std.debug.assert(!self.handle.isNull());
@@ -177,7 +181,8 @@ pub fn source(self: MessageEvent) zjb.Handle {
     return self.handle.get("source", zjb.Handle);
 }
 
-/// Returns an owned JS handle to the array of transferred `MessagePort` objects.
+/// Returns an owned JS handle to the array of transferred `MessagePort`
+/// objects.
 /// https://developer.mozilla.org/en-US/docs/Web/API/MessageEvent/ports
 pub fn ports(self: MessageEvent) zjb.Handle {
     std.debug.assert(!self.handle.isNull());
@@ -185,7 +190,8 @@ pub fn ports(self: MessageEvent) zjb.Handle {
     return self.handle.get("ports", zjb.Handle);
 }
 
-/// Returns the `MessagePort` at `idx` in `event.ports`, or null if out of bounds.
+/// Returns the `MessagePort` at `idx` in `event.ports`, or `null` if out of
+/// bounds.
 /// https://developer.mozilla.org/en-US/docs/Web/API/MessageEvent/ports
 pub fn portAt(self: MessageEvent, idx: usize) ?webapi.Worker.MessagePort {
     std.debug.assert(!self.handle.isNull());

@@ -1,7 +1,7 @@
 //! Element Web API interface representing an element in a Document.
 //! https://developer.mozilla.org/en-US/docs/Web/API/Element
 
-// 1. Imports
+// Imports
 const std = @import("std");
 const webapi = @import("../webapi.zig");
 const CSSStyleDeclaration = @import("CSSStyleDeclaration.zig");
@@ -11,16 +11,16 @@ const HTMLMediaElement = @import("HTMLMediaElement.zig");
 const HTMLVideoElement = @import("HTMLVideoElement.zig");
 const TokenList = @import("TokenList.zig");
 
-// 2. Shortcuts on imports
+// Shortcuts on imports
 const Element = @This();
 const dom = webapi.dom;
 const zjb = webapi.zjb;
 
-// 3. File-level struct members
+// File-level struct members
 handle: zjb.Handle,
 pub const @"null": Element = .{ .handle = .null };
 
-// 7. Public functions
+// Public functions
 /// Wraps a non-null JS Element handle.
 pub fn fromHandle(handle: zjb.Handle) Element {
     std.debug.assert(!handle.isNull());
@@ -114,48 +114,49 @@ pub fn classList(self: Element) TokenList {
     return TokenList.fromHandle(self.handle.get("classList", zjb.Handle));
 }
 
-/// Attaches a context-bound listener receiving `webapi.Event.EventFor(ev)`.
+/// Attaches a context-bound listener receiving `webapi.Event.EventFor(event)`.
 pub fn addEventListener(
     self: Element,
-    comptime ev: []const u8,
+    comptime event: []const u8,
     comptime Context: type,
     ctx: *Context,
-    comptime f: *const fn (*Context, webapi.Event.EventFor(ev)) void,
+    comptime f: *const fn (*Context, webapi.Event.EventFor(event)) void,
 ) void {
     std.debug.assert(!self.handle.isNull());
-    std.debug.assert(ev.len > 0);
+    std.debug.assert(event.len > 0);
     webapi.boundEventListenerTyped(
         Context,
-        webapi.Event.EventFor(ev),
-        ev,
+        webapi.Event.EventFor(event),
+        event,
         self.handle,
         f,
         ctx,
     );
 }
 
-/// Attaches an owned-handle typed listener receiving `webapi.Event.EventFor(ev)`.
+/// Attaches an owned-handle typed listener receiving
+/// `webapi.Event.EventFor(event)`.
 pub fn addEventListenerOwned(
     self: Element,
-    comptime ev: []const u8,
+    comptime event: []const u8,
     comptime Context: type,
     ctx: *Context,
-    comptime f: *const fn (*Context, webapi.Event.EventFor(ev)) void,
+    comptime f: *const fn (*Context, webapi.Event.EventFor(event)) void,
 ) void {
     std.debug.assert(!self.handle.isNull());
-    std.debug.assert(ev.len > 0);
+    std.debug.assert(event.len > 0);
     webapi.boundEventListenerTypedOwned(
         Context,
-        webapi.Event.EventFor(ev),
-        ev,
+        webapi.Event.EventFor(event),
+        event,
         self.handle,
         f,
         ctx,
     );
 }
 
-/// Returns a DOMRect describing the element size and viewport position.
-/// Docs: https://developer.mozilla.org/en-US/docs/Web/API/Element
+/// Returns a `DOMRect` describing the element size and viewport position.
+/// https://developer.mozilla.org/en-US/docs/Web/API/Element/getBoundingClientRect
 pub fn getBoundingClientRect(self: Element) DOMRect {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(@backingInt(self.handle) != 0);
@@ -225,6 +226,16 @@ pub const ScrollIntoViewOptions = struct {
     behavior: ?[]const u8 = null,
     block: ?[]const u8 = null,
     inline_align: ?[]const u8 = null,
+
+    /// Converts these options into a JavaScript `ScrollIntoViewOptions` object
+    /// handle. Caller must `.release()` the returned handle.
+    pub fn toHandle(self: ScrollIntoViewOptions) zjb.Handle {
+        const obj = webapi.Object.init();
+        if (self.behavior) |b| obj.setString("behavior", b);
+        if (self.block) |b| obj.setString("block", b);
+        if (self.inline_align) |i| obj.setString("inline", i);
+        return obj.handle;
+    }
 };
 
 /// Selects all text contents in an input or textarea element.
@@ -253,15 +264,15 @@ pub fn scrollIntoView(self: Element, align_to_top: bool) void {
 /// Scrolls the element into view using an options dictionary
 /// (`{ behavior, block, inline }`).
 /// https://developer.mozilla.org/en-US/docs/Web/API/Element/scrollIntoView
-pub fn scrollIntoViewOptions(self: Element, options: ScrollIntoViewOptions) void {
+pub fn scrollIntoViewOptions(
+    self: Element,
+    options: ScrollIntoViewOptions,
+) void {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(@backingInt(self.handle) != 0);
-    const obj = webapi.Object.init();
-    defer obj.release();
-    if (options.behavior) |b| obj.setString("behavior", b);
-    if (options.block) |b| obj.setString("block", b);
-    if (options.inline_align) |i| obj.setString("inline", i);
-    self.handle.call("scrollIntoView", .{obj.handle}, void);
+    const obj_h = options.toHandle();
+    defer obj_h.release();
+    self.handle.call("scrollIntoView", .{obj_h}, void);
 }
 
 /// Sets attribute `name` on this element to `val`.
@@ -427,23 +438,23 @@ pub fn getValueAlloc(
     return try webapi.String.readHandleAlloc(allocator, val_h);
 }
 
-/// Reads the element's `value` property into `list`, reusing its backing
-/// capacity across calls, or returns null if unset.
-pub fn getValueIntoArrayList(
+/// Writes the element's `value` property into `writer` (e.g. via
+/// `std.Io.Writer.Allocating`), returning `true` if a value was present or
+/// `false` if null/undefined.
+pub fn getValueWriter(
     self: Element,
-    allocator: std.mem.Allocator,
-    list: *std.ArrayList(u8),
-) !?[]u8 {
+    writer: *std.Io.Writer,
+) std.Io.Writer.Error!bool {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(@backingInt(self.handle) != 0);
     const val_h = self.handle.get("value", zjb.Handle);
     if (val_h.isNull()) {
         val_h.release();
-        list.clearRetainingCapacity();
-        return null;
+        return false;
     }
     defer val_h.release();
-    return try webapi.String.readHandleIntoArrayList(allocator, list, val_h);
+    try webapi.String.readHandleWriter(val_h, writer);
+    return true;
 }
 
 /// Sets the element's `value` property to `val`.
@@ -470,7 +481,8 @@ pub fn getValueInt(self: Element) ?i32 {
     return std.fmt.parseInt(i32, str, 10) catch null;
 }
 
-/// Returns the `File.List` (`element.files`) for an `<input type="file">`, or `.null`.
+/// Returns the `File.List` (`element.files`) for an `<input type="file">`, or
+/// `.null`.
 /// https://developer.mozilla.org/en-US/docs/Web/API/HTMLInputElement/files
 pub fn files(self: Element) webapi.File.List {
     std.debug.assert(!self.handle.isNull());
@@ -516,7 +528,7 @@ pub fn scrollHeight(self: Element) f64 {
     return self.handle.get("scrollHeight", f64);
 }
 
-// 8. Extra classes
+// Extra classes
 /// NodeList iterator over DOM Elements returned by `querySelectorAll`.
 /// https://developer.mozilla.org/en-US/docs/Web/API/NodeList
 pub const Iterator = struct {

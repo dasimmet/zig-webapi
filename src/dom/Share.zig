@@ -1,18 +1,19 @@
-//! Type-safe wrapper for the browser Web Share API (`navigator.share` / `navigator.canShare`).
+//! Type-safe wrapper for the browser Web Share API
+//! (`navigator.share` / `navigator.canShare`).
 //! https://developer.mozilla.org/en-US/docs/Web/API/Web_Share_API
 //! https://developer.mozilla.org/en-US/docs/Web/API/Navigator/share
 //! https://developer.mozilla.org/en-US/docs/Web/API/Navigator/canShare
 
-// 1. Imports
+// Imports
 const std = @import("std");
 const webapi = @import("../webapi.zig");
 const Navigator = @import("Navigator.zig");
 
-// 2. Shortcuts on imports
+// Shortcuts on imports
 const Share = @This();
 const zjb = webapi.zjb;
 
-// 6. Types
+// Types
 /// Payload dictionary accepted by `navigator.share()` and `navigator.canShare()`.
 /// At least one field must be set.
 /// https://developer.mozilla.org/en-US/docs/Web/API/Navigator/share#parameters
@@ -51,7 +52,7 @@ pub const Data = struct {
     }
 };
 
-// 7. Public functions
+// Public functions
 /// Returns true if `navigator.share` is available in this environment.
 /// https://developer.mozilla.org/en-US/docs/Web/API/Navigator/share
 pub fn isSupported() bool {

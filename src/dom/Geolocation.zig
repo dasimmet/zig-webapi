@@ -1,37 +1,41 @@
-//! Type-safe wrapper for the browser Geolocation Web API (`navigator.geolocation`).
+//! Type-safe wrapper for the browser Geolocation Web API
+//! (`navigator.geolocation`).
 //! https://developer.mozilla.org/en-US/docs/Web/API/Geolocation_API
 //! https://developer.mozilla.org/en-US/docs/Web/API/Geolocation
 
-// 1. Imports
+// Imports
 const std = @import("std");
 const webapi = @import("../webapi.zig");
 
-// 2. Shortcuts on imports
+// Shortcuts on imports
 const Geolocation = @This();
 const zjb = webapi.zjb;
 
-// 3. File-level struct members
+// File-level struct members
 handle: zjb.Handle,
 pub const @"null": Geolocation = .{ .handle = .null };
 
-// 6. Types
-/// Opaque watch identifier returned by `watchPosition` and accepted by `clearWatch`.
+// Types
+/// Opaque watch identifier returned by `watchPosition` and accepted by
+/// `clearWatch`.
 pub const WatchId = enum(i32) {
     invalid = 0,
     _,
 };
 
-/// Options dictionary passed to `getCurrentPosition` and `watchPosition` (`PositionOptions`).
+/// Options dictionary passed to `getCurrentPosition` and `watchPosition`
+/// (`PositionOptions`).
 /// https://developer.mozilla.org/en-US/docs/Web/API/Geolocation/getCurrentPosition#options
 pub const Options = struct {
     /// Hint that the application would like the best possible results.
     enable_high_accuracy: bool = false,
-    /// Maximum length of time (milliseconds) the device is allowed to take to return a position.
+    /// Maximum time (ms) the device is allowed to take to return a position.
     timeout: ?u32 = null,
-    /// Maximum age (milliseconds) of a possible cached position that is acceptable to return.
+    /// Maximum age (ms) of a cached position that is acceptable to return.
     maximum_age: ?u32 = null,
 
-    /// Converts these options into a newly allocated JS `PositionOptions` object handle.
+    /// Converts these options into a newly allocated JS `PositionOptions`
+    /// object handle.
     pub fn toHandle(self: Options) zjb.Handle {
         const obj = zjb.global("Object").new(.{});
         std.debug.assert(!obj.isNull());
@@ -105,7 +109,8 @@ pub const Position = struct {
         return Coordinates.fromHandle(coords_h);
     }
 
-    /// Returns the DOMTimeStamp (milliseconds since Unix epoch) when the position was acquired.
+    /// Returns the `DOMTimeStamp` (milliseconds since Unix epoch) when the
+    /// position was acquired.
     /// https://developer.mozilla.org/en-US/docs/Web/API/GeolocationPosition/timestamp
     pub fn timestamp(self: Position) f64 {
         std.debug.assert(!self.handle.isNull());
@@ -156,7 +161,7 @@ pub const PositionError = struct {
 
     /// Copies the human-readable error message (`error.message`) into `buf`.
     /// https://developer.mozilla.org/en-US/docs/Web/API/GeolocationPositionError/message
-    pub fn message(self: PositionError, buf: []u8) []const u8 {
+    pub fn message(self: PositionError, buf: []u8) []u8 {
         std.debug.assert(!self.handle.isNull());
         std.debug.assert(buf.len > 0);
         const msg_h = self.handle.get("message", zjb.Handle);
@@ -165,15 +170,16 @@ pub const PositionError = struct {
     }
 };
 
-// 7. Public functions
-/// Returns true if `navigator.geolocation` is available in this environment.
+// Public functions
+/// Returns `true` if `navigator.geolocation` is available in this environment.
 pub fn isSupported() bool {
     const h = zjb.global("navigator").get("geolocation", zjb.Handle);
     defer h.release();
     return !h.isNull();
 }
 
-/// Returns an owned `Geolocation` handle from `navigator.geolocation`, or `.null` if unsupported.
+/// Returns an owned `Geolocation` handle from `navigator.geolocation`, or
+/// `.null` if unsupported.
 /// https://developer.mozilla.org/en-US/docs/Web/API/Navigator/geolocation
 pub fn fromNavigator() Geolocation {
     const h = zjb.global("navigator").get("geolocation", zjb.Handle);
@@ -198,8 +204,8 @@ pub fn release(self: Geolocation) void {
     self.handle.release();
 }
 
-/// Requests the device's current position once and dispatches the result to
-/// `on_success` or `on_error` bound to `ctx`.
+/// Requests the device's current position once and dispatches borrowed
+/// `Position` / `PositionError` wrappers to `on_success` or `on_error`.
 /// https://developer.mozilla.org/en-US/docs/Web/API/Geolocation/getCurrentPosition
 pub fn getCurrentPosition(
     self: Geolocation,
@@ -212,6 +218,7 @@ pub fn getCurrentPosition(
     self.invokePositionMethod(
         "getCurrentPosition",
         void,
+        false,
         Context,
         ctx,
         on_success,
@@ -220,8 +227,31 @@ pub fn getCurrentPosition(
     );
 }
 
-/// Registers a handler invoked automatically whenever the device's position changes.
-/// Returns a `WatchId` that can later be passed to `clearWatch`.
+/// Like `getCurrentPosition`, but transfers ownership of the `Position` or
+/// `PositionError` handle to the callback, which must `.release()` it.
+/// https://developer.mozilla.org/en-US/docs/Web/API/Geolocation/getCurrentPosition
+pub fn getCurrentPositionOwned(
+    self: Geolocation,
+    comptime Context: type,
+    ctx: *Context,
+    comptime on_success: *const fn (*Context, Position) void,
+    comptime on_error: ?*const fn (*Context, PositionError) void,
+    options: ?Options,
+) void {
+    self.invokePositionMethod(
+        "getCurrentPosition",
+        void,
+        true,
+        Context,
+        ctx,
+        on_success,
+        on_error,
+        options,
+    );
+}
+
+/// Registers a handler invoked automatically whenever the device's position
+/// changes. Returns a `WatchId` that can later be passed to `clearWatch`.
 /// https://developer.mozilla.org/en-US/docs/Web/API/Geolocation/watchPosition
 pub fn watchPosition(
     self: Geolocation,
@@ -234,6 +264,7 @@ pub fn watchPosition(
     const raw = self.invokePositionMethod(
         "watchPosition",
         i32,
+        false,
         Context,
         ctx,
         on_success,
@@ -243,7 +274,32 @@ pub fn watchPosition(
     return @fromBackingInt(@intCast(raw));
 }
 
-/// Unregisters a location/error monitoring handler previously installed via `watchPosition`.
+/// Like `watchPosition`, but transfers ownership of each `Position` or
+/// `PositionError` handle to the callback, which must `.release()` it.
+/// https://developer.mozilla.org/en-US/docs/Web/API/Geolocation/watchPosition
+pub fn watchPositionOwned(
+    self: Geolocation,
+    comptime Context: type,
+    ctx: *Context,
+    comptime on_success: *const fn (*Context, Position) void,
+    comptime on_error: ?*const fn (*Context, PositionError) void,
+    options: ?Options,
+) WatchId {
+    const raw = self.invokePositionMethod(
+        "watchPosition",
+        i32,
+        true,
+        Context,
+        ctx,
+        on_success,
+        on_error,
+        options,
+    );
+    return @fromBackingInt(@intCast(raw));
+}
+
+/// Unregisters a location/error monitoring handler previously installed via
+/// `watchPosition` or `watchPositionOwned`.
 /// https://developer.mozilla.org/en-US/docs/Web/API/Geolocation/clearWatch
 pub fn clearWatch(self: Geolocation, watch_id: WatchId) void {
     std.debug.assert(!self.handle.isNull());
@@ -251,11 +307,12 @@ pub fn clearWatch(self: Geolocation, watch_id: WatchId) void {
     self.handle.call("clearWatch", .{@backingInt(watch_id)}, void);
 }
 
-// 9. Private helpers
+// Private helpers
 fn invokePositionMethod(
     self: Geolocation,
     comptime method: []const u8,
     comptime RetType: type,
+    comptime owned: bool,
     comptime Context: type,
     ctx: *Context,
     comptime on_success: *const fn (*Context, Position) void,
@@ -271,7 +328,10 @@ fn invokePositionMethod(
             on_success(inner_ctx, Position.fromHandle(pos_h));
         }
     };
-    const cb_ok = webapi.boundFunction(Context, ctx, &SuccessWrapper.call);
+    const cb_ok = if (owned)
+        webapi.boundFunctionOwned(Context, ctx, &SuccessWrapper.call)
+    else
+        webapi.boundFunction(Context, ctx, &SuccessWrapper.call);
     defer cb_ok.release();
 
     const cb_err: zjb.Handle = if (on_error) |err_fn| blk: {
@@ -280,7 +340,10 @@ fn invokePositionMethod(
                 err_fn(inner_ctx, PositionError.fromHandle(err_h));
             }
         };
-        break :blk webapi.boundFunction(Context, ctx, &ErrWrapper.call);
+        break :blk if (owned)
+            webapi.boundFunctionOwned(Context, ctx, &ErrWrapper.call)
+        else
+            webapi.boundFunction(Context, ctx, &ErrWrapper.call);
     } else .null;
     defer if (!cb_err.isNull()) cb_err.release();
 

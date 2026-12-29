@@ -1,23 +1,23 @@
-//! RTCDataChannelEvent Web API interface representing events sent when an RTCDataChannel
-//! is added to an RTCPeerConnection.
-//! Used by `"datachannel"` listeners (inherits from Event).
+//! RTCDataChannelEvent Web API interface representing events sent when an
+//! `RTCDataChannel` is added to an `RTCPeerConnection`.
+//! Used by `"datachannel"` listeners (inherits from `Event`).
 //! https://developer.mozilla.org/en-US/docs/Web/API/RTCDataChannelEvent
 
-// 1. Imports
+// Imports
 const std = @import("std");
 const webapi = @import("../webapi.zig");
 const Event = @import("../Event.zig");
 const WebRTC = @import("../WebRTC.zig");
 
-// 2. Shortcuts on imports
+// Shortcuts on imports
 const RTCDataChannelEvent = @This();
 const zjb = webapi.zjb;
 
-// 3. File-level struct members
+// File-level struct members
 handle: zjb.Handle,
 pub const @"null": RTCDataChannelEvent = .{ .handle = .null };
 
-// 7. Public functions
+// Public functions
 /// Wraps a non-null JS RTCDataChannelEvent handle.
 pub fn fromHandle(handle: zjb.Handle) RTCDataChannelEvent {
     std.debug.assert(!handle.isNull());
@@ -59,10 +59,13 @@ pub fn stopPropagation(self: RTCDataChannelEvent) void {
     self.asEvent().stopPropagation();
 }
 
-/// Returns an owned RTCDataChannel wrapper for the channel associated with this event.
+/// Returns an owned `RTCDataChannel` wrapper for the channel associated with
+/// this event.
 /// https://developer.mozilla.org/en-US/docs/Web/API/RTCDataChannelEvent/channel
 pub fn channel(self: RTCDataChannelEvent) WebRTC.RTCDataChannel {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(@backingInt(self.handle) != 0);
-    return WebRTC.RTCDataChannel.fromHandle(self.handle.get("channel", zjb.Handle));
+    return WebRTC.RTCDataChannel.fromHandle(
+        self.handle.get("channel", zjb.Handle),
+    );
 }

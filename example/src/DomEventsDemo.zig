@@ -1,30 +1,29 @@
 //! DOM input echo and global keyboard event demo, wired to update the WebGL
 //! 2D canvas banner text on input changes.
 
-// 1. Imports
+// Imports
 const std = @import("std");
 const webapi = @import("webapi");
 const WebGLDemo = @import("WebGLDemo.zig");
 
-// 2. Shortcuts on imports
+// Shortcuts on imports
 const DomEventsDemo = @This();
 const dom = webapi.dom;
 const Event = webapi.Event;
 
-// 3. File-level struct members
-allocator: std.mem.Allocator,
+// File-level struct members
 webgl: ?*WebGLDemo = null,
-buf: std.ArrayList(u8) = .empty,
+buf: std.Io.Writer.Allocating,
 keydown_resolved: bool = false,
 last_input_len: usize = 0,
 
-// 6. deinit
+// deinit
 /// Releases the reusable string buffer owned by this demo.
 pub fn deinit(self: *DomEventsDemo) void {
-    self.buf.deinit(self.allocator);
+    self.buf.deinit();
 }
 
-// 7. Public functions
+// Public functions
 /// Attaches `#text-input` and `window` `keydown` listeners.
 pub fn bind(self: *DomEventsDemo, webgl: *WebGLDemo) void {
     self.webgl = webgl;
@@ -43,22 +42,25 @@ pub fn readInputOrFallback(
 ) []const u8 {
     if (dom.document().getElementById("text-input")) |el| {
         defer el.release();
-        if (el.getValueIntoArrayList(self.allocator, &self.buf) catch null) |val| {
+        self.buf.clearRetainingCapacity();
+        if (el.getValueWriter(&self.buf.writer) catch false) {
+            const val = self.buf.written();
             return if (val.len > 0) val else fallback;
         }
     }
     return fallback;
 }
 
-// 9. Private declarations
+// Private declarations
 fn onTextInput(self: *DomEventsDemo, ev: Event.InputEvent) void {
     const target_h = ev.asEvent().target();
     if (target_h.isNull()) return;
     defer target_h.release();
 
     const target_el = dom.Element.fromHandle(target_h);
-    const val = (target_el.getValueIntoArrayList(self.allocator, &self.buf) catch return) orelse
-        return;
+    self.buf.clearRetainingCapacity();
+    if (!(target_el.getValueWriter(&self.buf.writer) catch return)) return;
+    const val = self.buf.written();
 
     dom.document().setElemText(
         "echo-output",
@@ -74,7 +76,9 @@ fn onTextInput(self: *DomEventsDemo, ev: Event.InputEvent) void {
     } else {
         var type_buf: [64]u8 = undefined;
         const input_type = ev.inputType(&type_buf);
-        const data_opt = ev.dataInto(self.allocator, &self.buf) catch null;
+        self.buf.clearRetainingCapacity();
+        const has_data = ev.dataWriter(&self.buf.writer) catch false;
+        const data_opt: ?[]const u8 = if (has_data) self.buf.written() else null;
         if (deriveInputKey(input_type, data_opt, val_len, self.last_input_len)) |lbl| {
             dom.document().setElemText("key-output", lbl);
         }

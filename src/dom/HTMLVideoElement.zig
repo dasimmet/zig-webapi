@@ -2,23 +2,23 @@
 //! video playback and live camera/screen `MediaStream` preview.
 //! https://developer.mozilla.org/en-US/docs/Web/API/HTMLVideoElement
 
-// 1. Imports
+// Imports
 const std = @import("std");
 const webapi = @import("../webapi.zig");
 const Element = @import("Element.zig");
 const HTMLMediaElement = @import("HTMLMediaElement.zig");
 
-// 2. Shortcuts on imports
+// Shortcuts on imports
 const HTMLVideoElement = @This();
 const MediaStream = webapi.MediaStream;
 const Promise = webapi.Promise;
 const zjb = webapi.zjb;
 
-// 3. File-level struct members
+// File-level struct members
 handle: zjb.Handle,
 pub const @"null": HTMLVideoElement = .{ .handle = .null };
 
-// 7. Public functions
+// Public functions
 /// Wraps a non-null JS `HTMLVideoElement` handle.
 pub fn fromHandle(handle: zjb.Handle) HTMLVideoElement {
     std.debug.assert(!handle.isNull());
@@ -51,7 +51,8 @@ pub fn release(self: HTMLVideoElement) void {
     self.handle.release();
 }
 
-/// Returns the intrinsic width of the decoded video stream in CSS pixels (`0` until ready).
+/// Returns the intrinsic width of the decoded video stream in CSS pixels
+/// (`0` until ready).
 /// https://developer.mozilla.org/en-US/docs/Web/API/HTMLVideoElement/videoWidth
 pub fn videoWidth(self: HTMLVideoElement) u32 {
     std.debug.assert(!self.handle.isNull());
@@ -60,7 +61,8 @@ pub fn videoWidth(self: HTMLVideoElement) u32 {
     return if (raw > 0) @intCast(raw) else 0;
 }
 
-/// Returns the intrinsic height of the decoded video stream in CSS pixels (`0` until ready).
+/// Returns the intrinsic height of the decoded video stream in CSS pixels
+/// (`0` until ready).
 /// https://developer.mozilla.org/en-US/docs/Web/API/HTMLVideoElement/videoHeight
 pub fn videoHeight(self: HTMLVideoElement) u32 {
     std.debug.assert(!self.handle.isNull());
@@ -103,7 +105,8 @@ pub fn setHeight(self: HTMLVideoElement, h: u32) void {
     self.handle.set("height", @as(i32, @intCast(h)));
 }
 
-/// Returns whether inline (non-fullscreen) playback is enabled on mobile browsers.
+/// Returns whether inline (non-fullscreen) playback is enabled on mobile
+/// browsers.
 /// https://developer.mozilla.org/en-US/docs/Web/API/HTMLVideoElement/playsInline
 pub fn playsInline(self: HTMLVideoElement) bool {
     std.debug.assert(!self.handle.isNull());
@@ -155,8 +158,20 @@ pub fn addEventListener(
     self: HTMLVideoElement,
     comptime event: []const u8,
     comptime Context: type,
-    context: *Context,
+    ctx: *Context,
     comptime f: *const fn (*Context, webapi.Event.EventFor(event)) void,
 ) void {
-    self.asElement().addEventListener(event, Context, context, f);
+    self.asElement().addEventListener(event, Context, ctx, f);
+}
+
+/// Attaches an owned-handle typed listener receiving
+/// `webapi.Event.EventFor(event)`.
+pub fn addEventListenerOwned(
+    self: HTMLVideoElement,
+    comptime event: []const u8,
+    comptime Context: type,
+    ctx: *Context,
+    comptime f: *const fn (*Context, webapi.Event.EventFor(event)) void,
+) void {
+    self.asElement().addEventListenerOwned(event, Context, ctx, f);
 }

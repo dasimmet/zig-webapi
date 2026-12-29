@@ -1,20 +1,20 @@
 //! Type-safe wrapper for the browser `File` Web API (`File extends Blob`).
 //! https://developer.mozilla.org/en-US/docs/Web/API/File
 
-// 1. Imports
+// Imports
 const std = @import("std");
 const webapi = @import("webapi.zig");
 
-// 2. Shortcuts on imports
+// Shortcuts on imports
 const File = @This();
 const Blob = webapi.Blob;
 const zjb = webapi.zjb;
 
-// 3. File-level struct members
+// File-level struct members
 handle: zjb.Handle,
 pub const @"null": File = .{ .handle = .null };
 
-// 6. Types
+// Types
 /// Options object (`FilePropertyBag`) passed to `File` constructors.
 /// https://developer.mozilla.org/en-US/docs/Web/API/File/File#options
 pub const Options = struct {
@@ -43,7 +43,7 @@ pub const Options = struct {
     }
 };
 
-// 7. Public functions
+// Public functions
 /// Returns true if `File` is available in the current global scope.
 pub fn isSupported() bool {
     const cls = zjb.ConstHandle.global.get("File", zjb.Handle);
@@ -51,7 +51,8 @@ pub fn isSupported() bool {
     return !cls.isNull();
 }
 
-/// Constructs a `File` from a JS array handle of parts, `file_name`, and optional `Options`.
+/// Constructs a `File` from a JS array handle of parts, `file_name`, and
+/// optional `Options`.
 /// https://developer.mozilla.org/en-US/docs/Web/API/File/File
 pub fn init(parts: zjb.Handle, file_name: []const u8, options: ?Options) File {
     std.debug.assert(!parts.isNull());
@@ -103,7 +104,8 @@ pub fn fromText(
     return init(parts, file_name, options);
 }
 
-/// Constructs a `File` wrapping an existing `Blob` with `file_name` and optional `Options`.
+/// Constructs a `File` wrapping an existing `Blob` with `file_name` and
+/// optional `Options`.
 /// https://developer.mozilla.org/en-US/docs/Web/API/File/File
 pub fn fromBlob(
     blob: Blob,
@@ -206,7 +208,7 @@ pub fn stream(self: File) zjb.Handle {
     return self.asBlob().stream();
 }
 
-// 8. Extra classes and constants
+// Extra classes and constants
 /// Typed view over a browser `FileList` (e.g. `DataTransfer.files` or
 /// `HTMLInputElement.files`).
 /// https://developer.mozilla.org/en-US/docs/Web/API/FileList
@@ -243,7 +245,11 @@ pub const List = struct {
     /// https://developer.mozilla.org/en-US/docs/Web/API/FileList/item
     pub fn get(self: List, idx: usize) ?File {
         if (idx >= self.len()) return null;
-        const item = self.handle.call("item", .{@as(i32, @intCast(idx))}, zjb.Handle);
+        const item = self.handle.call(
+            "item",
+            .{@as(i32, @intCast(idx))},
+            zjb.Handle,
+        );
         if (item.isNull()) {
             item.release();
             return null;
@@ -275,7 +281,7 @@ pub const Iterator = struct {
     }
 };
 
-// 9. Private helpers
+// Private helpers
 fn readStringProp(h: zjb.Handle, comptime prop: []const u8, buf: []u8) []u8 {
     std.debug.assert(!h.isNull());
     std.debug.assert(buf.len > 0);

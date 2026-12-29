@@ -1061,7 +1061,7 @@ const IndexedFsOpenContext = struct {
     fs: *FileSystem,
     mount_index: usize,
 
-    pub fn onUpgrade(
+    fn onUpgrade(
         self: *IndexedFsOpenContext,
         db: webapi.IndexedDb.Database,
         _: u32,
@@ -1088,7 +1088,7 @@ const IndexedFsOpenContext = struct {
         self.fs.allocator.destroy(self);
     }
 
-    pub fn onSuccess(
+    fn onSuccess(
         self: *IndexedFsOpenContext,
         db: webapi.IndexedDb.Database,
     ) void {
@@ -1135,7 +1135,7 @@ const IndexedFsOpenContext = struct {
         self.finish();
     }
 
-    pub fn onError(self: *IndexedFsOpenContext, _: zjb.Handle) void {
+    fn onError(self: *IndexedFsOpenContext, _: zjb.Handle) void {
         self.finish();
     }
 };
@@ -1299,7 +1299,7 @@ const IndexedFsPreloadContext = struct {
         };
     }
 
-    pub fn onComplete(self: *IndexedFsPreloadContext, _: zjb.Handle) void {
+    fn onComplete(self: *IndexedFsPreloadContext, _: zjb.Handle) void {
         std.debug.assert(!self.keys_req.isNull());
 
         const keys_arr = self.keys_req.get("result", zjb.Handle);
@@ -1337,7 +1337,7 @@ const IndexedFsPreloadContext = struct {
         self.finish(true);
     }
 
-    pub fn onAbortOrError(self: *IndexedFsPreloadContext, _: zjb.Handle) void {
+    fn onAbortOrError(self: *IndexedFsPreloadContext, _: zjb.Handle) void {
         self.finish(false);
     }
 };

@@ -1,23 +1,24 @@
-//! HTMLMediaElement Web API interface shared by `<audio>` and `<video>` elements,
-//! supporting URL playback as well as live `MediaStream` attachment (`srcObject`).
+//! HTMLMediaElement Web API interface shared by `<audio>` and `<video>`
+//! elements, supporting URL playback as well as live `MediaStream` attachment
+//! (`srcObject`).
 //! https://developer.mozilla.org/en-US/docs/Web/API/HTMLMediaElement
 
-// 1. Imports
+// Imports
 const std = @import("std");
 const webapi = @import("../webapi.zig");
 const Element = @import("Element.zig");
 
-// 2. Shortcuts on imports
+// Shortcuts on imports
 const HTMLMediaElement = @This();
 const MediaStream = webapi.MediaStream;
 const Promise = webapi.Promise;
 const zjb = webapi.zjb;
 
-// 3. File-level struct members
+// File-level struct members
 handle: zjb.Handle,
 pub const @"null": HTMLMediaElement = .{ .handle = .null };
 
-// 7. Public functions
+// Public functions
 /// Wraps a non-null JS `HTMLMediaElement` handle.
 pub fn fromHandle(handle: zjb.Handle) HTMLMediaElement {
     std.debug.assert(!handle.isNull());
@@ -73,7 +74,8 @@ pub fn srcObject(self: HTMLMediaElement) ?MediaStream {
     return MediaStream.fromHandle(h);
 }
 
-/// Sets `element.src` from a UTF-8 slice (`[]const u8`) or `zjb.Handle` (e.g. object URL).
+/// Sets `element.src` from a UTF-8 slice (`[]const u8`) or `zjb.Handle`
+/// (e.g. object URL).
 /// https://developer.mozilla.org/en-US/docs/Web/API/HTMLMediaElement/src
 pub fn setSrc(self: HTMLMediaElement, src: anytype) void {
     std.debug.assert(!self.handle.isNull());
@@ -236,7 +238,8 @@ pub fn setCurrentTime(self: HTMLMediaElement, seconds: f64) void {
     self.handle.set("currentTime", seconds);
 }
 
-/// Returns the media duration in seconds (`NaN` if unknown, `+Inf` for live streams).
+/// Returns the media duration in seconds (`NaN` if unknown, `+Inf` for live
+/// streams).
 /// https://developer.mozilla.org/en-US/docs/Web/API/HTMLMediaElement/duration
 pub fn duration(self: HTMLMediaElement) f64 {
     std.debug.assert(!self.handle.isNull());
@@ -253,13 +256,26 @@ pub fn readyState(self: HTMLMediaElement) u16 {
     return if (raw > 0) @intCast(raw) else 0;
 }
 
-/// Attaches a context-bound listener (e.g. `"loadedmetadata"`, `"playing"`, `"ended"`).
+/// Attaches a context-bound listener (e.g. `"loadedmetadata"`, `"playing"`,
+/// `"ended"`).
 pub fn addEventListener(
     self: HTMLMediaElement,
     comptime event: []const u8,
     comptime Context: type,
-    context: *Context,
+    ctx: *Context,
     comptime f: *const fn (*Context, webapi.Event.EventFor(event)) void,
 ) void {
-    self.asElement().addEventListener(event, Context, context, f);
+    self.asElement().addEventListener(event, Context, ctx, f);
+}
+
+/// Attaches an owned-handle typed listener receiving
+/// `webapi.Event.EventFor(event)`.
+pub fn addEventListenerOwned(
+    self: HTMLMediaElement,
+    comptime event: []const u8,
+    comptime Context: type,
+    ctx: *Context,
+    comptime f: *const fn (*Context, webapi.Event.EventFor(event)) void,
+) void {
+    self.asElement().addEventListenerOwned(event, Context, ctx, f);
 }

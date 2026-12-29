@@ -2,24 +2,27 @@
 //! stream of media content (`audio` and/or `video` `MediaStreamTrack` items).
 //! https://developer.mozilla.org/en-US/docs/Web/API/MediaStream
 
-// 1. Imports
+// Imports
 const std = @import("std");
 const webapi = @import("webapi.zig");
 
+/// Metadata wrapper for an enumerated audio or video device.
 pub const MediaDeviceInfo = @import("MediaStream/MediaDeviceInfo.zig");
+/// `navigator.mediaDevices` capture and device enumeration wrapper.
 pub const MediaDevices = @import("MediaStream/MediaDevices.zig");
+/// Individual audio or video track wrapper within a `MediaStream`.
 pub const MediaStreamTrack = @import("MediaStream/MediaStreamTrack.zig");
 
-// 2. Shortcuts on imports
+// Shortcuts on imports
 const MediaStream = @This();
 const Event = webapi.Event;
 const zjb = webapi.zjb;
 
-// 3. File-level struct members
+// File-level struct members
 handle: zjb.Handle,
 pub const @"null": MediaStream = .{ .handle = .null };
 
-// 5. init
+// init
 /// Constructs an empty `MediaStream` (`new MediaStream()`).
 /// https://developer.mozilla.org/en-US/docs/Web/API/MediaStream/MediaStream
 pub fn init() MediaStream {
@@ -41,7 +44,7 @@ pub fn fromTracks(tracks: []const MediaStreamTrack) MediaStream {
     return fromHandle(zjb.global("MediaStream").new(.{arr}));
 }
 
-// 7. Public functions
+// Public functions
 /// Returns true if `MediaStream` is available in the current global scope.
 pub fn isSupported() bool {
     const cls = zjb.ConstHandle.global.get("MediaStream", zjb.Handle);
@@ -134,7 +137,8 @@ pub fn removeTrack(self: MediaStream, track: MediaStreamTrack) void {
     self.handle.call("removeTrack", .{track.handle}, void);
 }
 
-/// Clones this `MediaStream` with new track instances. Caller must `.release()`.
+/// Clones this `MediaStream` with new track instances. Caller must
+/// `.release()`.
 /// https://developer.mozilla.org/en-US/docs/Web/API/MediaStream/clone
 pub fn clone(self: MediaStream) MediaStream {
     std.debug.assert(!self.handle.isNull());
@@ -160,14 +164,34 @@ pub fn stopAllTracks(self: MediaStream) void {
 pub fn addEventListener(
     self: MediaStream,
     comptime event: []const u8,
-    comptime T: type,
-    ctx: *T,
-    comptime f: *const fn (*T, Event.EventFor(event)) void,
+    comptime Context: type,
+    ctx: *Context,
+    comptime f: *const fn (*Context, Event.EventFor(event)) void,
 ) void {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(event.len > 0);
     webapi.boundEventListenerTyped(
-        T,
+        Context,
+        Event.EventFor(event),
+        event,
+        self.handle,
+        f,
+        ctx,
+    );
+}
+
+/// Attaches an owned-handle typed listener receiving `Event.EventFor(event)`.
+pub fn addEventListenerOwned(
+    self: MediaStream,
+    comptime event: []const u8,
+    comptime Context: type,
+    ctx: *Context,
+    comptime f: *const fn (*Context, Event.EventFor(event)) void,
+) void {
+    std.debug.assert(!self.handle.isNull());
+    std.debug.assert(event.len > 0);
+    webapi.boundEventListenerTypedOwned(
+        Context,
         Event.EventFor(event),
         event,
         self.handle,

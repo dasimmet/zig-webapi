@@ -5,20 +5,20 @@
 //! https://developer.mozilla.org/en-US/docs/Web/API/Element/mousemove_event
 //! https://developer.mozilla.org/en-US/docs/Web/API/Element/mouseup_event
 
-// 1. Imports
+// Imports
 const std = @import("std");
 const webapi = @import("../webapi.zig");
 const Event = @import("../Event.zig");
 
-// 2. Shortcuts on imports
+// Shortcuts on imports
 const MouseEvent = @This();
 const zjb = webapi.zjb;
 
-// 3. File-level struct members
+// File-level struct members
 handle: zjb.Handle,
 pub const @"null": MouseEvent = .{ .handle = .null };
 
-// 7. Public functions
+// Public functions
 /// Wraps a non-null JS MouseEvent handle.
 pub fn fromHandle(handle: zjb.Handle) MouseEvent {
     std.debug.assert(!handle.isNull());

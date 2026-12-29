@@ -1,21 +1,21 @@
-//! HashChangeEvent Web API interface fired when the URL fragment identifier changes.
-//! Used by `"hashchange"` listeners (inherits from Event).
+//! HashChangeEvent Web API interface fired when the URL fragment identifier
+//! changes. Used by `"hashchange"` listeners (inherits from `Event`).
 //! https://developer.mozilla.org/en-US/docs/Web/API/HashChangeEvent
 
-// 1. Imports
+// Imports
 const std = @import("std");
 const webapi = @import("../webapi.zig");
 const Event = @import("../Event.zig");
 
-// 2. Shortcuts on imports
+// Shortcuts on imports
 const HashChangeEvent = @This();
 const zjb = webapi.zjb;
 
-// 3. File-level struct members
+// File-level struct members
 handle: zjb.Handle,
 pub const @"null": HashChangeEvent = .{ .handle = .null };
 
-// 7. Public functions
+// Public functions
 /// Wraps a non-null JS HashChangeEvent handle.
 pub fn fromHandle(handle: zjb.Handle) HashChangeEvent {
     std.debug.assert(!handle.isNull());
@@ -59,7 +59,7 @@ pub fn stopPropagation(self: HashChangeEvent) void {
 
 /// Copies the previous URL before the hash change into `buf`.
 /// https://developer.mozilla.org/en-US/docs/Web/API/HashChangeEvent/oldURL
-pub fn oldURL(self: HashChangeEvent, buf: []u8) []const u8 {
+pub fn oldURL(self: HashChangeEvent, buf: []u8) []u8 {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(buf.len > 0);
     const url_h = self.handle.get("oldURL", zjb.Handle);
@@ -69,7 +69,7 @@ pub fn oldURL(self: HashChangeEvent, buf: []u8) []const u8 {
 
 /// Copies the new URL after the hash change into `buf`.
 /// https://developer.mozilla.org/en-US/docs/Web/API/HashChangeEvent/newURL
-pub fn newURL(self: HashChangeEvent, buf: []u8) []const u8 {
+pub fn newURL(self: HashChangeEvent, buf: []u8) []u8 {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(buf.len > 0);
     const url_h = self.handle.get("newURL", zjb.Handle);

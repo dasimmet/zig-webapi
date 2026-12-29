@@ -2,20 +2,20 @@
 //! Used by `"beforeinstallprompt"` listeners (inherits from Event).
 //! https://developer.mozilla.org/en-US/docs/Web/API/BeforeInstallPromptEvent
 
-// 1. Imports
+// Imports
 const std = @import("std");
 const webapi = @import("../webapi.zig");
 const Event = @import("../Event.zig");
 
-// 2. Shortcuts on imports
+// Shortcuts on imports
 const BeforeInstallPromptEvent = @This();
 const zjb = webapi.zjb;
 
-// 3. File-level struct members
+// File-level struct members
 handle: zjb.Handle,
 pub const @"null": BeforeInstallPromptEvent = .{ .handle = .null };
 
-// 7. Public functions
+// Public functions
 /// Wraps a non-null JS BeforeInstallPromptEvent handle.
 pub fn fromHandle(handle: zjb.Handle) BeforeInstallPromptEvent {
     std.debug.assert(!handle.isNull());

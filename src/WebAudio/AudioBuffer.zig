@@ -1,20 +1,20 @@
 //! Short decoded or synthesized PCM audio asset stored in memory.
 //! https://developer.mozilla.org/en-US/docs/Web/API/AudioBuffer
 
-// 1. Imports
+// Imports
 const std = @import("std");
 const webapi = @import("../webapi.zig");
 const WebAudio = @import("../WebAudio.zig");
 
-// 2. Shortcuts on imports
+// Shortcuts on imports
 const AudioBuffer = @This();
 const zjb = webapi.zjb;
 
-// 3. File-level struct members
+// File-level struct members
 handle: zjb.Handle,
 pub const @"null": AudioBuffer = .{ .handle = .null };
 
-// 7. Public functions
+// Public functions
 /// Wraps a non-null JS `AudioBuffer` handle.
 pub fn fromHandle(handle: zjb.Handle) AudioBuffer {
     std.debug.assert(!handle.isNull());

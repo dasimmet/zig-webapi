@@ -2,21 +2,21 @@
 //! handle extraction helpers.
 //! https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String
 
-// 1. Imports
+// Imports
 const std = @import("std");
 const webapi = @import("webapi.zig");
 
-// 2. Shortcuts on imports
+// Shortcuts on imports
 const String = @This();
 const codec = webapi.codec;
 const Uint8Array = webapi.Uint8Array;
 const zjb = webapi.zjb;
 
-// 3. File-level struct members
+// File-level struct members
 handle: zjb.Handle,
 pub const @"null": String = .{ .handle = .null };
 
-// 5. init
+// init
 /// Allocates a JavaScript `String` from UTF-8 `text`.
 /// Caller must `.release()` the returned wrapper when non-empty.
 pub fn init(text: []const u8) String {
@@ -24,7 +24,7 @@ pub fn init(text: []const u8) String {
     return fromHandle(zjb.string(text));
 }
 
-// 7. Public functions
+// Public functions
 /// Returns `true` if `String` is available in the current global scope.
 pub fn isSupported() bool {
     const cls = zjb.ConstHandle.global.get("String", zjb.Handle);
@@ -94,13 +94,12 @@ pub fn readAlloc(self: String, allocator: std.mem.Allocator) ![]u8 {
     return try readHandleAlloc(allocator, self.handle);
 }
 
-/// Encodes `self` to UTF-8 into `list`, reusing its capacity across calls.
-pub fn readIntoArrayList(
+/// Encodes `self` to UTF-8 into `writer`.
+pub fn readWriter(
     self: String,
-    allocator: std.mem.Allocator,
-    list: *std.ArrayList(u8),
-) ![]u8 {
-    return try readHandleIntoArrayList(allocator, list, self.handle);
+    writer: *std.Io.Writer,
+) std.Io.Writer.Error!void {
+    return try readHandleWriter(self.handle, writer);
 }
 
 /// Encodes a JavaScript string handle `h` to UTF-8 using `TextEncoder` and
@@ -146,24 +145,41 @@ pub fn readHandleAlloc(
 }
 
 /// Encodes a JavaScript string handle `h` to UTF-8 and writes the bytes into
-/// `list`, reusing its backing capacity across calls. Returns the written slice.
-pub fn readHandleIntoArrayList(
-    allocator: std.mem.Allocator,
-    list: *std.ArrayList(u8),
+/// `writer` (e.g. `&alloc_writer.writer` from `std.Io.Writer.Allocating`).
+pub fn readHandleWriter(
     h: zjb.Handle,
-) ![]u8 {
-    list.clearRetainingCapacity();
-    if (h.isNull()) return list.items;
+    writer: *std.Io.Writer,
+) std.Io.Writer.Error!void {
+    if (h.isNull()) return;
     const encoded = codec.encode(h);
     defer encoded.release();
-    const len = encoded.get("length", i32);
-    if (len <= 0) return list.items;
-    const ulen: usize = @intCast(len);
-    try list.resize(allocator, ulen);
-    const view = Uint8Array.viewOf(list.items);
-    defer view.release();
-    view.set(encoded);
-    return list.items;
+    const raw_len = encoded.get("length", i32);
+    if (raw_len <= 0) return;
+    const ulen: usize = @intCast(raw_len);
+
+    const allocating_vtable =
+        (std.Io.Writer.Allocating.init(undefined)).writer.vtable;
+    if (writer.unusedCapacityLen() >= ulen or
+        writer.vtable == allocating_vtable)
+    {
+        const dest = try writer.writableSlice(ulen);
+        const view = Uint8Array.viewOf(dest);
+        defer view.release();
+        view.set(encoded);
+        return;
+    }
+
+    const src_arr = Uint8Array.fromHandle(encoded);
+    var offset: usize = 0;
+    var chunk_buf: [512]u8 = undefined;
+    while (offset < ulen) {
+        const n = @min(ulen - offset, chunk_buf.len);
+        const sub = src_arr.subarray(offset, offset + n);
+        defer sub.release();
+        sub.copyTo(chunk_buf[0..n]);
+        try writer.writeAll(chunk_buf[0..n]);
+        offset += n;
+    }
 }
 
 /// Concatenates multiple JavaScript string handles in `h_arr` into a single

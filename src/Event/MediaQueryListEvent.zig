@@ -3,20 +3,20 @@
 //! https://developer.mozilla.org/en-US/docs/Web/API/MediaQueryListEvent
 //! https://developer.mozilla.org/en-US/docs/Web/API/MediaQueryList/change_event
 
-// 1. Imports
+// Imports
 const std = @import("std");
 const webapi = @import("../webapi.zig");
 const Event = @import("../Event.zig");
 
-// 2. Shortcuts on imports
+// Shortcuts on imports
 const MediaQueryListEvent = @This();
 const zjb = webapi.zjb;
 
-// 3. File-level struct members
+// File-level struct members
 handle: zjb.Handle,
 pub const @"null": MediaQueryListEvent = .{ .handle = .null };
 
-// 7. Public functions
+// Public functions
 /// Wraps a non-null JS MediaQueryListEvent handle.
 pub fn fromHandle(handle: zjb.Handle) MediaQueryListEvent {
     std.debug.assert(!handle.isNull());
@@ -61,7 +61,7 @@ pub fn matches(self: MediaQueryListEvent) bool {
 
 /// Copies the serialized media query string into `buf`.
 /// https://developer.mozilla.org/en-US/docs/Web/API/MediaQueryListEvent/media
-pub fn media(self: MediaQueryListEvent, buf: []u8) []const u8 {
+pub fn media(self: MediaQueryListEvent, buf: []u8) []u8 {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(buf.len > 0);
     const media_h = self.handle.get("media", zjb.Handle);

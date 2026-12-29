@@ -2,20 +2,20 @@
 //! results (`RegExpExecArray`).
 //! https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/RegExp
 
-// 1. Imports
+// Imports
 const std = @import("std");
 const webapi = @import("webapi.zig");
 
-// 2. Shortcuts on imports
+// Shortcuts on imports
 const RegExp = @This();
 const String = webapi.String;
 const zjb = webapi.zjb;
 
-// 3. File-level struct members
+// File-level struct members
 handle: zjb.Handle,
 pub const @"null": RegExp = .{ .handle = .null };
 
-// 5. init
+// init
 /// Constructs a `RegExp` from UTF-8 `pattern` and `flags`
 /// (`new RegExp(pattern, flags)`). Caller must `.release()` the wrapper.
 /// https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/RegExp/RegExp
@@ -52,11 +52,27 @@ pub fn tryInit(pattern: []const u8, flags: []const u8) ?RegExp {
     defer args.release();
     args.pushString(pattern);
     args.pushString(flags);
-    const h = webapi.js.tryConstruct(zjb.global("RegExp"), args) orelse return null;
+    const h = webapi.js.tryConstruct(
+        zjb.global("RegExp"),
+        args,
+    ) orelse return null;
     return fromHandle(h);
 }
 
-// 7. Public functions
+/// Attempts to construct a `RegExp` with no flags via `webapi.js.tryConstruct`,
+/// returning `null` instead of trapping WASM if `pattern` is invalid.
+pub fn tryInitPattern(pattern: []const u8) ?RegExp {
+    const args = webapi.Array.init();
+    defer args.release();
+    args.pushString(pattern);
+    const h = webapi.js.tryConstruct(
+        zjb.global("RegExp"),
+        args,
+    ) orelse return null;
+    return fromHandle(h);
+}
+
+// Public functions
 /// Returns `true` if `RegExp` is available in the current global scope.
 pub fn isSupported() bool {
     std.debug.assert(@sizeOf(RegExp) == @sizeOf(zjb.Handle));
@@ -89,16 +105,18 @@ pub fn release(self: RegExp) void {
 pub fn escape(allocator: std.mem.Allocator, literal: []const u8) ![]u8 {
     std.debug.assert(@intFromPtr(allocator.vtable) != 0);
     std.debug.assert(@intFromPtr(literal.ptr) != 0 or literal.len == 0);
-    var out: std.ArrayList(u8) = .empty;
-    errdefer out.deinit(allocator);
-    try out.ensureTotalCapacity(allocator, literal.len);
+    var out: std.Io.Writer.Allocating = try .initCapacity(
+        allocator,
+        literal.len,
+    );
+    errdefer out.deinit();
     for (literal) |c| {
         if (isMetaChar(c)) {
-            try out.append(allocator, '\\');
+            try out.writer.writeByte('\\');
         }
-        try out.append(allocator, c);
+        try out.writer.writeByte(c);
     }
-    return out.toOwnedSlice(allocator);
+    return try out.toOwnedSlice();
 }
 
 /// Returns the pattern text (`regExp.source`).
@@ -316,10 +334,11 @@ pub fn replaceAllAlloc(
     return try out.readAlloc(allocator);
 }
 
-// 8. Extra classes
+// Extra classes
 /// Wrapper for a JavaScript `RegExpExecArray` returned by `exec` or `match`.
 pub const Match = struct {
     handle: zjb.Handle,
+    pub const @"null": Match = .{ .handle = .null };
 
     /// Wraps a non-null JS `RegExpExecArray` handle.
     pub fn fromHandle(handle: zjb.Handle) Match {
@@ -350,7 +369,7 @@ pub const Match = struct {
     }
 
     /// Returns the number of entries in the match array (`match.length`).
-    pub fn length(self: Match) usize {
+    pub fn len(self: Match) usize {
         std.debug.assert(!self.handle.isNull());
         std.debug.assert(@backingInt(self.handle) != 0);
         const raw = self.handle.get("length", f64);
@@ -394,7 +413,7 @@ pub const Match = struct {
     }
 };
 
-// 9. Private declarations
+// Private declarations
 fn callReplace(
     self: RegExp,
     comptime method: []const u8,

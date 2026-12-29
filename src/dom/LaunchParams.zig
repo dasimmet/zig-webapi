@@ -2,19 +2,19 @@
 //! Passed to the consumer callback registered via `LaunchQueue.setConsumer`.
 //! https://developer.mozilla.org/en-US/docs/Web/API/LaunchParams
 
-// 1. Imports
+// Imports
 const std = @import("std");
 const webapi = @import("../webapi.zig");
 
-// 2. Shortcuts on imports
+// Shortcuts on imports
 const LaunchParams = @This();
 const zjb = webapi.zjb;
 
-// 3. File-level struct members
+// File-level struct members
 handle: zjb.Handle,
 pub const @"null": LaunchParams = .{ .handle = .null };
 
-// 7. Public functions
+// Public functions
 /// Wraps a non-null JS LaunchParams handle.
 pub fn fromHandle(handle: zjb.Handle) LaunchParams {
     std.debug.assert(!handle.isNull());
@@ -32,9 +32,9 @@ pub fn release(self: LaunchParams) void {
     self.handle.release();
 }
 
-/// Copies `launchParams.targetURL` into `buf`, or returns null if unset.
+/// Copies `launchParams.targetURL` into `buf`, or returns `null` if unset.
 /// https://developer.mozilla.org/en-US/docs/Web/API/LaunchParams/targetURL
-pub fn targetURL(self: LaunchParams, buf: []u8) ?[]const u8 {
+pub fn targetURL(self: LaunchParams, buf: []u8) ?[]u8 {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(buf.len > 0);
     const url_h = self.handle.get("targetURL", zjb.Handle);

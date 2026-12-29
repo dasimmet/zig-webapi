@@ -2,7 +2,7 @@
 //! context-bound DOM listeners and Promise callbacks have stable heap pointers
 //! without global singletons.
 
-// 1. Imports
+// Imports
 const std = @import("std");
 const webapi = @import("webapi");
 const AudioInputDemo = @import("AudioInputDemo.zig");
@@ -20,11 +20,11 @@ const WebGLDemo = @import("WebGLDemo.zig");
 const WebGPUDemo = @import("WebGPUDemo.zig");
 const WorkerDemo = @import("WorkerDemo.zig");
 
-// 2. Shortcuts on imports
+// Shortcuts on imports
 const App = @This();
 const dom = webapi.dom;
 
-// 3. File-level struct members
+// File-level struct members
 webgl: WebGLDemo,
 webgpu: WebGPUDemo = .{},
 dom_events: DomEventsDemo,
@@ -40,7 +40,7 @@ ntfy: NtfyDemo,
 share: ShareDemo,
 drag_drop: DragDropDemo,
 
-// 5. init
+// init
 /// Allocates `App` on the heap and initializes all demo state structs.
 pub fn init(allocator: std.mem.Allocator) !*App {
     const self = try allocator.create(App);
@@ -48,7 +48,7 @@ pub fn init(allocator: std.mem.Allocator) !*App {
 
     self.* = .{
         .webgl = try WebGLDemo.init(),
-        .dom_events = .{ .allocator = allocator },
+        .dom_events = .{ .buf = .init(allocator) },
         .fetch_demo = .{},
         .crypto = .{ .allocator = allocator },
         .wasi = .{ .allocator = allocator },
@@ -57,14 +57,17 @@ pub fn init(allocator: std.mem.Allocator) !*App {
         .audio_input = .{},
         .video_input = .{},
         .geolocation = .{},
-        .ntfy = .{ .allocator = allocator },
+        .ntfy = .{
+            .allocator = allocator,
+            .log_buf = .init(allocator),
+        },
         .share = .{},
         .drag_drop = .{ .allocator = allocator },
     };
     return self;
 }
 
-// 7. Public functions
+// Public functions
 /// Wires DOM listeners across all demo panels and starts initial rendering.
 pub fn start(self: *App) void {
     const doc = dom.document();

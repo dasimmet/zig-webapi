@@ -1,7 +1,7 @@
 //! Type-safe wrapper for `GPURenderBundleEncoder` (`WebGPU`).
 //! https://developer.mozilla.org/en-US/docs/Web/API/GPURenderBundleEncoder
 
-// 1. Imports
+// Imports
 const std = @import("std");
 const webapi = @import("../webapi.zig");
 const BindGroup = @import("BindGroup.zig");
@@ -10,15 +10,15 @@ const RenderBundle = @import("RenderBundle.zig");
 const RenderPipeline = @import("RenderPipeline.zig");
 const types = @import("types.zig");
 
-// 2. Shortcuts on imports
+// Shortcuts on imports
 const RenderBundleEncoder = @This();
 const zjb = webapi.zjb;
 
-// 3. File-level struct members
+// File-level struct members
 handle: zjb.Handle,
 pub const @"null": RenderBundleEncoder = .{ .handle = .null };
 
-// 7. Public functions
+// Public functions
 /// Wraps a non-null JS `GPURenderBundleEncoder` handle.
 pub fn fromHandle(handle: zjb.Handle) RenderBundleEncoder {
     std.debug.assert(!handle.isNull());
@@ -238,7 +238,7 @@ pub fn finish(
     return RenderBundle.fromHandle(h);
 }
 
-// 8. Extra classes
+// Extra classes
 /// Descriptor passed to `Device.createRenderBundleEncoder`
 /// (`GPURenderBundleEncoderDescriptor`).
 pub const Descriptor = struct {

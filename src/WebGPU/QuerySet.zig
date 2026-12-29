@@ -1,20 +1,20 @@
 //! Type-safe wrapper for `GPUQuerySet` (`WebGPU`).
 //! https://developer.mozilla.org/en-US/docs/Web/API/GPUQuerySet
 
-// 1. Imports
+// Imports
 const std = @import("std");
 const webapi = @import("../webapi.zig");
 const types = @import("types.zig");
 
-// 2. Shortcuts on imports
+// Shortcuts on imports
 const QuerySet = @This();
 const zjb = webapi.zjb;
 
-// 3. File-level struct members
+// File-level struct members
 handle: zjb.Handle,
 pub const @"null": QuerySet = .{ .handle = .null };
 
-// 7. Public functions
+// Public functions
 /// Wraps a non-null JS `GPUQuerySet` handle.
 pub fn fromHandle(handle: zjb.Handle) QuerySet {
     std.debug.assert(!handle.isNull());
@@ -68,7 +68,7 @@ pub fn setLabel(self: QuerySet, value: []const u8) void {
     types.setStr(self.handle, "label", value);
 }
 
-// 8. Extra classes
+// Extra classes
 /// Descriptor passed to `Device.createQuerySet` (`GPUQuerySetDescriptor`).
 /// https://developer.mozilla.org/en-US/docs/Web/API/GPUDevice/createQuerySet
 pub const Descriptor = struct {

@@ -1,21 +1,21 @@
 //! Web Share API (`navigator.canShare` and `navigator.share` with URLs and
 //! generated `webapi.File` objects) demo.
 
-// 1. Imports
+// Imports
 const std = @import("std");
 const webapi = @import("webapi");
 const WebGLDemo = @import("WebGLDemo.zig");
 
-// 2. Shortcuts on imports
+// Shortcuts on imports
 const ShareDemo = @This();
 const dom = webapi.dom;
 const Event = webapi.Event;
 const zjb = webapi.zjb;
 
-// 3. File-level struct members
+// File-level struct members
 webgl: ?*const WebGLDemo = null,
 
-// 7. Public functions
+// Public functions
 /// Attaches `#btn-share-link` and `#btn-share-file` click listeners.
 pub fn bind(self: *ShareDemo, webgl: *const WebGLDemo) void {
     self.webgl = webgl;
@@ -30,7 +30,7 @@ pub fn bind(self: *ShareDemo, webgl: *const WebGLDemo) void {
     }
 }
 
-// 9. Private declarations
+// Private declarations
 fn onShareLinkClick(self: *ShareDemo, _: Event.PointerEvent) void {
     if (!dom.Share.isSupported()) {
         dom.document().setElemText(

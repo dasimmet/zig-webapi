@@ -1,10 +1,10 @@
 //! Interactive WebGL 3D textured die and 2D canvas text banner demo.
 
-// 1. Imports
+// Imports
 const std = @import("std");
 const webapi = @import("webapi");
 
-// 2. Shortcuts on imports
+// Shortcuts on imports
 const WebGLDemo = @This();
 const dom = webapi.dom;
 const Event = webapi.Event;
@@ -21,7 +21,7 @@ pub const default_banner_text = "Hello from Zig WASM";
 const banner_tex_width: i32 = 1024;
 const banner_tex_height: i32 = 128;
 
-// 3. File-level struct members
+// File-level struct members
 prng: std.Random.DefaultPrng,
 canvas: dom.Element,
 gl: WebGL,
@@ -56,7 +56,7 @@ last_y: f32 = 0.0,
 tint: [3]f32 = .{ 1.0, 0.85, 0.55 },
 click_count: u32 = 0,
 
-// 5. init
+// init
 /// Compiles WebGL shaders and allocates vertex buffers and textures for the
 /// 3D die and 2D canvas banner.
 pub fn init() !WebGLDemo {
@@ -137,7 +137,7 @@ pub fn init() !WebGLDemo {
     gl.texParameteri(WebGL.TEXTURE_2D, WebGL.TEXTURE_WRAP_T, WebGL.CLAMP_TO_EDGE);
 
     return .{
-        .prng = webapi.PseudoRandomNumberGenerator(),
+        .prng = webapi.pseudoRandomNumberGenerator(),
         .canvas = canvas,
         .gl = gl,
         .program = program,
@@ -161,7 +161,7 @@ pub fn init() !WebGLDemo {
     };
 }
 
-// 7. Public functions
+// Public functions
 /// Attaches pointer, wheel, double-click, and button listeners to `self`.
 pub fn bind(self: *WebGLDemo) void {
     self.frame_cb = webapi.boundFunction(WebGLDemo, self, onFrame);
@@ -253,7 +253,7 @@ pub fn formatReport(
     ) catch null;
 }
 
-// 8. Extra classes
+// Extra classes
 const DiceSource = struct {
     image: webapi.Image,
     url: zjb.Handle,
@@ -270,7 +270,7 @@ const BannerVertex = extern struct {
     uv: [2]f32,
 };
 
-// 9. Private declarations
+// Private declarations
 const banner_vertices = [_]BannerVertex{
     .{ .pos = .{ -0.90, 0.54 }, .uv = .{ 0.0, 1.0 } },
     .{ .pos = .{ 0.90, 0.54 }, .uv = .{ 1.0, 1.0 } },

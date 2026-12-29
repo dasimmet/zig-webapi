@@ -73,12 +73,9 @@ pub const Instance = struct {
         return .{ .handle = handle };
     }
 
-    /// Releases the underlying JavaScript handle and resets to null.
-    pub fn release(self: *Instance) void {
-        if (!self.handle.isNull()) {
-            self.handle.release();
-            self.handle = .null;
-        }
+    /// Releases the underlying JavaScript handle.
+    pub fn release(self: Instance) void {
+        self.handle.release();
     }
 
     /// Checks whether the underlying JavaScript handle is null.
@@ -191,7 +188,12 @@ pub const Memory = struct {
         if (len == 0) return try allocator.alloc(u8, 0);
         const buf = self.buffer();
         defer buf.release();
-        return webapi.Uint8Array.bytesFromArrayBufferAlloc(allocator, buf, offset, len);
+        return webapi.Uint8Array.bytesFromArrayBufferAlloc(
+            allocator,
+            buf,
+            offset,
+            len,
+        );
     }
 
     /// Reads a NUL-terminated string from linear memory starting at `offset`.
@@ -203,7 +205,11 @@ pub const Memory = struct {
         if (self.handle.isNull()) return error.NullHandle;
         const buf = self.buffer();
         defer buf.release();
-        return webapi.Uint8Array.cStringFromArrayBufferAlloc(allocator, buf, offset);
+        return webapi.Uint8Array.cStringFromArrayBufferAlloc(
+            allocator,
+            buf,
+            offset,
+        );
     }
 
     /// Writes `src` bytes into linear memory starting at `offset`.
@@ -215,7 +221,8 @@ pub const Memory = struct {
         return webapi.Uint8Array.writeBytesToArrayBuffer(buf, offset, src);
     }
 
-    /// Copies `len` bytes from a JS byte view handle `src_h` into linear memory at `offset`.
+    /// Copies `len` bytes from a JS byte view handle `src_h` into linear memory
+    /// at `offset`.
     pub fn writeHandle(
         self: Memory,
         offset: usize,
@@ -226,7 +233,12 @@ pub const Memory = struct {
         if (len == 0) return;
         const buf = self.buffer();
         defer buf.release();
-        return webapi.Uint8Array.writeHandleToArrayBuffer(buf, offset, len, src_h);
+        return webapi.Uint8Array.writeHandleToArrayBuffer(
+            buf,
+            offset,
+            len,
+            src_h,
+        );
     }
 
     /// Writes a single byte `value` into linear memory at `offset`.
@@ -330,13 +342,9 @@ pub const Suspending = struct {
         return .{ .handle = handle };
     }
 
-    /// Releases the underlying JavaScript handle and resets to null.
-    pub fn release(self: *Suspending) void {
-        if (!self.handle.isNull()) {
-            self.handle.release();
-            self.handle = .null;
-        }
-        std.debug.assert(self.handle.isNull());
+    /// Releases the underlying JavaScript handle.
+    pub fn release(self: Suspending) void {
+        self.handle.release();
     }
 
     /// Checks whether the underlying JavaScript handle is null.
@@ -446,6 +454,8 @@ pub fn instantiateAsync(
     return .fromHandle(p);
 }
 
+/// Wrapper for the `{ module, instance }` result returned by
+/// `WebAssembly.instantiate` (`instantiateAsync`).
 pub const ResultObject = struct {
     handle: zjb.Handle,
     pub const @"null": ResultObject = .{ .handle = .null };
@@ -467,7 +477,9 @@ pub const ResultObject = struct {
         self.handle.release();
     }
 
-    pub fn instance(self: @This()) Instance {
+    /// Returns an owned `Instance` extracted from `result.instance`.
+    /// Caller must `.release()` the returned `Instance`.
+    pub fn instance(self: ResultObject) Instance {
         return Instance.fromHandle(self.handle.get("instance", zjb.Handle));
     }
 };

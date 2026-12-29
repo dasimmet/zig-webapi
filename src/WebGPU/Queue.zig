@@ -1,23 +1,23 @@
 //! Type-safe wrapper for `GPUQueue` (`WebGPU`).
 //! https://developer.mozilla.org/en-US/docs/Web/API/GPUQueue
 
-// 1. Imports
+// Imports
 const std = @import("std");
 const webapi = @import("../webapi.zig");
 const Buffer = @import("Buffer.zig");
 const CommandBuffer = @import("CommandBuffer.zig");
 const types = @import("types.zig");
 
-// 2. Shortcuts on imports
+// Shortcuts on imports
 const Queue = @This();
 const Promise = webapi.Promise;
 const zjb = webapi.zjb;
 
-// 3. File-level struct members
+// File-level struct members
 handle: zjb.Handle,
 pub const @"null": Queue = .{ .handle = .null };
 
-// 7. Public functions
+// Public functions
 /// Wraps a non-null JS `GPUQueue` handle.
 pub fn fromHandle(handle: zjb.Handle) Queue {
     std.debug.assert(!handle.isNull());

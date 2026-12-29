@@ -1,20 +1,20 @@
 //! Real-time time-domain waveform and FFT frequency analyser node (`AnalyserNode`).
 //! https://developer.mozilla.org/en-US/docs/Web/API/AnalyserNode
 
-// 1. Imports
+// Imports
 const std = @import("std");
 const webapi = @import("../webapi.zig");
 const WebAudio = @import("../WebAudio.zig");
 
-// 2. Shortcuts on imports
+// Shortcuts on imports
 const AnalyserNode = @This();
 const zjb = webapi.zjb;
 
-// 3. File-level struct members
+// File-level struct members
 handle: zjb.Handle,
 pub const @"null": AnalyserNode = .{ .handle = .null };
 
-// 7. Public functions
+// Public functions
 /// Wraps a non-null JS `AnalyserNode` handle.
 pub fn fromHandle(handle: zjb.Handle) AnalyserNode {
     std.debug.assert(!handle.isNull());

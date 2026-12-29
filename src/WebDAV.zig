@@ -3,22 +3,22 @@
 //! Callers supply an optional `Authorization` header (e.g. formatted via
 //! `std.http.Client.basic_authorization`).
 
-// 1. Imports
+// Imports
 const std = @import("std");
 const webapi = @import("webapi.zig");
 
-// 2. Shortcuts on imports
+// Shortcuts on imports
 const WebDAV = @This();
 const dom = webapi.dom;
 const Fetch = webapi.Fetch;
 const zjb = webapi.zjb;
 
-// 3. File-level struct members
+// File-level struct members
 dav_root: []const u8,
 auth_header: ?[]const u8 = null,
 user_agent: ?[]const u8 = null,
 
-// 4. Options struct for init
+// Options struct for init
 /// Initialization options for a `WebDAV` client handle.
 pub const Options = struct {
     dav_root: []const u8,
@@ -26,7 +26,7 @@ pub const Options = struct {
     user_agent: ?[]const u8 = null,
 };
 
-// 5. init
+// init
 /// Creates a `WebDAV` client referencing borrowed `dav_root`, optional
 /// `Authorization` header, and optional `User-Agent` header slices.
 pub fn init(options: Options) WebDAV {
@@ -40,7 +40,7 @@ pub fn init(options: Options) WebDAV {
     };
 }
 
-// 7. Public functions
+// Public functions
 /// Dispatches an async HTTP/WebDAV request via `webapi.fetch`.
 /// `on_done` receives temporary borrowed slices in `Response` valid for the
 /// duration of the callback.
@@ -230,21 +230,21 @@ pub fn normalizeRelativePath(
     const trimmed = std.mem.trim(u8, raw_path, " \t\r\n/");
     if (trimmed.len == 0) return try alloc.dupe(u8, "");
 
-    var out: std.ArrayList(u8) = .empty;
-    errdefer out.deinit(alloc);
+    var out: std.Io.Writer.Allocating = .init(alloc);
+    errdefer out.deinit();
 
     var it = std.mem.tokenizeScalar(u8, trimmed, '/');
     var first = true;
     while (it.next()) |seg| {
         if (seg.len == 0 or std.mem.eql(u8, seg, ".")) continue;
         if (std.mem.eql(u8, seg, "..")) continue;
-        if (!first) try out.append(alloc, '/');
-        try out.appendSlice(alloc, seg);
+        if (!first) try out.writer.writeByte('/');
+        try out.writer.writeAll(seg);
         first = false;
     }
 
-    if (is_dir and out.items.len > 0) try out.append(alloc, '/');
-    return try out.toOwnedSlice(alloc);
+    if (is_dir and out.written().len > 0) try out.writer.writeByte('/');
+    return try out.toOwnedSlice();
 }
 
 /// Returns the parent directory slice (with trailing `'/'`) or `""` for root.
@@ -452,7 +452,9 @@ pub fn buildValidatedDavEntry(
     };
 }
 
-// 8. Extra classes and constants
+// Extra classes and constants
+/// Default `PROPFIND` XML request body querying `resourcetype`,
+/// `getcontentlength`, `getlastmodified`, and `getetag`.
 pub const propfind_xml_body =
     \\<?xml version="1.0" encoding="utf-8" ?>
     \\<d:propfind xmlns:d="DAV:">
@@ -522,7 +524,7 @@ pub const Response = struct {
     error_message: ?[]const u8 = null,
 };
 
-// 9. Private declarations
+// Private declarations
 fn freeOptionalSlice(alloc: std.mem.Allocator, slot: *?[]u8) void {
     std.debug.assert(@intFromPtr(slot) != 0);
     if (slot.*) |s| {

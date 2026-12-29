@@ -3,21 +3,21 @@
 //! https://developer.mozilla.org/en-US/docs/Web/API/ClipboardEvent
 //! https://developer.mozilla.org/en-US/docs/Web/API/Element/paste_event
 
-// 1. Imports
+// Imports
 const std = @import("std");
 const webapi = @import("../webapi.zig");
 const DataTransfer = @import("../dom/DataTransfer.zig");
 const Event = @import("../Event.zig");
 
-// 2. Shortcuts on imports
+// Shortcuts on imports
 const ClipboardEvent = @This();
 const zjb = webapi.zjb;
 
-// 3. File-level struct members
+// File-level struct members
 handle: zjb.Handle,
 pub const @"null": ClipboardEvent = .{ .handle = .null };
 
-// 7. Public functions
+// Public functions
 /// Wraps a non-null JS ClipboardEvent handle.
 pub fn fromHandle(handle: zjb.Handle) ClipboardEvent {
     std.debug.assert(!handle.isNull());
@@ -59,8 +59,8 @@ pub fn stopPropagation(self: ClipboardEvent) void {
     self.asEvent().stopPropagation();
 }
 
-/// Returns a DataTransfer handle holding data affected by the operation.
-/// Docs: https://developer.mozilla.org/en-US/docs/Web/API/ClipboardEvent
+/// Returns a `DataTransfer` handle holding data affected by the operation.
+/// https://developer.mozilla.org/en-US/docs/Web/API/ClipboardEvent/clipboardData
 pub fn clipboardData(self: ClipboardEvent) DataTransfer {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(@backingInt(self.handle) != 0);

@@ -1,23 +1,24 @@
 //! DataTransfer Web API interface used by clipboard and drag-and-drop events.
-//! Integrates with `webapi.File` and `webapi.File.List` via `files()`, `items()`,
-//! `addFile()`, and `Item.getAsFile()`.
+//! Integrates with `webapi.File` and `webapi.File.List` via `files()`,
+//! `items()`, `addFile()`, and `Item.getAsFile()`.
 //! https://developer.mozilla.org/en-US/docs/Web/API/DataTransfer
 
-// 1. Imports
+// Imports
 const std = @import("std");
 const webapi = @import("../webapi.zig");
 
-// 2. Shortcuts on imports
+// Shortcuts on imports
 const DataTransfer = @This();
 const File = webapi.File;
 const zjb = webapi.zjb;
 
-// 3. File-level struct members
+// File-level struct members
 handle: zjb.Handle,
 pub const @"null": DataTransfer = .{ .handle = .null };
 
-// 6. Types
-/// Visual feedback / operation type for drag-and-drop (`dataTransfer.dropEffect`).
+// Types
+/// Visual feedback / operation type for drag-and-drop
+/// (`dataTransfer.dropEffect`).
 /// https://developer.mozilla.org/en-US/docs/Web/API/DataTransfer/dropEffect
 pub const DropEffect = enum {
     none,
@@ -84,7 +85,8 @@ pub const Item = struct {
         return readStringProp(self.handle, "type", buf);
     }
 
-    /// Returns the item's `File` object if `kind == .file`, or `null` otherwise.
+    /// Returns the item's `File` object if `kind == .file`, or `null`
+    /// otherwise.
     /// https://developer.mozilla.org/en-US/docs/Web/API/DataTransferItem/getAsFile
     pub fn getAsFile(self: Item) ?File {
         std.debug.assert(!self.handle.isNull());
@@ -97,7 +99,8 @@ pub const Item = struct {
         return File.fromHandle(f_h);
     }
 
-    /// Invokes `callback` with the string payload when `kind == .string`.
+    /// Invokes `on_string` with a borrowed JS string handle when
+    /// `kind == .string`.
     /// https://developer.mozilla.org/en-US/docs/Web/API/DataTransferItem/getAsString
     pub fn getAsString(
         self: Item,
@@ -108,6 +111,22 @@ pub const Item = struct {
         std.debug.assert(!self.handle.isNull());
         std.debug.assert(@backingInt(self.handle) != 0);
         const cb = webapi.boundFunction(Context, ctx, on_string);
+        defer cb.release();
+        self.handle.call("getAsString", .{cb}, void);
+    }
+
+    /// Like `getAsString`, but transfers ownership of the `zjb.Handle` string
+    /// argument to `on_string`, which must call `.release()` when done.
+    /// https://developer.mozilla.org/en-US/docs/Web/API/DataTransferItem/getAsString
+    pub fn getAsStringOwned(
+        self: Item,
+        comptime Context: type,
+        ctx: *Context,
+        comptime on_string: *const fn (*Context, zjb.Handle) void,
+    ) void {
+        std.debug.assert(!self.handle.isNull());
+        std.debug.assert(@backingInt(self.handle) != 0);
+        const cb = webapi.boundFunctionOwned(Context, ctx, on_string);
         defer cb.release();
         self.handle.call("getAsString", .{cb}, void);
     }
@@ -147,7 +166,10 @@ pub const ItemList = struct {
     /// Returns an owned `Item` at `idx`, or `null` if out of bounds.
     pub fn get(self: ItemList, idx: usize) ?Item {
         if (idx >= self.len()) return null;
-        const item_h = self.handle.indexGet(@as(i32, @intCast(idx)), zjb.Handle);
+        const item_h = self.handle.indexGet(
+            @as(i32, @intCast(idx)),
+            zjb.Handle,
+        );
         if (item_h.isNull()) {
             item_h.release();
             return null;
@@ -163,7 +185,8 @@ pub const ItemList = struct {
         return self.get(cur);
     }
 
-    /// Adds a `File` to the drag/transfer item list and returns the created `Item` (or `null`).
+    /// Adds a `File` to the drag/transfer item list and returns the created
+    /// `Item` (or `null`).
     /// https://developer.mozilla.org/en-US/docs/Web/API/DataTransferItemList/add
     pub fn addFile(self: ItemList, file: File) ?Item {
         std.debug.assert(!self.handle.isNull());
@@ -176,16 +199,25 @@ pub const ItemList = struct {
         return Item.fromHandle(item_h);
     }
 
-    /// Adds a string item with the given `mime_type` and returns the created `Item` (or `null`).
+    /// Adds a string item with the given `mime_type` and returns the created
+    /// `Item` (or `null`).
     /// https://developer.mozilla.org/en-US/docs/Web/API/DataTransferItemList/add
-    pub fn addText(self: ItemList, data: []const u8, mime_type: []const u8) ?Item {
+    pub fn addText(
+        self: ItemList,
+        data: []const u8,
+        mime_type: []const u8,
+    ) ?Item {
         std.debug.assert(!self.handle.isNull());
         std.debug.assert(mime_type.len > 0);
         const data_s = zjb.string(data);
         defer data_s.release();
         const type_s = zjb.string(mime_type);
         defer type_s.release();
-        const item_h = self.handle.call("add", .{ data_s, type_s }, zjb.Handle);
+        const item_h = self.handle.call(
+            "add",
+            .{ data_s, type_s },
+            zjb.Handle,
+        );
         if (item_h.isNull()) {
             item_h.release();
             return null;
@@ -208,8 +240,9 @@ pub const ItemList = struct {
     }
 };
 
-// 7. Public functions
-/// Returns true if the `DataTransfer` constructor is available in the global scope.
+// Public functions
+/// Returns `true` if the `DataTransfer` constructor is available in the global
+/// scope.
 pub fn isSupported() bool {
     const cls = zjb.ConstHandle.global.get("DataTransfer", zjb.Handle);
     defer cls.release();
@@ -253,7 +286,8 @@ pub fn files(self: DataTransfer) File.List {
     return File.List.fromHandle(list_h);
 }
 
-/// Returns the `ItemList` (`dataTransfer.items`) for inspecting or adding drag items and files.
+/// Returns the `ItemList` (`dataTransfer.items`) for inspecting or adding drag
+/// items and files.
 /// https://developer.mozilla.org/en-US/docs/Web/API/DataTransfer/items
 pub fn items(self: DataTransfer) ItemList {
     std.debug.assert(!self.handle.isNull());
@@ -341,7 +375,8 @@ pub fn setData(self: DataTransfer, format: []const u8, data: []const u8) void {
     self.handle.call("setData", .{ fmt_s, data_s }, void);
 }
 
-/// Clears drag/clipboard data for `format`, or all data when `format` is `null`.
+/// Clears drag/clipboard data for `format`, or all data when `format` is
+/// `null`.
 /// https://developer.mozilla.org/en-US/docs/Web/API/DataTransfer/clearData
 pub fn clearData(self: DataTransfer, format: ?[]const u8) void {
     std.debug.assert(!self.handle.isNull());
@@ -362,7 +397,7 @@ pub fn types(self: DataTransfer) zjb.Handle {
     return self.handle.get("types", zjb.Handle);
 }
 
-// 9. Private helpers
+// Private helpers
 fn readStringProp(h: zjb.Handle, comptime prop: []const u8, buf: []u8) []u8 {
     std.debug.assert(!h.isNull());
     std.debug.assert(buf.len > 0);

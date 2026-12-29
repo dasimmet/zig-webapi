@@ -1,16 +1,20 @@
 //! JavaScript `Promise` wrapper with untyped and type-safe `.then()` helpers.
 //! https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise
 
+// Imports
 const std = @import("std");
 const webapi = @import("webapi.zig");
+
+// Shortcuts on imports
+const Promise = @This();
 const zjb = webapi.zjb;
 
-const Promise = @This();
-
+// File-level struct members
 /// Underlying JavaScript `Promise` handle.
 handle: zjb.Handle,
 pub const @"null": Promise = .{ .handle = .null };
 
+// Types
 /// Options for attaching raw JS callback handles via `Promise.then`.
 pub const ThenOptions = struct {
     /// JS function handle invoked when the promise fulfills (or `.null`).
@@ -21,6 +25,7 @@ pub const ThenOptions = struct {
     finally: zjb.Handle,
 };
 
+// Public functions
 /// Wraps an existing non-null JavaScript `Promise` handle.
 pub fn fromHandle(handle: zjb.Handle) Promise {
     std.debug.assert(!handle.isNull());
@@ -38,12 +43,12 @@ pub fn resolve(val: anytype) Promise {
 }
 
 /// Returns `true` if the underlying JS handle is null or undefined.
-pub fn isNull(self: @This()) bool {
+pub fn isNull(self: Promise) bool {
     return self.handle.isNull();
 }
 
 /// Releases the underlying JavaScript `Promise` handle.
-pub fn release(self: @This()) void {
+pub fn release(self: Promise) void {
     self.handle.release();
 }
 
@@ -51,7 +56,7 @@ pub fn release(self: @This()) void {
 /// releases the derived child `Promise` handle immediately.
 /// https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise/then
 pub fn then(
-    self: @This(),
+    self: Promise,
     options: ThenOptions,
 ) void {
     std.debug.assert(!self.handle.isNull());
@@ -67,7 +72,7 @@ pub fn then(
 /// `.then(ok, err)`. Payloads are released automatically after invocation.
 /// https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise/then
 pub inline fn thenFn(
-    self: @This(),
+    self: Promise,
     comptime Context: type,
     ctx: *Context,
     comptime on_ok: ?*const fn (*Context, zjb.Handle) void,
@@ -89,11 +94,11 @@ pub inline fn thenFn(
     self.handle.call("then", .{ cb_ok, cb_err }, void);
 }
 
-/// Attaches Zig fulfillment and rejection callbacks bound to `ctx` via
-/// `.then(ok, err)`. The callback owns the handle.
+/// Like `thenFn`, but transfers ownership of the fulfillment/rejection
+/// `zjb.Handle` to the invoked callback, which must call `.release()`.
 /// https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise/then
 pub inline fn thenFnOwned(
-    self: @This(),
+    self: Promise,
     comptime Context: type,
     ctx: *Context,
     comptime on_ok: ?*const fn (*Context, zjb.Handle) void,

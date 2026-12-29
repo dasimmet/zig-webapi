@@ -1,19 +1,19 @@
 //! WorkerNavigator Web API interface representing navigator subset in Workers.
 //! https://developer.mozilla.org/en-US/docs/Web/API/WorkerNavigator
 
-// 1. Imports
+// Imports
 const std = @import("std");
 const webapi = @import("../webapi.zig");
 
-// 2. Shortcuts on imports
+// Shortcuts on imports
 const WorkerNavigator = @This();
 const zjb = webapi.zjb;
 
-// 3. File-level struct members
+// File-level struct members
 handle: zjb.Handle,
 pub const @"null": WorkerNavigator = .{ .handle = .null };
 
-// 7. Public functions
+// Public functions
 /// Wraps a non-null JS WorkerNavigator handle.
 pub fn fromHandle(handle: zjb.Handle) WorkerNavigator {
     std.debug.assert(!handle.isNull());
@@ -96,9 +96,9 @@ pub fn gpu(self: WorkerNavigator) webapi.WebGPU {
     return webapi.WebGPU.fromHandle(h);
 }
 
-// 8. Extra classes and constants
+// Extra classes and constants
 
-// 9. Private declarations
+// Private declarations
 fn readStringProp(
     self: WorkerNavigator,
     comptime prop: []const u8,

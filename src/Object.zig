@@ -1,16 +1,20 @@
 //! Type-safe wrapper for plain JavaScript `Object` instances.
 //! https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object
 
+// Imports
 const std = @import("std");
 const webapi = @import("webapi.zig");
 
+// Shortcuts on imports
 const Object = @This();
 const String = webapi.String;
 const zjb = webapi.zjb;
 
+// File-level struct members
 handle: zjb.Handle,
 pub const @"null": Object = .{ .handle = .null };
 
+// init
 /// Creates a new empty JavaScript object (`new Object()`).
 /// Caller must `.release()` the returned wrapper.
 pub fn init() Object {
@@ -18,6 +22,8 @@ pub fn init() Object {
     std.debug.assert(!h.isNull());
     return fromHandle(h);
 }
+
+// Public functions
 
 /// Wraps a non-null JavaScript object handle.
 pub fn fromHandle(handle: zjb.Handle) Object {
@@ -55,7 +61,11 @@ pub fn set(self: Object, comptime field: []const u8, value: anytype) void {
 }
 
 /// Sets JS property `field` to a UTF-8 JavaScript string copy of `value`.
-pub fn setString(self: Object, comptime field: []const u8, value: []const u8) void {
+pub fn setString(
+    self: Object,
+    comptime field: []const u8,
+    value: []const u8,
+) void {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(field.len > 0);
     const s = zjb.string(value);

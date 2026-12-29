@@ -1,20 +1,20 @@
 //! Type-safe wrapper for `GPUSampler` (`WebGPU`).
 //! https://developer.mozilla.org/en-US/docs/Web/API/GPUSampler
 
-// 1. Imports
+// Imports
 const std = @import("std");
 const webapi = @import("../webapi.zig");
 const types = @import("types.zig");
 
-// 2. Shortcuts on imports
+// Shortcuts on imports
 const Sampler = @This();
 const zjb = webapi.zjb;
 
-// 3. File-level struct members
+// File-level struct members
 handle: zjb.Handle,
 pub const @"null": Sampler = .{ .handle = .null };
 
-// 7. Public functions
+// Public functions
 /// Wraps a non-null JS `GPUSampler` handle.
 pub fn fromHandle(handle: zjb.Handle) Sampler {
     std.debug.assert(!handle.isNull());
@@ -45,7 +45,7 @@ pub fn setLabel(self: Sampler, value: []const u8) void {
     types.setStr(self.handle, "label", value);
 }
 
-// 8. Extra classes
+// Extra classes
 /// Sampler creation descriptor (`GPUSamplerDescriptor`).
 /// https://developer.mozilla.org/en-US/docs/Web/API/GPUDevice/createSampler
 pub const Descriptor = struct {

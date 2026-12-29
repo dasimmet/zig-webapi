@@ -1,19 +1,19 @@
 //! Performance Web API interface providing timing and profiling info.
 //! https://developer.mozilla.org/en-US/docs/Web/API/Performance
 
-// 1. Imports
+// Imports
 const std = @import("std");
 const webapi = @import("../webapi.zig");
 
-// 2. Shortcuts on imports
+// Shortcuts on imports
 const Performance = @This();
 const zjb = webapi.zjb;
 
-// 3. File-level struct members
+// File-level struct members
 handle: zjb.Handle,
 pub const @"null": Performance = .{ .handle = .null };
 
-// 7. Public functions
+// Public functions
 /// Wraps a non-null JS `Performance` handle.
 pub fn fromHandle(handle: zjb.Handle) Performance {
     std.debug.assert(!handle.isNull());

@@ -2,7 +2,7 @@
 //! (`WebGPU`).
 //! https://developer.mozilla.org/en-US/docs/Web/API/GPUDevice
 
-// 1. Imports
+// Imports
 const std = @import("std");
 const webapi = @import("../webapi.zig");
 const Adapter = @import("Adapter.zig");
@@ -21,17 +21,17 @@ const ShaderModule = @import("ShaderModule.zig");
 const Texture = @import("Texture.zig");
 const types = @import("types.zig");
 
-// 2. Shortcuts on imports
+// Shortcuts on imports
 const Device = @This();
 const Event = webapi.Event;
 const Promise = webapi.Promise;
 const zjb = webapi.zjb;
 
-// 3. File-level struct members
+// File-level struct members
 handle: zjb.Handle,
 pub const @"null": Device = .{ .handle = .null };
 
-// 7. Public functions
+// Public functions
 /// Wraps a non-null JS `GPUDevice` handle.
 pub fn fromHandle(handle: zjb.Handle) Device {
     std.debug.assert(!handle.isNull());
@@ -407,14 +407,14 @@ pub fn popErrorScope(self: Device) Promise.Typed(?Error) {
 pub fn addEventListener(
     self: Device,
     comptime event: []const u8,
-    comptime T: type,
-    ctx: *T,
-    comptime f: *const fn (*T, Event.EventFor(event)) void,
+    comptime Context: type,
+    ctx: *Context,
+    comptime f: *const fn (*Context, Event.EventFor(event)) void,
 ) void {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(event.len > 0);
     webapi.boundEventListenerTyped(
-        T,
+        Context,
         Event.EventFor(event),
         event,
         self.handle,
@@ -423,7 +423,28 @@ pub fn addEventListener(
     );
 }
 
-// 8. Extra classes
+/// Attaches an owned-handle typed listener receiving `Event.EventFor(event)`.
+/// https://developer.mozilla.org/en-US/docs/Web/API/GPUDevice/uncapturederror_event
+pub fn addEventListenerOwned(
+    self: Device,
+    comptime event: []const u8,
+    comptime Context: type,
+    ctx: *Context,
+    comptime f: *const fn (*Context, Event.EventFor(event)) void,
+) void {
+    std.debug.assert(!self.handle.isNull());
+    std.debug.assert(event.len > 0);
+    webapi.boundEventListenerTypedOwned(
+        Context,
+        Event.EventFor(event),
+        event,
+        self.handle,
+        f,
+        ctx,
+    );
+}
+
+// Extra classes
 /// Wrapper for a `GPUError` instance (`GPUValidationError`,
 /// `GPUOutOfMemoryError`, `GPUInternalError`).
 /// https://developer.mozilla.org/en-US/docs/Web/API/GPUError
@@ -478,7 +499,8 @@ pub const DeviceLostInfo = struct {
         self.handle.release();
     }
 
-    /// Returns the loss reason (`unknown` or `destroyed`), or `null` if unknown.
+    /// Returns the loss reason (`unknown` or `destroyed`), or `null` if
+    /// unknown.
     pub fn reason(self: DeviceLostInfo) ?types.DeviceLostReason {
         std.debug.assert(!self.handle.isNull());
         var buf: [16]u8 = undefined;

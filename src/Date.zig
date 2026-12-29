@@ -1,19 +1,19 @@
 //! Type-safe wrapper for the JavaScript `Date` built-in class.
 //! https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date
 
-// 1. Imports
+// Imports
 const std = @import("std");
 const webapi = @import("webapi.zig");
 
-// 2. Shortcuts on imports
+// Shortcuts on imports
 const Date = @This();
 const zjb = webapi.zjb;
 
-// 3. File-level struct members
+// File-level struct members
 handle: zjb.Handle,
 pub const @"null": Date = .{ .handle = .null };
 
-// 5. init
+// init
 /// Constructs a `Date` representing the current instant (`new Date()`).
 /// https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date/Date
 pub fn init() Date {
@@ -61,7 +61,7 @@ pub fn initFromParts(parts: Parts) Date {
     return fromHandle(h);
 }
 
-// 7. Public functions
+// Public functions
 /// Returns true if `Date` is available in the current global scope.
 pub fn isSupported() bool {
     std.debug.assert(@sizeOf(Date) == @sizeOf(zjb.Handle));
@@ -360,7 +360,7 @@ pub fn toJSON(self: Date, buf: []u8) ?[]u8 {
     return webapi.String.readHandle(h, buf);
 }
 
-// 8. Extra classes
+// Extra classes
 /// Calendar components used to construct local (`initFromParts`) or UTC (`utc`)
 /// dates.
 pub const Parts = struct {
@@ -374,7 +374,7 @@ pub const Parts = struct {
     ms: i32 = 0,
 };
 
-// 9. Private declarations
+// Private declarations
 fn callGetI32(self: Date, comptime method: []const u8) i32 {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(method.len > 0);

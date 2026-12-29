@@ -1,7 +1,7 @@
 //! Type-safe wrapper for `GPUBindGroup` (`WebGPU`).
 //! https://developer.mozilla.org/en-US/docs/Web/API/GPUBindGroup
 
-// 1. Imports
+// Imports
 const std = @import("std");
 const webapi = @import("../webapi.zig");
 const BindGroupLayout = @import("BindGroupLayout.zig");
@@ -10,15 +10,15 @@ const Sampler = @import("Sampler.zig");
 const TextureView = @import("TextureView.zig");
 const types = @import("types.zig");
 
-// 2. Shortcuts on imports
+// Shortcuts on imports
 const BindGroup = @This();
 const zjb = webapi.zjb;
 
-// 3. File-level struct members
+// File-level struct members
 handle: zjb.Handle,
 pub const @"null": BindGroup = .{ .handle = .null };
 
-// 7. Public functions
+// Public functions
 /// Wraps a non-null JS `GPUBindGroup` handle.
 pub fn fromHandle(handle: zjb.Handle) BindGroup {
     std.debug.assert(!handle.isNull());
@@ -49,7 +49,7 @@ pub fn setLabel(self: BindGroup, value: []const u8) void {
     types.setStr(self.handle, "label", value);
 }
 
-// 8. Extra classes
+// Extra classes
 /// Buffer slice bound to a `BindGroup` entry (`GPUBufferBinding`).
 pub const BufferBinding = struct {
     buffer: Buffer,

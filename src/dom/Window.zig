@@ -1,7 +1,7 @@
 //! Window Web API interface representing a window containing a DOM document.
 //! https://developer.mozilla.org/en-US/docs/Web/API/Window
 
-// 1. Imports
+// Imports
 const std = @import("std");
 const webapi = @import("../webapi.zig");
 const CSSStyleDeclaration = @import("CSSStyleDeclaration.zig");
@@ -15,16 +15,16 @@ const Navigator = @import("Navigator.zig");
 const Performance = @import("Performance.zig");
 const VisualViewport = @import("VisualViewport.zig");
 
-// 2. Shortcuts on imports
+// Shortcuts on imports
 const Window = @This();
 const dom = webapi.dom;
 const zjb = webapi.zjb;
 
-// 3. File-level struct members
+// File-level struct members
 handle: zjb.Handle,
 pub const @"null": Window = .{ .handle = .null };
 
-// 7. Public functions
+// Public functions
 /// Wraps a non-null JS `Window` handle.
 pub fn fromHandle(handle: zjb.Handle) Window {
     std.debug.assert(!handle.isNull());
@@ -158,7 +158,7 @@ pub fn devicePixelRatio(self: Window) f64 {
 }
 
 /// Schedules a callback to run before the next browser repaint.
-/// Docs: https://developer.mozilla.org/en-US/docs/Web/API/Window
+/// https://developer.mozilla.org/en-US/docs/Web/API/Window/requestAnimationFrame
 pub fn requestAnimationFrame(
     self: Window,
     callback_handle: zjb.Handle,
@@ -268,47 +268,48 @@ pub fn getComputedStyle(
     return CSSStyleDeclaration.fromHandle(h);
 }
 
-/// Attaches a context-bound listener receiving `webapi.Event.EventFor(ev)`.
+/// Attaches a context-bound listener receiving `webapi.Event.EventFor(event)`.
 pub fn addEventListener(
     self: Window,
-    comptime ev: []const u8,
+    comptime event: []const u8,
     comptime Context: type,
     ctx: *Context,
-    comptime f: *const fn (*Context, webapi.Event.EventFor(ev)) void,
+    comptime f: *const fn (*Context, webapi.Event.EventFor(event)) void,
 ) void {
     std.debug.assert(!self.handle.isNull());
-    std.debug.assert(ev.len > 0);
+    std.debug.assert(event.len > 0);
     webapi.boundEventListenerTyped(
         Context,
-        webapi.Event.EventFor(ev),
-        ev,
+        webapi.Event.EventFor(event),
+        event,
         self.handle,
         f,
         ctx,
     );
 }
 
-/// Attaches an owned-handle typed listener receiving `webapi.Event.EventFor(ev)`.
+/// Attaches an owned-handle typed listener receiving
+/// `webapi.Event.EventFor(event)`.
 pub fn addEventListenerOwned(
     self: Window,
-    comptime ev: []const u8,
+    comptime event: []const u8,
     comptime Context: type,
     ctx: *Context,
-    comptime f: *const fn (*Context, webapi.Event.EventFor(ev)) void,
+    comptime f: *const fn (*Context, webapi.Event.EventFor(event)) void,
 ) void {
     std.debug.assert(!self.handle.isNull());
-    std.debug.assert(ev.len > 0);
+    std.debug.assert(event.len > 0);
     webapi.boundEventListenerTypedOwned(
         Context,
-        webapi.Event.EventFor(ev),
-        ev,
+        webapi.Event.EventFor(event),
+        event,
         self.handle,
         f,
         ctx,
     );
 }
 
-// 9. Private helpers
+// Private helpers
 /// Wraps `f` through `webapi.boundFunction` and invokes a `Window` timer API.
 fn scheduleTimer(
     self: Window,

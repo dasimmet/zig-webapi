@@ -1,4 +1,6 @@
-// In-memory mock version of zjb for unit tests and leak detection
+//! In-memory mock implementation of `zjb` for host-side unit tests, handle-leak
+//! tracking, and double-free detection.
+
 const std = @import("std");
 
 pub const MAX_HANDLES = 65536;

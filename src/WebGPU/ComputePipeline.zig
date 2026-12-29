@@ -1,7 +1,7 @@
 //! Type-safe wrapper for `GPUComputePipeline` (`WebGPU`).
 //! https://developer.mozilla.org/en-US/docs/Web/API/GPUComputePipeline
 
-// 1. Imports
+// Imports
 const std = @import("std");
 const webapi = @import("../webapi.zig");
 const BindGroupLayout = @import("BindGroupLayout.zig");
@@ -9,15 +9,15 @@ const RenderPipeline = @import("RenderPipeline.zig");
 const ShaderModule = @import("ShaderModule.zig");
 const types = @import("types.zig");
 
-// 2. Shortcuts on imports
+// Shortcuts on imports
 const ComputePipeline = @This();
 const zjb = webapi.zjb;
 
-// 3. File-level struct members
+// File-level struct members
 handle: zjb.Handle,
 pub const @"null": ComputePipeline = .{ .handle = .null };
 
-// 7. Public functions
+// Public functions
 /// Wraps a non-null JS `GPUComputePipeline` handle.
 pub fn fromHandle(handle: zjb.Handle) ComputePipeline {
     std.debug.assert(!handle.isNull());
@@ -65,7 +65,7 @@ pub fn getBindGroupLayout(self: ComputePipeline, index: u32) BindGroupLayout {
     return BindGroupLayout.fromHandle(h);
 }
 
-// 8. Extra classes
+// Extra classes
 /// Compute shader stage configuration (`GPUProgrammableStage`).
 pub const ProgrammableStage = struct {
     module: ShaderModule,

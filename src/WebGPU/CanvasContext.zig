@@ -1,23 +1,23 @@
 //! Type-safe wrapper for `GPUCanvasContext` (`WebGPU`).
 //! https://developer.mozilla.org/en-US/docs/Web/API/GPUCanvasContext
 
-// 1. Imports
+// Imports
 const std = @import("std");
 const webapi = @import("../webapi.zig");
 const Device = @import("Device.zig");
 const Texture = @import("Texture.zig");
 const types = @import("types.zig");
 
-// 2. Shortcuts on imports
+// Shortcuts on imports
 const CanvasContext = @This();
 const Element = webapi.dom.Element;
 const zjb = webapi.zjb;
 
-// 3. File-level struct members
+// File-level struct members
 handle: zjb.Handle,
 pub const @"null": CanvasContext = .{ .handle = .null };
 
-// 7. Public functions
+// Public functions
 /// Acquires a `"webgpu"` rendering context from a `<canvas>` DOM `Element`,
 /// or returns `.null` if WebGPU canvas context is unavailable.
 /// Caller must `.release()` when non-null.
@@ -96,7 +96,7 @@ pub fn canvas(self: CanvasContext) Element {
     return Element.fromHandle(h);
 }
 
-// 8. Extra classes
+// Extra classes
 /// Swap-chain configuration passed to `CanvasContext.configure`
 /// (`GPUCanvasConfiguration`).
 /// https://developer.mozilla.org/en-US/docs/Web/API/GPUCanvasContext/configure

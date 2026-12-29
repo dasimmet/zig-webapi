@@ -1,21 +1,21 @@
-//! CloseEvent Web API interface sent to clients using WebSockets when the connection is closed.
-//! Used by `"close"` listeners (inherits from Event).
+//! CloseEvent Web API interface sent to clients using WebSockets when the
+//! connection is closed. Used by `"close"` listeners (inherits from `Event`).
 //! https://developer.mozilla.org/en-US/docs/Web/API/CloseEvent
 
-// 1. Imports
+// Imports
 const std = @import("std");
 const webapi = @import("../webapi.zig");
 const Event = @import("../Event.zig");
 
-// 2. Shortcuts on imports
+// Shortcuts on imports
 const CloseEvent = @This();
 const zjb = webapi.zjb;
 
-// 3. File-level struct members
+// File-level struct members
 handle: zjb.Handle,
 pub const @"null": CloseEvent = .{ .handle = .null };
 
-// 7. Public functions
+// Public functions
 /// Wraps a non-null JS CloseEvent handle.
 pub fn fromHandle(handle: zjb.Handle) CloseEvent {
     std.debug.assert(!handle.isNull());
@@ -76,9 +76,10 @@ pub fn closeCode(self: CloseEvent) webapi.WebSocket.CloseCode {
     return @fromBackingInt(@intCast(clamped));
 }
 
-/// Copies the string indicating the reason the server closed the connection into `buf`.
+/// Copies the string indicating the reason the server closed the connection
+/// into `buf`.
 /// https://developer.mozilla.org/en-US/docs/Web/API/CloseEvent/reason
-pub fn reason(self: CloseEvent, buf: []u8) []const u8 {
+pub fn reason(self: CloseEvent, buf: []u8) []u8 {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(buf.len > 0);
     const reason_h = self.handle.get("reason", zjb.Handle);

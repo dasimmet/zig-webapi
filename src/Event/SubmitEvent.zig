@@ -2,21 +2,21 @@
 //! Used by `"submit"` listeners (inherits from Event).
 //! https://developer.mozilla.org/en-US/docs/Web/API/SubmitEvent
 
-// 1. Imports
+// Imports
 const std = @import("std");
 const webapi = @import("../webapi.zig");
 const Element = @import("../dom/Element.zig");
 const Event = @import("../Event.zig");
 
-// 2. Shortcuts on imports
+// Shortcuts on imports
 const SubmitEvent = @This();
 const zjb = webapi.zjb;
 
-// 3. File-level struct members
+// File-level struct members
 handle: zjb.Handle,
 pub const @"null": SubmitEvent = .{ .handle = .null };
 
-// 7. Public functions
+// Public functions
 /// Wraps a non-null JS SubmitEvent handle.
 pub fn fromHandle(handle: zjb.Handle) SubmitEvent {
     std.debug.assert(!handle.isNull());

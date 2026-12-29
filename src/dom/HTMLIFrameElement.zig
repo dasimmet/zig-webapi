@@ -1,7 +1,7 @@
 //! HTMLIFrameElement Web API interface representing an `<iframe>` element.
 //! https://developer.mozilla.org/en-US/docs/Web/API/HTMLIFrameElement
 
-// 1. Imports
+// Imports
 const std = @import("std");
 const webapi = @import("../webapi.zig");
 const CSSStyleDeclaration = @import("CSSStyleDeclaration.zig");
@@ -9,15 +9,15 @@ const Document = @import("Document.zig");
 const Element = @import("Element.zig");
 const Window = @import("Window.zig");
 
-// 2. Shortcuts on imports
+// Shortcuts on imports
 const HTMLIFrameElement = @This();
 const zjb = webapi.zjb;
 
-// 3. File-level struct members
+// File-level struct members
 handle: zjb.Handle,
 pub const @"null": HTMLIFrameElement = .{ .handle = .null };
 
-// 7. Public functions
+// Public functions
 /// Wraps a non-null JS HTMLIFrameElement handle.
 pub fn fromHandle(handle: zjb.Handle) HTMLIFrameElement {
     std.debug.assert(!handle.isNull());
@@ -71,7 +71,7 @@ pub fn setSrcHandle(self: HTMLIFrameElement, url: zjb.Handle) void {
 
 /// Copies the `src` URL property of the iframe into `buf`.
 /// https://developer.mozilla.org/en-US/docs/Web/API/HTMLIFrameElement/src
-pub fn getSrc(self: HTMLIFrameElement, buf: []u8) []const u8 {
+pub fn getSrc(self: HTMLIFrameElement, buf: []u8) []u8 {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(buf.len > 0);
     const src_h = self.handle.get("src", zjb.Handle);
@@ -84,13 +84,13 @@ pub fn getSrc(self: HTMLIFrameElement, buf: []u8) []const u8 {
 /// https://developer.mozilla.org/en-US/docs/Web/API/HTMLIFrameElement/src
 pub fn getSrcAlloc(
     self: HTMLIFrameElement,
-    alloc: std.mem.Allocator,
+    allocator: std.mem.Allocator,
 ) ![]u8 {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(@backingInt(self.handle) != 0);
     const src_h = self.handle.get("src", zjb.Handle);
     defer src_h.release();
-    return webapi.String.readHandleAlloc(alloc, src_h);
+    return webapi.String.readHandleAlloc(allocator, src_h);
 }
 
 /// Returns the Document object inside the iframe, or null if unavailable.
@@ -124,8 +124,20 @@ pub fn addEventListener(
     self: HTMLIFrameElement,
     comptime event: []const u8,
     comptime Context: type,
-    context: *Context,
+    ctx: *Context,
     comptime f: *const fn (*Context, webapi.Event.EventFor(event)) void,
 ) void {
-    self.asElement().addEventListener(event, Context, context, f);
+    self.asElement().addEventListener(event, Context, ctx, f);
+}
+
+/// Attaches an owned-handle typed listener receiving
+/// `webapi.Event.EventFor(event)`.
+pub fn addEventListenerOwned(
+    self: HTMLIFrameElement,
+    comptime event: []const u8,
+    comptime Context: type,
+    ctx: *Context,
+    comptime f: *const fn (*Context, webapi.Event.EventFor(event)) void,
+) void {
+    self.asElement().addEventListenerOwned(event, Context, ctx, f);
 }

@@ -1,23 +1,23 @@
 //! Document Web API interface representing web pages loaded in the browser.
 //! https://developer.mozilla.org/en-US/docs/Web/API/Document
 
-// 1. Imports
+// Imports
 const std = @import("std");
 const webapi = @import("../webapi.zig");
 const CSSStyleDeclaration = @import("CSSStyleDeclaration.zig");
 const Element = @import("Element.zig");
 const Window = @import("Window.zig");
 
-// 2. Shortcuts on imports
+// Shortcuts on imports
 const Document = @This();
 const dom = webapi.dom;
 const zjb = webapi.zjb;
 
-// 3. File-level struct members
+// File-level struct members
 handle: zjb.Handle,
 pub const @"null": Document = .{ .handle = .null };
 
-// 7. Public functions
+// Public functions
 /// Wraps a non-null JS `Document` handle.
 pub fn fromHandle(handle: zjb.Handle) Document {
     std.debug.assert(!handle.isNull());
@@ -164,7 +164,10 @@ pub fn createElementNS(
     return Element.fromHandle(
         self.handle.call(
             "createElementNS",
-            .{ zjb.constString(namespace_uri), zjb.constString(qualified_name) },
+            .{
+                zjb.constString(namespace_uri),
+                zjb.constString(qualified_name),
+            },
             zjb.Handle,
         ),
     );
@@ -217,20 +220,32 @@ pub fn setElemDisplay(
     }
 }
 
-/// Attaches a context-bound listener receiving `webapi.Event.EventFor(ev)`.
+/// Attaches a context-bound listener receiving `webapi.Event.EventFor(event)`.
 pub fn addEventListener(
     self: Document,
-    comptime ev: []const u8,
+    comptime event: []const u8,
     comptime Context: type,
     ctx: *Context,
-    comptime f: *const fn (*Context, webapi.Event.EventFor(ev)) void,
+    comptime f: *const fn (*Context, webapi.Event.EventFor(event)) void,
 ) void {
-    self.asElement().addEventListener(ev, Context, ctx, f);
+    self.asElement().addEventListener(event, Context, ctx, f);
+}
+
+/// Attaches an owned-handle typed listener receiving
+/// `webapi.Event.EventFor(event)`.
+pub fn addEventListenerOwned(
+    self: Document,
+    comptime event: []const u8,
+    comptime Context: type,
+    ctx: *Context,
+    comptime f: *const fn (*Context, webapi.Event.EventFor(event)) void,
+) void {
+    self.asElement().addEventListenerOwned(event, Context, ctx, f);
 }
 
 /// Copies the document's `title` property into `buf`.
 /// https://developer.mozilla.org/en-US/docs/Web/API/Document/title
-pub fn getTitle(self: Document, buf: []u8) []const u8 {
+pub fn getTitle(self: Document, buf: []u8) []u8 {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(buf.len > 0);
     const title_h = self.handle.get("title", zjb.Handle);
@@ -243,11 +258,11 @@ pub fn getTitle(self: Document, buf: []u8) []const u8 {
 /// https://developer.mozilla.org/en-US/docs/Web/API/Document/title
 pub fn getTitleAlloc(
     self: Document,
-    alloc: std.mem.Allocator,
+    allocator: std.mem.Allocator,
 ) ![]u8 {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(@backingInt(self.handle) != 0);
     const title_h = self.handle.get("title", zjb.Handle);
     defer title_h.release();
-    return webapi.String.readHandleAlloc(alloc, title_h);
+    return webapi.String.readHandleAlloc(allocator, title_h);
 }

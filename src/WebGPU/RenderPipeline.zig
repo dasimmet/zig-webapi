@@ -1,7 +1,7 @@
 //! Type-safe wrapper for `GPURenderPipeline` (`WebGPU`).
 //! https://developer.mozilla.org/en-US/docs/Web/API/GPURenderPipeline
 
-// 1. Imports
+// Imports
 const std = @import("std");
 const webapi = @import("../webapi.zig");
 const BindGroupLayout = @import("BindGroupLayout.zig");
@@ -9,15 +9,15 @@ const PipelineLayout = @import("PipelineLayout.zig");
 const ShaderModule = @import("ShaderModule.zig");
 const types = @import("types.zig");
 
-// 2. Shortcuts on imports
+// Shortcuts on imports
 const RenderPipeline = @This();
 const zjb = webapi.zjb;
 
-// 3. File-level struct members
+// File-level struct members
 handle: zjb.Handle,
 pub const @"null": RenderPipeline = .{ .handle = .null };
 
-// 7. Public functions
+// Public functions
 /// Wraps a non-null JS `GPURenderPipeline` handle.
 pub fn fromHandle(handle: zjb.Handle) RenderPipeline {
     std.debug.assert(!handle.isNull());
@@ -65,7 +65,7 @@ pub fn getBindGroupLayout(self: RenderPipeline, index: u32) BindGroupLayout {
     return BindGroupLayout.fromHandle(h);
 }
 
-// 8. Extra classes
+// Extra classes
 /// Pipeline layout selection (`"auto"` or explicit `PipelineLayout`).
 pub const Layout = union(enum) {
     auto,

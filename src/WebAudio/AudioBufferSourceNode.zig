@@ -1,22 +1,22 @@
 //! Playback source node for an `AudioBuffer`.
 //! https://developer.mozilla.org/en-US/docs/Web/API/AudioBufferSourceNode
 
-// 1. Imports
+// Imports
 const std = @import("std");
 const webapi = @import("../webapi.zig");
 const WebAudio = @import("../WebAudio.zig");
 
-// 2. Shortcuts on imports
+// Shortcuts on imports
 const AudioBufferSourceNode = @This();
 const AudioBuffer = WebAudio.AudioBuffer;
 const Event = webapi.Event;
 const zjb = webapi.zjb;
 
-// 3. File-level struct members
+// File-level struct members
 handle: zjb.Handle,
 pub const @"null": AudioBufferSourceNode = .{ .handle = .null };
 
-// 7. Public functions
+// Public functions
 /// Wraps a non-null JS `AudioBufferSourceNode` handle.
 pub fn fromHandle(handle: zjb.Handle) AudioBufferSourceNode {
     std.debug.assert(!handle.isNull());
@@ -57,19 +57,40 @@ pub fn start(self: AudioBufferSourceNode) void {
     self.handle.call("start", .{}, void);
 }
 
-/// Attaches a typed listener (e.g. `"ended"`).
+/// Attaches a context-bound listener (e.g. `"ended"`).
 /// https://developer.mozilla.org/en-US/docs/Web/API/AudioScheduledSourceNode/ended_event
 pub fn addEventListener(
     self: AudioBufferSourceNode,
     comptime event: []const u8,
-    comptime T: type,
-    ctx: *T,
-    comptime f: *const fn (*T, Event.EventFor(event)) void,
+    comptime Context: type,
+    ctx: *Context,
+    comptime f: *const fn (*Context, Event.EventFor(event)) void,
 ) void {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(event.len > 0);
     webapi.boundEventListenerTyped(
-        T,
+        Context,
+        Event.EventFor(event),
+        event,
+        self.handle,
+        f,
+        ctx,
+    );
+}
+
+/// Attaches an owned-handle typed listener receiving `Event.EventFor(event)`.
+/// https://developer.mozilla.org/en-US/docs/Web/API/AudioScheduledSourceNode/ended_event
+pub fn addEventListenerOwned(
+    self: AudioBufferSourceNode,
+    comptime event: []const u8,
+    comptime Context: type,
+    ctx: *Context,
+    comptime f: *const fn (*Context, Event.EventFor(event)) void,
+) void {
+    std.debug.assert(!self.handle.isNull());
+    std.debug.assert(event.len > 0);
+    webapi.boundEventListenerTypedOwned(
+        Context,
         Event.EventFor(event),
         event,
         self.handle,

@@ -2,11 +2,11 @@
 //! `MediaDevices.enumerateDevices`, `MediaStreamAudioSourceNode`, and
 //! `AnalyserNode` to render a real-time 2D canvas oscilloscope and level meter.
 
-// 1. Imports
+// Imports
 const std = @import("std");
 const webapi = @import("webapi");
 
-// 2. Shortcuts on imports
+// Shortcuts on imports
 const AudioInputDemo = @This();
 const Canvas2D = webapi.CanvasRenderingContext2D;
 const dom = webapi.dom;
@@ -19,7 +19,7 @@ const zjb = webapi.zjb;
 
 const fft_size: u32 = 512;
 
-// 3. File-level struct members
+// File-level struct members
 audio_ctx: WebAudio.AudioContext = .null,
 stream: MediaStream = .null,
 source_node: WebAudio.MediaStreamAudioSourceNode = .null,
@@ -30,7 +30,7 @@ frame_cb: zjb.Handle = .null,
 request_pending: bool = false,
 running: bool = false,
 
-// 7. Public functions
+// Public functions
 /// Attaches microphone toggle and device enumeration buttons and draws the
 /// idle oscilloscope canvas state.
 pub fn bind(self: *AudioInputDemo) void {
@@ -52,7 +52,7 @@ pub fn bind(self: *AudioInputDemo) void {
     }
 }
 
-// 9. Private declarations
+// Private declarations
 fn onToggleClick(self: *AudioInputDemo, _: Event.PointerEvent) void {
     if (self.running) {
         self.stopCapture("Microphone stopped.");

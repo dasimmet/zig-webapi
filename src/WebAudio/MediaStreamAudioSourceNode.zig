@@ -2,21 +2,21 @@
 //! `MediaDevices.getUserMedia`) into an `AudioContext` processing graph.
 //! https://developer.mozilla.org/en-US/docs/Web/API/MediaStreamAudioSourceNode
 
-// 1. Imports
+// Imports
 const std = @import("std");
 const webapi = @import("../webapi.zig");
 const WebAudio = @import("../WebAudio.zig");
 
-// 2. Shortcuts on imports
+// Shortcuts on imports
 const MediaStreamAudioSourceNode = @This();
 const MediaStream = webapi.MediaStream;
 const zjb = webapi.zjb;
 
-// 3. File-level struct members
+// File-level struct members
 handle: zjb.Handle,
 pub const @"null": MediaStreamAudioSourceNode = .{ .handle = .null };
 
-// 7. Public functions
+// Public functions
 /// Wraps a non-null JS `MediaStreamAudioSourceNode` handle.
 pub fn fromHandle(handle: zjb.Handle) MediaStreamAudioSourceNode {
     std.debug.assert(!handle.isNull());

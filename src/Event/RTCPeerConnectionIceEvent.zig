@@ -1,23 +1,23 @@
-//! RTCPeerConnectionIceEvent Web API interface representing events occurring in relation
-//! to ICE candidates with the target, typically an RTCPeerConnection.
-//! Used by `"icecandidate"` listeners (inherits from Event).
+//! RTCPeerConnectionIceEvent Web API interface representing events occurring in
+//! relation to ICE candidates with the target, typically an
+//! `RTCPeerConnection`. Used by `"icecandidate"` listeners (inherits `Event`).
 //! https://developer.mozilla.org/en-US/docs/Web/API/RTCPeerConnectionIceEvent
 
-// 1. Imports
+// Imports
 const std = @import("std");
 const webapi = @import("../webapi.zig");
 const Event = @import("../Event.zig");
 const WebRTC = @import("../WebRTC.zig");
 
-// 2. Shortcuts on imports
+// Shortcuts on imports
 const RTCPeerConnectionIceEvent = @This();
 const zjb = webapi.zjb;
 
-// 3. File-level struct members
+// File-level struct members
 handle: zjb.Handle,
 pub const @"null": RTCPeerConnectionIceEvent = .{ .handle = .null };
 
-// 7. Public functions
+// Public functions
 /// Wraps a non-null JS RTCPeerConnectionIceEvent handle.
 pub fn fromHandle(handle: zjb.Handle) RTCPeerConnectionIceEvent {
     std.debug.assert(!handle.isNull());
@@ -74,9 +74,9 @@ pub fn candidate(self: RTCPeerConnectionIceEvent) ?WebRTC.RTCIceCandidate {
 }
 
 /// Copies the STUN or TURN server URL used to gather the candidate into `buf`,
-/// or returns null if the candidate came from a host interface.
+/// or returns `null` if the candidate came from a host interface.
 /// https://developer.mozilla.org/en-US/docs/Web/API/RTCPeerConnectionIceEvent/url
-pub fn url(self: RTCPeerConnectionIceEvent, buf: []u8) ?[]const u8 {
+pub fn url(self: RTCPeerConnectionIceEvent, buf: []u8) ?[]u8 {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(buf.len > 0);
     const url_h = self.handle.get("url", zjb.Handle);

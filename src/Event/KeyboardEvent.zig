@@ -3,20 +3,20 @@
 //! https://developer.mozilla.org/en-US/docs/Web/API/KeyboardEvent
 //! https://developer.mozilla.org/en-US/docs/Web/API/Element/keydown_event
 
-// 1. Imports
+// Imports
 const std = @import("std");
 const webapi = @import("../webapi.zig");
 const Event = @import("../Event.zig");
 
-// 2. Shortcuts on imports
+// Shortcuts on imports
 const KeyboardEvent = @This();
 const zjb = webapi.zjb;
 
-// 3. File-level struct members
+// File-level struct members
 handle: zjb.Handle,
 pub const @"null": KeyboardEvent = .{ .handle = .null };
 
-// 7. Public functions
+// Public functions
 /// Wraps a non-null JS KeyboardEvent handle.
 pub fn fromHandle(handle: zjb.Handle) KeyboardEvent {
     std.debug.assert(!handle.isNull());
@@ -58,9 +58,9 @@ pub fn stopPropagation(self: KeyboardEvent) void {
     self.asEvent().stopPropagation();
 }
 
-/// Copies the logical key value pressed (e.g. "a", "Enter", "Backspace").
+/// Copies the logical key value pressed (e.g. `"a"`, `"Enter"`, `"Backspace"`).
 /// https://developer.mozilla.org/en-US/docs/Web/API/KeyboardEvent/key
-pub fn key(self: KeyboardEvent, buf: []u8) []const u8 {
+pub fn key(self: KeyboardEvent, buf: []u8) []u8 {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(buf.len > 0);
     const key_h = self.handle.get("key", zjb.Handle);
@@ -68,9 +68,9 @@ pub fn key(self: KeyboardEvent, buf: []u8) []const u8 {
     return webapi.String.readHandle(key_h, buf);
 }
 
-/// Copies the physical key code on the keyboard (e.g. "KeyA", "Backspace").
+/// Copies the physical key code on the keyboard (e.g. `"KeyA"`, `"Backspace"`).
 /// https://developer.mozilla.org/en-US/docs/Web/API/KeyboardEvent/code
-pub fn code(self: KeyboardEvent, buf: []u8) []const u8 {
+pub fn code(self: KeyboardEvent, buf: []u8) []u8 {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(buf.len > 0);
     const code_h = self.handle.get("code", zjb.Handle);

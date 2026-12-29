@@ -1,21 +1,21 @@
 //! Dedicated Web Worker (`webapi.Worker`) message passing and termination demo.
 
-// 1. Imports
+// Imports
 const std = @import("std");
 const webapi = @import("webapi");
 const DomEventsDemo = @import("DomEventsDemo.zig");
 
-// 2. Shortcuts on imports
+// Shortcuts on imports
 const WorkerDemo = @This();
 const dom = webapi.dom;
 const Event = webapi.Event;
 
-// 3. File-level struct members
+// File-level struct members
 allocator: std.mem.Allocator,
 dom_events: ?*DomEventsDemo = null,
 worker: webapi.Worker = .null,
 
-// 7. Public functions
+// Public functions
 /// Attaches `#btn-worker-send` and `#btn-worker-terminate` click listeners.
 pub fn bind(self: *WorkerDemo, dom_events: *DomEventsDemo) void {
     self.dom_events = dom_events;
@@ -30,7 +30,7 @@ pub fn bind(self: *WorkerDemo, dom_events: *DomEventsDemo) void {
     }
 }
 
-// 9. Private declarations
+// Private declarations
 fn onWorkerSendClick(self: *WorkerDemo, _: Event.PointerEvent) void {
     if (!webapi.Worker.isSupported()) {
         dom.document().setElemText(

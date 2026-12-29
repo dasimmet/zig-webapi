@@ -2,61 +2,86 @@
 //! JS-interop helpers.
 //! https://developer.mozilla.org/en-US/docs/Web/API/WebGPU_API
 
-// 1. Imports
+// Imports
 const std = @import("std");
 const webapi = @import("../webapi.zig");
 
-// 2. Shortcuts on imports
+// Shortcuts on imports
 const zjb = webapi.zjb;
 
-// 8. Extra classes and constants
+// Extra classes and constants
 /// Bitmask flags for `GPUBufferDescriptor.usage`.
 /// https://developer.mozilla.org/en-US/docs/Web/API/GPUBuffer/usage
 pub const BufferUsage = struct {
+    /// Buffer can be mapped for reading (`GPUBufferUsage.MAP_READ`).
     pub const MAP_READ: u32 = 0x0001;
+    /// Buffer can be mapped for writing (`GPUBufferUsage.MAP_WRITE`).
     pub const MAP_WRITE: u32 = 0x0002;
+    /// Buffer can be used as a copy/resolve source (`GPUBufferUsage.COPY_SRC`).
     pub const COPY_SRC: u32 = 0x0004;
+    /// Buffer can be used as a copy/write destination (`GPUBufferUsage.COPY_DST`).
     pub const COPY_DST: u32 = 0x0008;
+    /// Buffer can be bound as an index buffer (`GPUBufferUsage.INDEX`).
     pub const INDEX: u32 = 0x0010;
+    /// Buffer can be bound as a vertex buffer (`GPUBufferUsage.VERTEX`).
     pub const VERTEX: u32 = 0x0020;
+    /// Buffer can be bound as a uniform buffer (`GPUBufferUsage.UNIFORM`).
     pub const UNIFORM: u32 = 0x0040;
+    /// Buffer can be bound as a storage buffer (`GPUBufferUsage.STORAGE`).
     pub const STORAGE: u32 = 0x0080;
+    /// Buffer can hold indirect draw/dispatch args (`GPUBufferUsage.INDIRECT`).
     pub const INDIRECT: u32 = 0x0100;
+    /// Buffer can receive query resolve results (`GPUBufferUsage.QUERY_RESOLVE`).
     pub const QUERY_RESOLVE: u32 = 0x0200;
 };
 
 /// Bitmask flags for `GPUTextureDescriptor.usage`.
 /// https://developer.mozilla.org/en-US/docs/Web/API/GPUTexture/usage
 pub const TextureUsage = struct {
+    /// Texture can be used as a copy source (`GPUTextureUsage.COPY_SRC`).
     pub const COPY_SRC: u32 = 0x01;
+    /// Texture can be used as a copy/write destination (`GPUTextureUsage.COPY_DST`).
     pub const COPY_DST: u32 = 0x02;
+    /// Texture can be sampled in a shader (`GPUTextureUsage.TEXTURE_BINDING`).
     pub const TEXTURE_BINDING: u32 = 0x04;
+    /// Texture can be bound as storage (`GPUTextureUsage.STORAGE_BINDING`).
     pub const STORAGE_BINDING: u32 = 0x08;
+    /// Texture can be used as a render pass attachment (`GPUTextureUsage.RENDER_ATTACHMENT`).
     pub const RENDER_ATTACHMENT: u32 = 0x10;
 };
 
 /// Bitmask flags for `GPUBindGroupLayoutEntry.visibility`.
 /// https://developer.mozilla.org/en-US/docs/Web/API/GPUDevice/createBindGroupLayout
 pub const ShaderStage = struct {
+    /// Visible to vertex shader stages (`GPUShaderStage.VERTEX`).
     pub const VERTEX: u32 = 0x1;
+    /// Visible to fragment shader stages (`GPUShaderStage.FRAGMENT`).
     pub const FRAGMENT: u32 = 0x2;
+    /// Visible to compute shader stages (`GPUShaderStage.COMPUTE`).
     pub const COMPUTE: u32 = 0x4;
 };
 
 /// Bitmask flags for `GPUBuffer.mapAsync`.
 /// https://developer.mozilla.org/en-US/docs/Web/API/GPUBuffer/mapAsync
 pub const MapMode = struct {
+    /// Map buffer for CPU reading (`GPUMapMode.READ`).
     pub const READ: u32 = 0x0001;
+    /// Map buffer for CPU writing (`GPUMapMode.WRITE`).
     pub const WRITE: u32 = 0x0002;
 };
 
 /// Bitmask flags for `GPUColorTargetState.writeMask`.
 /// https://developer.mozilla.org/en-US/docs/Web/API/GPUDevice/createRenderPipeline
 pub const ColorWrite = struct {
+    /// Enable red channel writes (`GPUColorWrite.RED`).
     pub const RED: u32 = 0x1;
+    /// Enable green channel writes (`GPUColorWrite.GREEN`).
     pub const GREEN: u32 = 0x2;
+    /// Enable blue channel writes (`GPUColorWrite.BLUE`).
     pub const BLUE: u32 = 0x4;
+    /// Enable alpha channel writes (`GPUColorWrite.ALPHA`).
     pub const ALPHA: u32 = 0x8;
+    /// Enable all RGBA channel writes (`GPUColorWrite.ALL`).
     pub const ALL: u32 = 0xF;
 };
 
@@ -510,7 +535,8 @@ pub const TexelCopyBufferInfo = struct {
     }
 };
 
-/// Texture source or destination for texel copy commands (`GPUTexelCopyTextureInfo`).
+/// Texture source or destination for texel copy commands
+/// (`GPUTexelCopyTextureInfo`).
 pub const TexelCopyTextureInfo = struct {
     texture: zjb.Handle,
     mip_level: u32 = 0,
@@ -593,15 +619,20 @@ pub const CopyExternalImageDestInfo = struct {
     }
 };
 
-// 7. Public internal-interop helpers (shared across src/WebGPU/)
+// Public internal-interop helpers (shared across src/WebGPU/)
 /// Converts an unsigned Zig integer to `f64` for JS WebIDL number arguments.
 pub fn jsNum(v: anytype) f64 {
     std.debug.assert(v >= 0);
     return @as(f64, @floatFromInt(v));
 }
 
-/// Sets a `[]const u8` property on a JS object and releases the temporary string handle.
-pub fn setStr(obj: zjb.Handle, comptime field: []const u8, val: []const u8) void {
+/// Sets a `[]const u8` property on a JS object and releases the temporary
+/// string handle.
+pub fn setStr(
+    obj: zjb.Handle,
+    comptime field: []const u8,
+    val: []const u8,
+) void {
     std.debug.assert(!obj.isNull());
     std.debug.assert(field.len > 0);
     const s = zjb.string(val);
@@ -664,7 +695,8 @@ pub fn readU64Prop(h: zjb.Handle, comptime prop: []const u8) u64 {
     return if (raw > 0.0) @intFromFloat(raw) else 0;
 }
 
-/// Creates a temporary JS `Uint32Array` view over `values`. Caller must `.release()`.
+/// Creates a temporary JS `Uint32Array` view over `values`. Caller must
+/// `.release()` the returned handle.
 pub fn u32ArrayView(values: []const u32) zjb.Handle {
     std.debug.assert(values.len > 0);
     const dv = zjb.dataView(values);

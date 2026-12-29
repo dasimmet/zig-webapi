@@ -1,7 +1,7 @@
 //! Type-safe wrapper for `GPUCommandEncoder` (`WebGPU`).
 //! https://developer.mozilla.org/en-US/docs/Web/API/GPUCommandEncoder
 
-// 1. Imports
+// Imports
 const std = @import("std");
 const webapi = @import("../webapi.zig");
 const Buffer = @import("Buffer.zig");
@@ -11,15 +11,15 @@ const QuerySet = @import("QuerySet.zig");
 const RenderPassEncoder = @import("RenderPassEncoder.zig");
 const types = @import("types.zig");
 
-// 2. Shortcuts on imports
+// Shortcuts on imports
 const CommandEncoder = @This();
 const zjb = webapi.zjb;
 
-// 3. File-level struct members
+// File-level struct members
 handle: zjb.Handle,
 pub const @"null": CommandEncoder = .{ .handle = .null };
 
-// 7. Public functions
+// Public functions
 /// Wraps a non-null JS `GPUCommandEncoder` handle.
 pub fn fromHandle(handle: zjb.Handle) CommandEncoder {
     std.debug.assert(!handle.isNull());
@@ -246,7 +246,7 @@ pub fn finish(
     return CommandBuffer.fromHandle(h);
 }
 
-// 8. Extra classes
+// Extra classes
 /// Descriptor passed to `Device.createCommandEncoder` (`GPUCommandEncoderDescriptor`).
 /// https://developer.mozilla.org/en-US/docs/Web/API/GPUDevice/createCommandEncoder
 pub const Descriptor = struct {

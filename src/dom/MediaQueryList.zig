@@ -1,20 +1,20 @@
 //! MediaQueryList Web API interface for CSS media query evaluation.
 //! https://developer.mozilla.org/en-US/docs/Web/API/MediaQueryList
 
-// 1. Imports
+// Imports
 const std = @import("std");
 const webapi = @import("../webapi.zig");
 const MediaQueryListEvent = @import("../Event/MediaQueryListEvent.zig");
 
-// 2. Shortcuts on imports
+// Shortcuts on imports
 const MediaQueryList = @This();
 const zjb = webapi.zjb;
 
-// 3. File-level struct members
+// File-level struct members
 handle: zjb.Handle,
 pub const @"null": MediaQueryList = .{ .handle = .null };
 
-// 7. Public functions
+// Public functions
 /// Wraps a non-null JS `MediaQueryList` handle.
 pub fn fromHandle(handle: zjb.Handle) MediaQueryList {
     std.debug.assert(!handle.isNull());
@@ -42,7 +42,7 @@ pub fn matches(self: MediaQueryList) bool {
 
 /// Copies the serialized media query string into `buf`.
 /// https://developer.mozilla.org/en-US/docs/Web/API/MediaQueryList/media
-pub fn media(self: MediaQueryList, buf: []u8) []const u8 {
+pub fn media(self: MediaQueryList, buf: []u8) []u8 {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(buf.len > 0);
     const media_h = self.handle.get("media", zjb.Handle);
@@ -70,20 +70,62 @@ pub fn addChangeListener(
     );
 }
 
-/// Attaches a context-bound listener receiving `webapi.Event.EventFor(ev)`.
-pub fn addEventListener(
+/// Like `addChangeListener`, but `f` owns the `MediaQueryListEvent` and must
+/// `.release()` it.
+/// https://developer.mozilla.org/en-US/docs/Web/API/MediaQueryList/change_event
+pub fn addChangeListenerOwned(
     self: MediaQueryList,
-    comptime ev: []const u8,
     comptime Context: type,
     ctx: *Context,
-    comptime f: *const fn (*Context, webapi.Event.EventFor(ev)) void,
+    comptime f: *const fn (*Context, MediaQueryListEvent) void,
 ) void {
     std.debug.assert(!self.handle.isNull());
-    std.debug.assert(ev.len > 0);
+    std.debug.assert(@intFromPtr(ctx) != 0 or @sizeOf(Context) == 0);
+    webapi.boundEventListenerTypedOwned(
+        Context,
+        MediaQueryListEvent,
+        "change",
+        self.handle,
+        f,
+        ctx,
+    );
+}
+
+/// Attaches a context-bound listener receiving `webapi.Event.EventFor(event)`.
+pub fn addEventListener(
+    self: MediaQueryList,
+    comptime event: []const u8,
+    comptime Context: type,
+    ctx: *Context,
+    comptime f: *const fn (*Context, webapi.Event.EventFor(event)) void,
+) void {
+    std.debug.assert(!self.handle.isNull());
+    std.debug.assert(event.len > 0);
     webapi.boundEventListenerTyped(
         Context,
-        webapi.Event.EventFor(ev),
-        ev,
+        webapi.Event.EventFor(event),
+        event,
+        self.handle,
+        f,
+        ctx,
+    );
+}
+
+/// Attaches an owned-handle typed listener receiving
+/// `webapi.Event.EventFor(event)`.
+pub fn addEventListenerOwned(
+    self: MediaQueryList,
+    comptime event: []const u8,
+    comptime Context: type,
+    ctx: *Context,
+    comptime f: *const fn (*Context, webapi.Event.EventFor(event)) void,
+) void {
+    std.debug.assert(!self.handle.isNull());
+    std.debug.assert(event.len > 0);
+    webapi.boundEventListenerTypedOwned(
+        Context,
+        webapi.Event.EventFor(event),
+        event,
         self.handle,
         f,
         ctx,

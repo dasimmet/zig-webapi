@@ -2,11 +2,11 @@
 //! `<canvas>` and running a WGSL compute shader with async staging-buffer
 //! readback when `navigator.gpu` is supported by the browser.
 
-// 1. Imports
+// Imports
 const std = @import("std");
 const webapi = @import("webapi");
 
-// 2. Shortcuts on imports
+// Shortcuts on imports
 const WebGPUDemo = @This();
 const dom = webapi.dom;
 const Event = webapi.Event;
@@ -16,7 +16,7 @@ const zjb = webapi.zjb;
 const render_wgsl = @embedFile("shaders/webgpu_render.wgsl");
 const compute_wgsl = @embedFile("shaders/webgpu_compute.wgsl");
 
-// 3. File-level struct members
+// File-level struct members
 canvas: dom.Element = .null,
 canvas_ctx: WebGPU.CanvasContext = .null,
 device: WebGPU.Device = .null,
@@ -36,7 +36,7 @@ start_ms: f64 = 0.0,
 adapter_summary: [256]u8 = undefined,
 adapter_summary_len: usize = 0,
 
-// 7. Public functions
+// Public functions
 /// Checks browser WebGPU support, wires UI buttons, and requests a GPU adapter
 /// and device when `navigator.gpu` is available.
 pub fn bind(self: *WebGPUDemo) void {
@@ -91,7 +91,7 @@ pub fn bind(self: *WebGPUDemo) void {
     p.thenFnOwned(WebGPUDemo, self, onAdapter, onError);
 }
 
-// 9. Private declarations
+// Private declarations
 fn onAdapter(self: *WebGPUDemo, maybe_adapter: ?WebGPU.Adapter) void {
     const adapter = maybe_adapter orelse {
         dom.document().setElemText(

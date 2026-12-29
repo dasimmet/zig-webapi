@@ -1,7 +1,7 @@
 //! Type-safe wrapper for `GPUComputePassEncoder` (`WebGPU`).
 //! https://developer.mozilla.org/en-US/docs/Web/API/GPUComputePassEncoder
 
-// 1. Imports
+// Imports
 const std = @import("std");
 const webapi = @import("../webapi.zig");
 const BindGroup = @import("BindGroup.zig");
@@ -10,15 +10,15 @@ const ComputePipeline = @import("ComputePipeline.zig");
 const RenderPassEncoder = @import("RenderPassEncoder.zig");
 const types = @import("types.zig");
 
-// 2. Shortcuts on imports
+// Shortcuts on imports
 const ComputePassEncoder = @This();
 const zjb = webapi.zjb;
 
-// 3. File-level struct members
+// File-level struct members
 handle: zjb.Handle,
 pub const @"null": ComputePassEncoder = .{ .handle = .null };
 
-// 7. Public functions
+// Public functions
 /// Wraps a non-null JS `GPUComputePassEncoder` handle.
 pub fn fromHandle(handle: zjb.Handle) ComputePassEncoder {
     std.debug.assert(!handle.isNull());
@@ -145,7 +145,7 @@ pub fn end(self: ComputePassEncoder) void {
     self.handle.call("end", .{}, void);
 }
 
-// 8. Extra classes
+// Extra classes
 /// Descriptor passed to `CommandEncoder.beginComputePass` (`GPUComputePassDescriptor`).
 /// https://developer.mozilla.org/en-US/docs/Web/API/GPUCommandEncoder/beginComputePass
 pub const Descriptor = struct {

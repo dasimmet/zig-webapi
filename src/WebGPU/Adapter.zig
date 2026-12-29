@@ -2,22 +2,22 @@
 //! `GPUSupportedFeatures`, and `GPUSupportedLimits` (`WebGPU`).
 //! https://developer.mozilla.org/en-US/docs/Web/API/GPUAdapter
 
-// 1. Imports
+// Imports
 const std = @import("std");
 const webapi = @import("../webapi.zig");
 const Device = @import("Device.zig");
 const types = @import("types.zig");
 
-// 2. Shortcuts on imports
+// Shortcuts on imports
 const Adapter = @This();
 const Promise = webapi.Promise;
 const zjb = webapi.zjb;
 
-// 3. File-level struct members
+// File-level struct members
 handle: zjb.Handle,
 pub const @"null": Adapter = .{ .handle = .null };
 
-// 7. Public functions
+// Public functions
 /// Wraps a non-null JS `GPUAdapter` handle.
 pub fn fromHandle(handle: zjb.Handle) Adapter {
     std.debug.assert(!handle.isNull());
@@ -102,7 +102,7 @@ pub fn requestDevice(
     return .fromHandle(p);
 }
 
-// 8. Extra classes
+// Extra classes
 /// Limit override entry passed in `DeviceDescriptor.required_limits`.
 pub const LimitEntry = struct {
     name: []const u8,

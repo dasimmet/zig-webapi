@@ -1,19 +1,19 @@
 //! Clipboard Web API interface representing `navigator.clipboard`.
 //! https://developer.mozilla.org/en-US/docs/Web/API/Clipboard
 
-// 1. Imports
+// Imports
 const std = @import("std");
 const webapi = @import("../webapi.zig");
 
-// 2. Shortcuts on imports
+// Shortcuts on imports
 const Clipboard = @This();
 const zjb = webapi.zjb;
 
-// 3. File-level struct members
+// File-level struct members
 handle: zjb.Handle,
 pub const @"null": Clipboard = .{ .handle = .null };
 
-// 7. Public functions
+// Public functions
 /// Wraps a non-null JS `Clipboard` handle.
 pub fn fromHandle(handle: zjb.Handle) Clipboard {
     std.debug.assert(!handle.isNull());

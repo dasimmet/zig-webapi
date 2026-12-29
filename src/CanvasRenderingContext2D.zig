@@ -1,20 +1,20 @@
 //! Type-safe wrapper for the HTML5 2D canvas rendering context (`CanvasRenderingContext2D`).
 //! https://developer.mozilla.org/en-US/docs/Web/API/CanvasRenderingContext2D
 
-// 1. Imports
+// Imports
 const std = @import("std");
 const webapi = @import("webapi.zig");
 
-// 2. Shortcuts on imports
+// Shortcuts on imports
 const CanvasRenderingContext2D = @This();
 const Element = webapi.dom.Element;
 const zjb = webapi.zjb;
 
-// 3. File-level struct members
+// File-level struct members
 handle: zjb.Handle,
 pub const @"null": CanvasRenderingContext2D = .{ .handle = .null };
 
-// 5. init
+// init
 /// Acquires a `"2d"` rendering context from a `<canvas>` DOM `Element`.
 /// Returns `error.Canvas2DNotSupported` if unavailable.
 /// Caller owns the returned handle and must call `.release()`.
@@ -32,7 +32,7 @@ pub fn fromCanvas(canvas: Element) !CanvasRenderingContext2D {
     return fromHandle(ctx_h);
 }
 
-// 7. Public functions
+// Public functions
 /// Wraps a non-null JS `CanvasRenderingContext2D` handle.
 pub fn fromHandle(handle: zjb.Handle) CanvasRenderingContext2D {
     std.debug.assert(!handle.isNull());
@@ -374,7 +374,7 @@ pub fn measureText(
     return TextMetrics.fromHandle(h);
 }
 
-// 8. Extra classes
+// Extra classes
 /// Horizontal alignment values accepted by `CanvasRenderingContext2D.textAlign`.
 /// https://developer.mozilla.org/en-US/docs/Web/API/CanvasRenderingContext2D/textAlign
 pub const TextAlign = enum {
@@ -464,7 +464,7 @@ pub const TextMetrics = struct {
     }
 };
 
-// 9. Private helper functions
+// Private helper functions
 fn handleOf(source: anytype) zjb.Handle {
     const T = @TypeOf(source);
     if (T == zjb.Handle) {

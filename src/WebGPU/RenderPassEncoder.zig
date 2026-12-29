@@ -1,7 +1,7 @@
 //! Type-safe wrapper for `GPURenderPassEncoder` (`WebGPU`).
 //! https://developer.mozilla.org/en-US/docs/Web/API/GPURenderPassEncoder
 
-// 1. Imports
+// Imports
 const std = @import("std");
 const webapi = @import("../webapi.zig");
 const BindGroup = @import("BindGroup.zig");
@@ -12,15 +12,15 @@ const RenderPipeline = @import("RenderPipeline.zig");
 const TextureView = @import("TextureView.zig");
 const types = @import("types.zig");
 
-// 2. Shortcuts on imports
+// Shortcuts on imports
 const RenderPassEncoder = @This();
 const zjb = webapi.zjb;
 
-// 3. File-level struct members
+// File-level struct members
 handle: zjb.Handle,
 pub const @"null": RenderPassEncoder = .{ .handle = .null };
 
-// 7. Public functions
+// Public functions
 /// Wraps a non-null JS `GPURenderPassEncoder` handle.
 pub fn fromHandle(handle: zjb.Handle) RenderPassEncoder {
     std.debug.assert(!handle.isNull());
@@ -314,7 +314,7 @@ pub fn end(self: RenderPassEncoder) void {
     self.handle.call("end", .{}, void);
 }
 
-// 8. Extra classes
+// Extra classes
 /// Render pass color attachment (`GPURenderPassColorAttachment`).
 pub const ColorAttachment = struct {
     view: TextureView,

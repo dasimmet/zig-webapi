@@ -3,16 +3,20 @@
 //! `WritableStreamDefaultWriter`.
 //! https://developer.mozilla.org/en-US/docs/Web/API/DecompressionStream
 
+// Imports
 const std = @import("std");
 const webapi = @import("webapi.zig");
+
+// Shortcuts on imports
+const DecompressionStream = @This();
 const zjb = webapi.zjb;
 
-const DecompressionStream = @This();
-
+// File-level struct members
 /// Underlying JavaScript `DecompressionStream` handle.
 handle: zjb.Handle,
 pub const @"null": DecompressionStream = .{ .handle = .null };
 
+// Types
 /// Compression algorithm formats supported by `DecompressionStream`.
 /// https://developer.mozilla.org/en-US/docs/Web/API/DecompressionStream/DecompressionStream
 pub const CompressionFormat = enum {
@@ -98,7 +102,10 @@ pub const WritableStreamDefaultWriter = struct {
 
     /// Writes a chunk (e.g. `Uint8Array`) to the stream.
     /// https://developer.mozilla.org/en-US/docs/Web/API/WritableStreamDefaultWriter/write
-    pub fn write(self: WritableStreamDefaultWriter, chunk: zjb.Handle) webapi.Promise {
+    pub fn write(
+        self: WritableStreamDefaultWriter,
+        chunk: zjb.Handle,
+    ) webapi.Promise {
         std.debug.assert(!self.handle.isNull());
         std.debug.assert(!chunk.isNull());
         const p = self.handle.call("write", .{chunk}, zjb.Handle);
@@ -106,9 +113,13 @@ pub const WritableStreamDefaultWriter = struct {
         return .fromHandle(p);
     }
 
-    /// Copies `bytes` into a standalone `Uint8Array` and writes it to the stream.
+    /// Copies `bytes` into a standalone `Uint8Array` and writes it to the
+    /// stream.
     /// https://developer.mozilla.org/en-US/docs/Web/API/WritableStreamDefaultWriter/write
-    pub fn writeBytes(self: WritableStreamDefaultWriter, bytes: []const u8) webapi.Promise {
+    pub fn writeBytes(
+        self: WritableStreamDefaultWriter,
+        bytes: []const u8,
+    ) webapi.Promise {
         std.debug.assert(!self.handle.isNull());
         const copy = webapi.Uint8Array.fromBytes(bytes);
         defer copy.release();
@@ -181,6 +192,7 @@ pub const WritableStream = struct {
     }
 };
 
+// init
 /// Creates a new `DecompressionStream` for the given `CompressionFormat`.
 /// https://developer.mozilla.org/en-US/docs/Web/API/DecompressionStream/DecompressionStream
 pub fn init(format: CompressionFormat) DecompressionStream {
@@ -191,6 +203,22 @@ pub fn init(format: CompressionFormat) DecompressionStream {
     std.debug.assert(@backingInt(h) != 0);
     return .fromHandle(h);
 }
+
+/// Attempts to construct a `DecompressionStream` for `format` via
+/// `webapi.js.tryConstruct`, returning `null` if the host browser does not
+/// support `format` (e.g. `brotli` or `zstd`).
+pub fn tryInit(format: CompressionFormat) ?DecompressionStream {
+    const args = webapi.Array.init();
+    defer args.release();
+    args.push(webapi.constTagName(format));
+    const h = webapi.js.tryConstruct(
+        zjb.global("DecompressionStream"),
+        args,
+    ) orelse return null;
+    return .fromHandle(h);
+}
+
+// Public functions
 
 /// Wraps an existing non-null JavaScript `DecompressionStream` handle.
 pub fn fromHandle(handle: zjb.Handle) DecompressionStream {

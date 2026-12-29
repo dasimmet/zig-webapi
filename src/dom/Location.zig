@@ -1,19 +1,19 @@
 //! Location Web API interface representing the location (URL) of an object.
 //! https://developer.mozilla.org/en-US/docs/Web/API/Location
 
-// 1. Imports
+// Imports
 const std = @import("std");
 const webapi = @import("../webapi.zig");
 
-// 2. Shortcuts on imports
+// Shortcuts on imports
 const Location = @This();
 const zjb = webapi.zjb;
 
-// 3. File-level struct members
+// File-level struct members
 handle: zjb.Handle,
 pub const @"null": Location = .{ .handle = .null };
 
-// 7. Public functions
+// Public functions
 /// Wraps a non-null JS `Location` handle.
 pub fn fromHandle(handle: zjb.Handle) Location {
     std.debug.assert(!handle.isNull());
@@ -82,7 +82,7 @@ pub fn reload(self: Location) void {
     self.handle.call("reload", .{}, void);
 }
 
-// 9. Private declarations
+// Private declarations
 fn readStringProp(self: Location, comptime prop: []const u8, buf: []u8) []u8 {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(buf.len > 0);

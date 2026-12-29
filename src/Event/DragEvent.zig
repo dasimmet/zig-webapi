@@ -3,22 +3,22 @@
 //! `"dragleave"`, and `"drop"` listeners (inherits MouseEvent).
 //! https://developer.mozilla.org/en-US/docs/Web/API/DragEvent
 
-// 1. Imports
+// Imports
 const std = @import("std");
 const webapi = @import("../webapi.zig");
 const DataTransfer = @import("../dom/DataTransfer.zig");
 const Event = @import("../Event.zig");
 const MouseEvent = @import("MouseEvent.zig");
 
-// 2. Shortcuts on imports
+// Shortcuts on imports
 const DragEvent = @This();
 const zjb = webapi.zjb;
 
-// 3. File-level struct members
+// File-level struct members
 handle: zjb.Handle,
 pub const @"null": DragEvent = .{ .handle = .null };
 
-// 7. Public functions
+// Public functions
 /// Wraps a non-null JS DragEvent handle.
 pub fn fromHandle(handle: zjb.Handle) DragEvent {
     std.debug.assert(!handle.isNull());

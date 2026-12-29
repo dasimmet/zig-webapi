@@ -3,29 +3,36 @@
 //! `SharedWorkerGlobalScope`, `WorkerNavigator`, `WorkerLocation`).
 //! https://developer.mozilla.org/en-US/docs/Web/API/Web_Workers_API
 
-// 1. Imports
+// Imports
 const std = @import("std");
 const webapi = @import("webapi.zig");
 
+/// Global scope wrapper inside a dedicated Web Worker (`self`).
 pub const DedicatedWorkerGlobalScope =
     @import("Worker/DedicatedWorkerGlobalScope.zig");
+/// Paired two-port `MessageChannel` wrapper.
 pub const MessageChannel = @import("Worker/MessageChannel.zig");
+/// Entangled `MessagePort` endpoint wrapper.
 pub const MessagePort = @import("Worker/MessagePort.zig");
+/// Multi-context `SharedWorker` wrapper.
 pub const SharedWorker = @import("Worker/SharedWorker.zig");
+/// Global scope wrapper inside a `SharedWorker` (`self`).
 pub const SharedWorkerGlobalScope =
     @import("Worker/SharedWorkerGlobalScope.zig");
+/// `WorkerLocation` wrapper exposed inside worker global scopes.
 pub const WorkerLocation = @import("Worker/WorkerLocation.zig");
+/// `WorkerNavigator` wrapper exposed inside worker global scopes.
 pub const WorkerNavigator = @import("Worker/WorkerNavigator.zig");
 
-// 2. Shortcuts on imports
+// Shortcuts on imports
 const Worker = @This();
 const zjb = webapi.zjb;
 
-// 3. File-level struct members
+// File-level struct members
 handle: zjb.Handle,
 pub const @"null": Worker = .{ .handle = .null };
 
-// 7. Public functions
+// Public functions
 /// Returns true if `Worker` is available in the current global scope.
 pub fn isSupported() bool {
     const cls = zjb.ConstHandle.global.get("Worker", zjb.Handle);
@@ -119,47 +126,47 @@ pub fn EventFor(comptime event_name: []const u8) type {
     return webapi.Event.EventFor(event_name);
 }
 
-/// Attaches a context-bound listener receiving `Worker.EventFor(ev)`.
+/// Attaches a context-bound listener receiving `Worker.EventFor(event)`.
 pub fn addEventListener(
     self: Worker,
-    comptime ev: []const u8,
+    comptime event: []const u8,
     comptime Context: type,
     ctx: *Context,
-    comptime f: *const fn (*Context, EventFor(ev)) void,
+    comptime f: *const fn (*Context, EventFor(event)) void,
 ) void {
     std.debug.assert(!self.handle.isNull());
-    std.debug.assert(ev.len > 0);
+    std.debug.assert(event.len > 0);
     webapi.boundEventListenerTyped(
         Context,
-        EventFor(ev),
-        ev,
+        EventFor(event),
+        event,
         self.handle,
         f,
         ctx,
     );
 }
 
-/// Attaches an owned-handle typed listener receiving `Worker.EventFor(ev)`.
+/// Attaches an owned-handle typed listener receiving `Worker.EventFor(event)`.
 pub fn addEventListenerOwned(
     self: Worker,
-    comptime ev: []const u8,
+    comptime event: []const u8,
     comptime Context: type,
     ctx: *Context,
-    comptime f: *const fn (*Context, EventFor(ev)) void,
+    comptime f: *const fn (*Context, EventFor(event)) void,
 ) void {
     std.debug.assert(!self.handle.isNull());
-    std.debug.assert(ev.len > 0);
+    std.debug.assert(event.len > 0);
     webapi.boundEventListenerTypedOwned(
         Context,
-        EventFor(ev),
-        ev,
+        EventFor(event),
+        event,
         self.handle,
         f,
         ctx,
     );
 }
 
-// 8. Extra classes and constants
+// Extra classes and constants
 
 /// Script evaluation mode for `Worker` and `SharedWorker`.
 pub const Type = enum {

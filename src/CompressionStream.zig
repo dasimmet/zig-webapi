@@ -1,23 +1,31 @@
 //! Type-safe wrapper for the Compression Streams API `CompressionStream`.
 //! https://developer.mozilla.org/en-US/docs/Web/API/CompressionStream
 
+// Imports
 const std = @import("std");
 const webapi = @import("webapi.zig");
 const DecompressionStream = @import("DecompressionStream.zig");
+
+// Shortcuts on imports
+const CompressionStream = @This();
 const zjb = webapi.zjb;
 
-const CompressionStream = @This();
-
+/// Compression algorithm formats supported by `CompressionStream`.
 pub const CompressionFormat = DecompressionStream.CompressionFormat;
+/// Re-exported `ReadableStream` wrapper.
 pub const ReadableStream = DecompressionStream.ReadableStream;
+/// Re-exported `WritableStream` wrapper.
 pub const WritableStream = DecompressionStream.WritableStream;
+/// Re-exported `WritableStreamDefaultWriter` wrapper.
 pub const WritableStreamDefaultWriter =
     DecompressionStream.WritableStreamDefaultWriter;
 
+// File-level struct members
 /// Underlying JavaScript `CompressionStream` handle.
 handle: zjb.Handle,
 pub const @"null": CompressionStream = .{ .handle = .null };
 
+// init
 /// Creates a new `CompressionStream` for the given `CompressionFormat`.
 /// https://developer.mozilla.org/en-US/docs/Web/API/CompressionStream/CompressionStream
 pub fn init(format: CompressionFormat) CompressionStream {
@@ -28,6 +36,22 @@ pub fn init(format: CompressionFormat) CompressionStream {
     std.debug.assert(@backingInt(h) != 0);
     return .fromHandle(h);
 }
+
+/// Attempts to construct a `CompressionStream` for `format` via
+/// `webapi.js.tryConstruct`, returning `null` if the host browser does not
+/// support `format` (e.g. `brotli` or `zstd`).
+pub fn tryInit(format: CompressionFormat) ?CompressionStream {
+    const args = webapi.Array.init();
+    defer args.release();
+    args.push(webapi.constTagName(format));
+    const h = webapi.js.tryConstruct(
+        zjb.global("CompressionStream"),
+        args,
+    ) orelse return null;
+    return .fromHandle(h);
+}
+
+// Public functions
 
 /// Wraps an existing non-null JavaScript `CompressionStream` handle.
 pub fn fromHandle(handle: zjb.Handle) CompressionStream {
@@ -70,7 +94,11 @@ pub fn compress(
     format: CompressionFormat,
     bytes: []const u8,
 ) webapi.Fetch.Response {
-    return DecompressionStream.transformBytes("CompressionStream", format, bytes);
+    return DecompressionStream.transformBytes(
+        "CompressionStream",
+        format,
+        bytes,
+    );
 }
 
 /// Compresses a JS buffer/TypedArray handle using `format` and returns a

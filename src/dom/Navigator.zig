@@ -1,7 +1,7 @@
 //! Navigator Web API interface representing user agent state and identity.
 //! https://developer.mozilla.org/en-US/docs/Web/API/Navigator
 
-// 1. Imports
+// Imports
 const std = @import("std");
 const webapi = @import("../webapi.zig");
 const Clipboard = @import("Clipboard.zig");
@@ -10,16 +10,16 @@ const RelatedApplication = @import("RelatedApplication.zig");
 const ServiceWorkerContainer = @import("ServiceWorkerContainer.zig");
 const Share = @import("Share.zig");
 
-// 2. Shortcuts on imports
+// Shortcuts on imports
 const Navigator = @This();
 const MediaDevices = webapi.MediaDevices;
 const zjb = webapi.zjb;
 
-// 3. File-level struct members
+// File-level struct members
 handle: zjb.Handle,
 pub const @"null": Navigator = .{ .handle = .null };
 
-// 7. Public functions
+// Public functions
 /// Wraps a non-null JS `Navigator` handle.
 pub fn fromHandle(handle: zjb.Handle) Navigator {
     std.debug.assert(!handle.isNull());
@@ -68,7 +68,8 @@ pub fn serviceWorker(self: Navigator) ServiceWorkerContainer {
     return ServiceWorkerContainer.fromHandle(h);
 }
 
-/// Returns the Geolocation interface for querying device location, or `.null` if unsupported.
+/// Returns the `Geolocation` interface for querying device location, or `.null`
+/// if unsupported.
 /// https://developer.mozilla.org/en-US/docs/Web/API/Navigator/geolocation
 pub fn geolocation(self: Navigator) Geolocation {
     std.debug.assert(!self.handle.isNull());

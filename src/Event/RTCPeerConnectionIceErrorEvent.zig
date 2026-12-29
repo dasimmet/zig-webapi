@@ -1,22 +1,22 @@
-//! RTCPeerConnectionIceErrorEvent Web API interface providing details about an error
-//! that occurred while gathering ICE candidates.
-//! Used by `"icecandidateerror"` listeners (inherits from Event).
+//! RTCPeerConnectionIceErrorEvent Web API interface providing details about an
+//! error that occurred while gathering ICE candidates.
+//! Used by `"icecandidateerror"` listeners (inherits from `Event`).
 //! https://developer.mozilla.org/en-US/docs/Web/API/RTCPeerConnectionIceErrorEvent
 
-// 1. Imports
+// Imports
 const std = @import("std");
 const webapi = @import("../webapi.zig");
 const Event = @import("../Event.zig");
 
-// 2. Shortcuts on imports
+// Shortcuts on imports
 const RTCPeerConnectionIceErrorEvent = @This();
 const zjb = webapi.zjb;
 
-// 3. File-level struct members
+// File-level struct members
 handle: zjb.Handle,
 pub const @"null": RTCPeerConnectionIceErrorEvent = .{ .handle = .null };
 
-// 7. Public functions
+// Public functions
 /// Wraps a non-null JS RTCPeerConnectionIceErrorEvent handle.
 pub fn fromHandle(handle: zjb.Handle) RTCPeerConnectionIceErrorEvent {
     std.debug.assert(!handle.isNull());
@@ -58,9 +58,10 @@ pub fn stopPropagation(self: RTCPeerConnectionIceErrorEvent) void {
     self.asEvent().stopPropagation();
 }
 
-/// Copies the local IP address used to communicate with the STUN or TURN server into `buf`.
+/// Copies the local IP address used to communicate with the STUN or TURN server
+/// into `buf`.
 /// https://developer.mozilla.org/en-US/docs/Web/API/RTCPeerConnectionIceErrorEvent/address
-pub fn address(self: RTCPeerConnectionIceErrorEvent, buf: []u8) []const u8 {
+pub fn address(self: RTCPeerConnectionIceErrorEvent, buf: []u8) []u8 {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(buf.len > 0);
     const addr_h = self.handle.get("address", zjb.Handle);
@@ -78,7 +79,7 @@ pub fn port(self: RTCPeerConnectionIceErrorEvent) i32 {
 
 /// Copies the URL of the STUN or TURN server that failed into `buf`.
 /// https://developer.mozilla.org/en-US/docs/Web/API/RTCPeerConnectionIceErrorEvent/url
-pub fn url(self: RTCPeerConnectionIceErrorEvent, buf: []u8) []const u8 {
+pub fn url(self: RTCPeerConnectionIceErrorEvent, buf: []u8) []u8 {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(buf.len > 0);
     const url_h = self.handle.get("url", zjb.Handle);
@@ -96,7 +97,7 @@ pub fn errorCode(self: RTCPeerConnectionIceErrorEvent) i32 {
 
 /// Copies the human-readable STUN/TURN error text into `buf`.
 /// https://developer.mozilla.org/en-US/docs/Web/API/RTCPeerConnectionIceErrorEvent/errorText
-pub fn errorText(self: RTCPeerConnectionIceErrorEvent, buf: []u8) []const u8 {
+pub fn errorText(self: RTCPeerConnectionIceErrorEvent, buf: []u8) []u8 {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(buf.len > 0);
     const text_h = self.handle.get("errorText", zjb.Handle);

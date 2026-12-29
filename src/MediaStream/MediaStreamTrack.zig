@@ -2,20 +2,20 @@
 //! an audio or video source within a `MediaStream`.
 //! https://developer.mozilla.org/en-US/docs/Web/API/MediaStreamTrack
 
-// 1. Imports
+// Imports
 const std = @import("std");
 const webapi = @import("../webapi.zig");
 
-// 2. Shortcuts on imports
+// Shortcuts on imports
 const MediaStreamTrack = @This();
 const Event = webapi.Event;
 const zjb = webapi.zjb;
 
-// 3. File-level struct members
+// File-level struct members
 handle: zjb.Handle,
 pub const @"null": MediaStreamTrack = .{ .handle = .null };
 
-// 7. Public functions
+// Public functions
 /// Wraps a non-null JS `MediaStreamTrack` handle.
 pub fn fromHandle(handle: zjb.Handle) MediaStreamTrack {
     std.debug.assert(!handle.isNull());
@@ -40,7 +40,8 @@ pub fn id(self: MediaStreamTrack, buf: []u8) []u8 {
 }
 
 /// Copies the human-readable device/source label (`track.label`) into `buf`.
-/// Note: browsers may return an empty string before media permissions are granted.
+/// Note: browsers may return an empty string before media permissions are
+/// granted.
 /// https://developer.mozilla.org/en-US/docs/Web/API/MediaStreamTrack/label
 pub fn label(self: MediaStreamTrack, buf: []u8) []u8 {
     return readStringProp(self.handle, "label", buf);
@@ -117,18 +118,18 @@ pub fn getSettings(self: MediaStreamTrack) Settings {
     return Settings.fromHandle(h);
 }
 
-/// Attaches a typed listener (e.g. `"ended"`, `"mute"`, `"unmute"`).
+/// Attaches a context-bound listener (e.g. `"ended"`, `"mute"`, `"unmute"`).
 pub fn addEventListener(
     self: MediaStreamTrack,
     comptime event: []const u8,
-    comptime T: type,
-    ctx: *T,
-    comptime f: *const fn (*T, Event.EventFor(event)) void,
+    comptime Context: type,
+    ctx: *Context,
+    comptime f: *const fn (*Context, Event.EventFor(event)) void,
 ) void {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(event.len > 0);
     webapi.boundEventListenerTyped(
-        T,
+        Context,
         Event.EventFor(event),
         event,
         self.handle,
@@ -137,13 +138,35 @@ pub fn addEventListener(
     );
 }
 
-// 8. Extra classes
+/// Attaches an owned-handle typed listener receiving `Event.EventFor(event)`.
+pub fn addEventListenerOwned(
+    self: MediaStreamTrack,
+    comptime event: []const u8,
+    comptime Context: type,
+    ctx: *Context,
+    comptime f: *const fn (*Context, Event.EventFor(event)) void,
+) void {
+    std.debug.assert(!self.handle.isNull());
+    std.debug.assert(event.len > 0);
+    webapi.boundEventListenerTypedOwned(
+        Context,
+        Event.EventFor(event),
+        event,
+        self.handle,
+        f,
+        ctx,
+    );
+}
+
+// Extra classes
 /// Media category of a `MediaStreamTrack`.
 pub const Kind = enum {
     audio,
     video,
     unknown,
 
+    /// Parses a `MediaStreamTrack.kind` string, returning `.unknown` if
+    /// unrecognized.
     pub fn fromString(s: []const u8) Kind {
         if (std.mem.eql(u8, s, "audio")) return .audio;
         if (std.mem.eql(u8, s, "video")) return .video;
@@ -157,6 +180,8 @@ pub const ReadyState = enum {
     ended,
     unknown,
 
+    /// Parses a `MediaStreamTrack.readyState` string, returning `.unknown` if
+    /// unrecognized.
     pub fn fromString(s: []const u8) ReadyState {
         if (std.mem.eql(u8, s, "live")) return .live;
         if (std.mem.eql(u8, s, "ended")) return .ended;
@@ -164,7 +189,8 @@ pub const ReadyState = enum {
     }
 };
 
-/// Snapshot of `MediaTrackSettings` returned by `MediaStreamTrack.getSettings()`.
+/// Snapshot of `MediaTrackSettings` returned by
+/// `MediaStreamTrack.getSettings()`.
 /// https://developer.mozilla.org/en-US/docs/Web/API/MediaTrackSettings
 pub const Settings = struct {
     width: ?u32 = null,
@@ -179,19 +205,19 @@ pub const Settings = struct {
     auto_gain_control: ?bool = null,
 
     /// Extracts settings properties from a JS `MediaTrackSettings` handle.
-    pub fn fromHandle(h: zjb.Handle) Settings {
-        if (h.isNull()) return .{};
+    pub fn fromHandle(handle: zjb.Handle) Settings {
+        if (handle.isNull()) return .{};
         return .{
-            .width = readOptionalU32(h, "width"),
-            .height = readOptionalU32(h, "height"),
-            .aspect_ratio = readOptionalF64(h, "aspectRatio"),
-            .frame_rate = readOptionalF64(h, "frameRate"),
-            .sample_rate = readOptionalU32(h, "sampleRate"),
-            .sample_size = readOptionalU32(h, "sampleSize"),
-            .channel_count = readOptionalU32(h, "channelCount"),
-            .echo_cancellation = readOptionalBool(h, "echoCancellation"),
-            .noise_suppression = readOptionalBool(h, "noiseSuppression"),
-            .auto_gain_control = readOptionalBool(h, "autoGainControl"),
+            .width = readOptionalU32(handle, "width"),
+            .height = readOptionalU32(handle, "height"),
+            .aspect_ratio = readOptionalF64(handle, "aspectRatio"),
+            .frame_rate = readOptionalF64(handle, "frameRate"),
+            .sample_rate = readOptionalU32(handle, "sampleRate"),
+            .sample_size = readOptionalU32(handle, "sampleSize"),
+            .channel_count = readOptionalU32(handle, "channelCount"),
+            .echo_cancellation = readOptionalBool(handle, "echoCancellation"),
+            .noise_suppression = readOptionalBool(handle, "noiseSuppression"),
+            .auto_gain_control = readOptionalBool(handle, "autoGainControl"),
         };
     }
 };
@@ -248,7 +274,7 @@ pub const List = struct {
     }
 };
 
-// 9. Private declarations
+// Private declarations
 fn readStringProp(h: zjb.Handle, comptime prop: []const u8, buf: []u8) []u8 {
     std.debug.assert(!h.isNull());
     std.debug.assert(buf.len > 0);

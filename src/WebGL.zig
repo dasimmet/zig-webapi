@@ -292,7 +292,6 @@ pub const Buffer = struct {
 
     /// Null sentinel `Buffer` handle.
     pub const @"null": Buffer = .{ .handle = .null };
-    pub const null_buffer: Buffer = .{ .handle = .null };
 
     /// Wraps a non-null JS `WebGLBuffer` handle.
     pub fn fromHandle(handle: zjb.Handle) Buffer {
@@ -315,7 +314,7 @@ pub const Buffer = struct {
 /// Allocates a new `WebGLBuffer` object. Caller must call `release()`.
 pub fn createBuffer(self: WebGL) Buffer {
     const h = self.handle.call("createBuffer", .{}, zjb.Handle);
-    if (h.isNull()) return .null_buffer;
+    if (h.isNull()) return .null;
     return Buffer.fromHandle(h);
 }
 
@@ -350,7 +349,6 @@ pub const Texture = struct {
 
     /// Null sentinel `Texture` handle.
     pub const @"null": Texture = .{ .handle = .null };
-    pub const null_texture: Texture = .{ .handle = .null };
 
     /// Wraps a non-null JS `WebGLTexture` handle.
     pub fn fromHandle(handle: zjb.Handle) Texture {
@@ -373,7 +371,7 @@ pub const Texture = struct {
 /// Allocates a new `WebGLTexture` object. Caller must call `release()`.
 pub fn createTexture(self: WebGL) Texture {
     const h = self.handle.call("createTexture", .{}, zjb.Handle);
-    if (h.isNull()) return .null_texture;
+    if (h.isNull()) return .null;
     return Texture.fromHandle(h);
 }
 
@@ -471,7 +469,6 @@ pub const Shader = struct {
 
     /// Null sentinel `Shader` handle.
     pub const @"null": Shader = .{ .handle = .null };
-    pub const null_shader: Shader = .{ .handle = .null };
 
     /// Wraps a non-null JS `WebGLShader` handle.
     pub fn fromHandle(handle: zjb.Handle) Shader {
@@ -495,7 +492,7 @@ pub const Shader = struct {
 /// Caller must release the returned wrapper via `release()`.
 pub fn createShader(self: WebGL, shader_type: i32) Shader {
     const h = self.handle.call("createShader", .{shader_type}, zjb.Handle);
-    if (h.isNull()) return .null_shader;
+    if (h.isNull()) return .null;
     return Shader.fromHandle(h);
 }
 
@@ -541,7 +538,6 @@ pub const Program = struct {
 
     /// Null sentinel `Program` handle.
     pub const @"null": Program = .{ .handle = .null };
-    pub const null_program: Program = .{ .handle = .null };
 
     /// Wraps a non-null JS `WebGLProgram` handle.
     pub fn fromHandle(handle: zjb.Handle) Program {
@@ -564,7 +560,7 @@ pub const Program = struct {
 /// Creates a new `WebGLProgram`. Caller must call `release()`.
 pub fn createProgram(self: WebGL) Program {
     const h = self.handle.call("createProgram", .{}, zjb.Handle);
-    if (h.isNull()) return .null_program;
+    if (h.isNull()) return .null;
     return Program.fromHandle(h);
 }
 
@@ -659,7 +655,6 @@ pub const UniformLocation = struct {
 
     /// Null sentinel `UniformLocation` handle.
     pub const @"null": UniformLocation = .{ .handle = .null };
-    pub const null_location: UniformLocation = .{ .handle = .null };
 
     /// Wraps a non-null JS `WebGLUniformLocation` handle.
     pub fn fromHandle(handle: zjb.Handle) UniformLocation {
@@ -687,7 +682,6 @@ pub const Framebuffer = struct {
 
     /// Null sentinel `Framebuffer` handle.
     pub const @"null": Framebuffer = .{ .handle = .null };
-    pub const null_framebuffer: Framebuffer = .{ .handle = .null };
 
     /// Wraps a non-null JS `WebGLFramebuffer` handle.
     pub fn fromHandle(handle: zjb.Handle) Framebuffer {
@@ -713,7 +707,6 @@ pub const Renderbuffer = struct {
 
     /// Null sentinel `Renderbuffer` handle.
     pub const @"null": Renderbuffer = .{ .handle = .null };
-    pub const null_renderbuffer: Renderbuffer = .{ .handle = .null };
 
     /// Wraps a non-null JS `WebGLRenderbuffer` handle.
     pub fn fromHandle(handle: zjb.Handle) Renderbuffer {
@@ -739,7 +732,6 @@ pub const VertexArray = struct {
 
     /// Null sentinel `VertexArray` handle.
     pub const @"null": VertexArray = .{ .handle = .null };
-    pub const null_vao: VertexArray = .{ .handle = .null };
 
     /// Wraps a non-null JS `WebGLVertexArrayObject` handle.
     pub fn fromHandle(handle: zjb.Handle) VertexArray {
@@ -786,7 +778,7 @@ pub fn getUniformLocation(
         .{ program.handle, name_s },
         zjb.Handle,
     );
-    if (h.isNull()) return .null_location;
+    if (h.isNull()) return .null;
     return UniformLocation.fromHandle(h);
 }
 

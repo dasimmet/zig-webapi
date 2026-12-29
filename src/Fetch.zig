@@ -1,9 +1,14 @@
 //! Type-safe wrapper for the browser Fetch API.
 //! https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API
+
+// Imports
 const std = @import("std");
 const webapi = @import("webapi.zig");
+
+// Shortcuts on imports
 const zjb = webapi.zjb;
 
+// Types
 /// Type-safe wrapper for HTTP request and response headers.
 pub const Headers = struct {
     handle: zjb.Handle,
@@ -214,8 +219,13 @@ pub const Response = struct {
     }
 };
 
-/// Dispatches a fetch request returning a Promise that resolves to a Response.
-pub fn fetch(url: []const u8, init: ?RequestInit) webapi.Promise.Typed(Response) {
+// Public functions
+/// Dispatches a fetch request returning a `Promise` that resolves to a
+/// `Response`.
+pub fn fetch(
+    url: []const u8,
+    init: ?RequestInit,
+) webapi.Promise.Typed(Response) {
     std.debug.assert(url.len > 0);
     const url_s = zjb.string(url);
     defer url_s.release();

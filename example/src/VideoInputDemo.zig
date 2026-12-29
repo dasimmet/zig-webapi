@@ -3,11 +3,11 @@
 //! `videoHeight`), and `CanvasRenderingContext2D.drawImageScaled` for frame
 //! snapshot capture.
 
-// 1. Imports
+// Imports
 const std = @import("std");
 const webapi = @import("webapi");
 
-// 2. Shortcuts on imports
+// Shortcuts on imports
 const VideoInputDemo = @This();
 const Canvas2D = webapi.CanvasRenderingContext2D;
 const dom = webapi.dom;
@@ -17,7 +17,7 @@ const MediaDevices = webapi.MediaDevices;
 const MediaStream = webapi.MediaStream;
 const zjb = webapi.zjb;
 
-// 3. File-level struct members
+// File-level struct members
 video: HTMLVideoElement = .null,
 snap_canvas: dom.Element = .null,
 snap_ctx: Canvas2D = .null,
@@ -26,7 +26,7 @@ request_pending: bool = false,
 running: bool = false,
 snap_count: u32 = 0,
 
-// 7. Public functions
+// Public functions
 /// Attaches camera start/stop and frame snapshot listeners and initializes the
 /// snapshot preview canvas.
 pub fn bind(self: *VideoInputDemo) void {
@@ -59,7 +59,7 @@ pub fn bind(self: *VideoInputDemo) void {
     }
 }
 
-// 9. Private declarations
+// Private declarations
 fn onToggleClick(self: *VideoInputDemo, _: Event.PointerEvent) void {
     if (self.running) {
         self.stopCamera("Camera stopped.");

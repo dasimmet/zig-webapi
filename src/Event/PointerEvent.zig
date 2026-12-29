@@ -4,21 +4,21 @@
 //! https://developer.mozilla.org/en-US/docs/Web/API/Element/click_event
 //! https://developer.mozilla.org/en-US/docs/Web/API/Element/contextmenu_event
 
-// 1. Imports
+// Imports
 const std = @import("std");
 const webapi = @import("../webapi.zig");
 const Event = @import("../Event.zig");
 const MouseEvent = @import("MouseEvent.zig");
 
-// 2. Shortcuts on imports
+// Shortcuts on imports
 const PointerEvent = @This();
 const zjb = webapi.zjb;
 
-// 3. File-level struct members
+// File-level struct members
 handle: zjb.Handle,
 pub const @"null": PointerEvent = .{ .handle = .null };
 
-// 7. Public functions
+// Public functions
 /// Wraps a non-null JS PointerEvent handle.
 pub fn fromHandle(handle: zjb.Handle) PointerEvent {
     std.debug.assert(!handle.isNull());
@@ -80,9 +80,9 @@ pub fn pointerId(self: PointerEvent) i32 {
     return self.handle.get("pointerId", i32);
 }
 
-/// Copies the device type ("mouse", "pen", "touch") into `buf`.
+/// Copies the device type (`"mouse"`, `"pen"`, `"touch"`) into `buf`.
 /// https://developer.mozilla.org/en-US/docs/Web/API/PointerEvent/pointerType
-pub fn pointerType(self: PointerEvent, buf: []u8) []const u8 {
+pub fn pointerType(self: PointerEvent, buf: []u8) []u8 {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(buf.len > 0);
     const type_h = self.handle.get("pointerType", zjb.Handle);

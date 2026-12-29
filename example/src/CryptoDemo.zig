@@ -1,22 +1,22 @@
 //! Web Crypto (`window.crypto.randomUUID`, `getRandomValues`, `SubtleCrypto`
 //! SHA-256 digest) demo.
 
-// 1. Imports
+// Imports
 const std = @import("std");
 const webapi = @import("webapi");
 const DomEventsDemo = @import("DomEventsDemo.zig");
 
-// 2. Shortcuts on imports
+// Shortcuts on imports
 const CryptoDemo = @This();
 const dom = webapi.dom;
 const Event = webapi.Event;
 const zjb = webapi.zjb;
 
-// 3. File-level struct members
+// File-level struct members
 allocator: std.mem.Allocator,
 dom_events: ?*DomEventsDemo = null,
 
-// 7. Public functions
+// Public functions
 /// Attaches `#btn-crypto-uuid` and `#btn-crypto-digest` click listeners.
 pub fn bind(self: *CryptoDemo, dom_events: *DomEventsDemo) void {
     self.dom_events = dom_events;
@@ -31,7 +31,7 @@ pub fn bind(self: *CryptoDemo, dom_events: *DomEventsDemo) void {
     }
 }
 
-// 9. Private declarations
+// Private declarations
 fn formatHex(bytes: []const u8, out: []u8) []const u8 {
     const hex = "0123456789abcdef";
     const n = @min(bytes.len, out.len / 2);

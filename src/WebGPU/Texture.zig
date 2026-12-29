@@ -1,21 +1,21 @@
 //! Type-safe wrapper for `GPUTexture` (`WebGPU`).
 //! https://developer.mozilla.org/en-US/docs/Web/API/GPUTexture
 
-// 1. Imports
+// Imports
 const std = @import("std");
 const webapi = @import("../webapi.zig");
 const TextureView = @import("TextureView.zig");
 const types = @import("types.zig");
 
-// 2. Shortcuts on imports
+// Shortcuts on imports
 const Texture = @This();
 const zjb = webapi.zjb;
 
-// 3. File-level struct members
+// File-level struct members
 handle: zjb.Handle,
 pub const @"null": Texture = .{ .handle = .null };
 
-// 7. Public functions
+// Public functions
 /// Wraps a non-null JS `GPUTexture` handle.
 pub fn fromHandle(handle: zjb.Handle) Texture {
     std.debug.assert(!handle.isNull());
@@ -128,7 +128,7 @@ pub fn setLabel(self: Texture, value: []const u8) void {
     types.setStr(self.handle, "label", value);
 }
 
-// 8. Extra classes
+// Extra classes
 /// Texture creation descriptor (`GPUTextureDescriptor`).
 /// https://developer.mozilla.org/en-US/docs/Web/API/GPUDevice/createTexture
 pub const Descriptor = struct {

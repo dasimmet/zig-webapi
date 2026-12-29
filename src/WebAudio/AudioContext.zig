@@ -1,12 +1,12 @@
 //! Real-time audio context for decoding and playing `AudioBuffer` assets.
 //! https://developer.mozilla.org/en-US/docs/Web/API/AudioContext
 
-// 1. Imports
+// Imports
 const std = @import("std");
 const webapi = @import("../webapi.zig");
 const WebAudio = @import("../WebAudio.zig");
 
-// 2. Shortcuts on imports
+// Shortcuts on imports
 const AudioContext = @This();
 const AnalyserNode = WebAudio.AnalyserNode;
 const AudioBuffer = WebAudio.AudioBuffer;
@@ -18,11 +18,11 @@ const MediaStreamAudioSourceNode = WebAudio.MediaStreamAudioSourceNode;
 const Promise = webapi.Promise;
 const zjb = webapi.zjb;
 
-// 3. File-level struct members
+// File-level struct members
 handle: zjb.Handle,
 pub const @"null": AudioContext = .{ .handle = .null };
 
-// 5. init
+// init
 /// Constructs a new `AudioContext`.
 /// https://developer.mozilla.org/en-US/docs/Web/API/AudioContext/AudioContext
 pub fn init() AudioContext {
@@ -30,7 +30,7 @@ pub fn init() AudioContext {
     return fromHandle(h);
 }
 
-// 7. Public functions
+// Public functions
 /// Returns `true` if `AudioContext` is available in the current global scope.
 pub fn isSupported() bool {
     const cls = zjb.ConstHandle.global.get("AudioContext", zjb.Handle);

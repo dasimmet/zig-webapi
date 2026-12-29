@@ -2,19 +2,19 @@
 //! or output device returned by `MediaDevices.enumerateDevices()`.
 //! https://developer.mozilla.org/en-US/docs/Web/API/MediaDeviceInfo
 
-// 1. Imports
+// Imports
 const std = @import("std");
 const webapi = @import("../webapi.zig");
 
-// 2. Shortcuts on imports
+// Shortcuts on imports
 const MediaDeviceInfo = @This();
 const zjb = webapi.zjb;
 
-// 3. File-level struct members
+// File-level struct members
 handle: zjb.Handle,
 pub const @"null": MediaDeviceInfo = .{ .handle = .null };
 
-// 7. Public functions
+// Public functions
 /// Wraps a non-null JS `MediaDeviceInfo` handle.
 pub fn fromHandle(handle: zjb.Handle) MediaDeviceInfo {
     std.debug.assert(!handle.isNull());
@@ -32,13 +32,15 @@ pub fn release(self: MediaDeviceInfo) void {
     self.handle.release();
 }
 
-/// Copies the origin-unique device identifier (`deviceInfo.deviceId`) into `buf`.
+/// Copies the origin-unique device identifier (`deviceInfo.deviceId`) into
+/// `buf`.
 /// https://developer.mozilla.org/en-US/docs/Web/API/MediaDeviceInfo/deviceId
 pub fn deviceId(self: MediaDeviceInfo, buf: []u8) []u8 {
     return readStringProp(self.handle, "deviceId", buf);
 }
 
-/// Copies the physical hardware group identifier (`deviceInfo.groupId`) into `buf`.
+/// Copies the physical hardware group identifier (`deviceInfo.groupId`) into
+/// `buf`.
 /// https://developer.mozilla.org/en-US/docs/Web/API/MediaDeviceInfo/groupId
 pub fn groupId(self: MediaDeviceInfo, buf: []u8) []u8 {
     return readStringProp(self.handle, "groupId", buf);
@@ -60,7 +62,7 @@ pub fn kind(self: MediaDeviceInfo) Kind {
     return Kind.fromString(readStringProp(self.handle, "kind", &buf));
 }
 
-// 8. Extra classes
+// Extra classes
 /// Hardware device category reported by `MediaDeviceInfo.kind`.
 pub const Kind = enum {
     audioinput,
@@ -68,6 +70,8 @@ pub const Kind = enum {
     videoinput,
     unknown,
 
+    /// Parses a `MediaDeviceInfo.kind` string, returning `.unknown` if
+    /// unrecognized.
     pub fn fromString(s: []const u8) Kind {
         if (std.mem.eql(u8, s, "audioinput")) return .audioinput;
         if (std.mem.eql(u8, s, "audiooutput")) return .audiooutput;
@@ -128,7 +132,7 @@ pub const List = struct {
     }
 };
 
-// 9. Private declarations
+// Private declarations
 fn readStringProp(h: zjb.Handle, comptime prop: []const u8, buf: []u8) []u8 {
     std.debug.assert(!h.isNull());
     std.debug.assert(buf.len > 0);

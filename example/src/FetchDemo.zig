@@ -1,21 +1,21 @@
 //! Fetch API (`webapi.fetch`), typed Promises, and browser file download demo.
 
-// 1. Imports
+// Imports
 const std = @import("std");
 const webapi = @import("webapi");
 const WebGLDemo = @import("WebGLDemo.zig");
 
-// 2. Shortcuts on imports
+// Shortcuts on imports
 const FetchDemo = @This();
 const dom = webapi.dom;
 const Event = webapi.Event;
 const Fetch = webapi.Fetch;
 const zjb = webapi.zjb;
 
-// 3. File-level struct members
+// File-level struct members
 webgl: ?*const WebGLDemo = null,
 
-// 7. Public functions
+// Public functions
 /// Attaches `#btn-fetch` and `#btn-download` click listeners.
 pub fn bind(self: *FetchDemo, webgl: *const WebGLDemo) void {
     self.webgl = webgl;
@@ -30,7 +30,7 @@ pub fn bind(self: *FetchDemo, webgl: *const WebGLDemo) void {
     }
 }
 
-// 9. Private declarations
+// Private declarations
 fn onFetchClick(self: *FetchDemo, _: Event.PointerEvent) void {
     dom.document().setElemText("fetch-output", "Fetching data.json...");
     const req = webapi.fetch("data.json", null);

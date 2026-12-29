@@ -1,15 +1,25 @@
+//! Browser file download trigger from raw byte slices via temporary `Blob`
+//! object URLs and `<a download>` anchor clicks.
+
+// Imports
 const std = @import("std");
 const webapi = @import("webapi.zig");
+
+// Shortcuts on imports
 const zjb = webapi.zjb;
 
+// Types
+/// File payload, target filename, and MIME type passed to `download.bytes`.
 pub const Options = struct {
     bytes: []const u8,
     filename: []const u8,
     mimetype: []const u8 = "application/octet-stream",
 };
 
-/// downloads bytes as a file from the browser
+// Public functions
+/// Triggers a browser file download of `opt.bytes` named `opt.filename`.
 pub fn bytes(opt: Options) void {
+    _ = std;
     const bytes_blob = webapi.Blob.fromBytes(opt.bytes, .{
         .type = opt.mimetype,
     });

@@ -1,21 +1,21 @@
 //! Type-safe wrapper for `GPUBuffer` (`WebGPU`).
 //! https://developer.mozilla.org/en-US/docs/Web/API/GPUBuffer
 
-// 1. Imports
+// Imports
 const std = @import("std");
 const webapi = @import("../webapi.zig");
 const types = @import("types.zig");
 
-// 2. Shortcuts on imports
+// Shortcuts on imports
 const Buffer = @This();
 const Promise = webapi.Promise;
 const zjb = webapi.zjb;
 
-// 3. File-level struct members
+// File-level struct members
 handle: zjb.Handle,
 pub const @"null": Buffer = .{ .handle = .null };
 
-// 7. Public functions
+// Public functions
 /// Wraps a non-null JS `GPUBuffer` handle.
 pub fn fromHandle(handle: zjb.Handle) Buffer {
     std.debug.assert(!handle.isNull());
@@ -175,7 +175,7 @@ pub fn destroy(self: Buffer) void {
     self.handle.call("destroy", .{}, void);
 }
 
-// 8. Extra classes
+// Extra classes
 /// Buffer creation descriptor (`GPUBufferDescriptor`).
 /// https://developer.mozilla.org/en-US/docs/Web/API/GPUDevice/createBuffer
 pub const Descriptor = struct {

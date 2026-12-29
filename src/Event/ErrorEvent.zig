@@ -1,21 +1,22 @@
-//! ErrorEvent Web API interface providing information about runtime or script errors.
-//! Used by `"error"` listeners on `Window`, `Worker`, and `SharedWorker` (inherits from Event).
+//! ErrorEvent Web API interface providing information about runtime or script
+//! errors. Used by `"error"` listeners on `Window`, `Worker`, and
+//! `SharedWorker` (inherits from `Event`).
 //! https://developer.mozilla.org/en-US/docs/Web/API/ErrorEvent
 
-// 1. Imports
+// Imports
 const std = @import("std");
 const webapi = @import("../webapi.zig");
 const Event = @import("../Event.zig");
 
-// 2. Shortcuts on imports
+// Shortcuts on imports
 const ErrorEvent = @This();
 const zjb = webapi.zjb;
 
-// 3. File-level struct members
+// File-level struct members
 handle: zjb.Handle,
 pub const @"null": ErrorEvent = .{ .handle = .null };
 
-// 7. Public functions
+// Public functions
 /// Wraps a non-null JS ErrorEvent handle.
 pub fn fromHandle(handle: zjb.Handle) ErrorEvent {
     std.debug.assert(!handle.isNull());
@@ -59,7 +60,7 @@ pub fn stopPropagation(self: ErrorEvent) void {
 
 /// Copies the human-readable error message into `buf`.
 /// https://developer.mozilla.org/en-US/docs/Web/API/ErrorEvent/message
-pub fn message(self: ErrorEvent, buf: []u8) []const u8 {
+pub fn message(self: ErrorEvent, buf: []u8) []u8 {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(buf.len > 0);
     const msg_h = self.handle.get("message", zjb.Handle);
@@ -69,7 +70,7 @@ pub fn message(self: ErrorEvent, buf: []u8) []const u8 {
 
 /// Copies the URL of the script in which the error occurred into `buf`.
 /// https://developer.mozilla.org/en-US/docs/Web/API/ErrorEvent/filename
-pub fn filename(self: ErrorEvent, buf: []u8) []const u8 {
+pub fn filename(self: ErrorEvent, buf: []u8) []u8 {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(buf.len > 0);
     const file_h = self.handle.get("filename", zjb.Handle);

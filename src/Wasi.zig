@@ -124,7 +124,7 @@ pub fn init(options: Options) !*Wasi {
 pub fn deinit(self: *Wasi) void {
     self.fs.deinit();
 
-    self.instance.release();
+    self.releaseInstance();
     self.releaseStartHandles();
 
     if (!self.import_object.isNull()) {
@@ -158,7 +158,7 @@ pub fn resetForNextRun(
     self: *Wasi,
     new_args: []const []const u8,
 ) !void {
-    self.instance.release();
+    self.releaseInstance();
     self.releaseStartHandles();
 
     self.releaseLastSuspendingPromise();
@@ -258,8 +258,7 @@ pub fn getImportObject(self: *Wasi) zjb.Handle {
         );
         defer susp_open_fn.release();
 
-        if (WebAssembly.Suspending.init(susp_open_fn) catch null) |so| {
-            var susp_open = so;
+        if (WebAssembly.Suspending.init(susp_open_fn) catch null) |susp_open| {
             defer susp_open.release();
 
             const susp_stat_fn = self.bindMethod(
@@ -268,8 +267,7 @@ pub fn getImportObject(self: *Wasi) zjb.Handle {
             );
             defer susp_stat_fn.release();
 
-            if (WebAssembly.Suspending.init(susp_stat_fn) catch null) |ss| {
-                var susp_stat = ss;
+            if (WebAssembly.Suspending.init(susp_stat_fn) catch null) |susp_stat| {
                 defer susp_stat.release();
                 wasi_obj.set("path_open", susp_open.handle);
                 wasi_obj.set("path_filestat_get", susp_stat.handle);
@@ -360,7 +358,7 @@ pub fn runWasm(self: *Wasi, wasm_bytes: []const u8) !i32 {
         self.getImportObject(),
     );
 
-    self.instance.release();
+    self.releaseInstance();
     self.setInstance(inst);
     return self.start();
 }
@@ -445,7 +443,7 @@ const RunWasmContext = struct {
             return;
         }
 
-        self.wasi.instance.release();
+        self.wasi.releaseInstance();
         self.wasi.setInstance(instance);
 
         const start_p = self.wasi.startPromise() catch {
@@ -603,6 +601,13 @@ fn releaseStartHandles(self: *Wasi) void {
     if (!self.start_resolve_h.isNull()) {
         self.start_resolve_h.release();
         self.start_resolve_h = .null;
+    }
+}
+
+fn releaseInstance(self: *Wasi) void {
+    if (!self.instance.isNull()) {
+        self.instance.release();
+        self.instance = .null;
     }
 }
 

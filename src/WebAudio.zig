@@ -1,21 +1,26 @@
 //! Minimal Web Audio API wrapper for playing decoded audio and PCM buffers.
 //! https://developer.mozilla.org/en-US/docs/Web/API/Web_Audio_API
 
-// 1. Imports
+// Imports
 const std = @import("std");
 const webapi = @import("webapi.zig");
 
+/// Real-time time- and frequency-domain audio `AnalyserNode` wrapper.
 pub const AnalyserNode = @import("WebAudio/AnalyserNode.zig");
+/// In-memory decoded or synthesized PCM `AudioBuffer` wrapper.
 pub const AudioBuffer = @import("WebAudio/AudioBuffer.zig");
+/// One-shot `AudioBufferSourceNode` playback node wrapper.
 pub const AudioBufferSourceNode = @import("WebAudio/AudioBufferSourceNode.zig");
+/// Audio-processing graph `AudioContext` wrapper.
 pub const AudioContext = @import("WebAudio/AudioContext.zig");
+/// Live `MediaStream` audio input source node wrapper.
 pub const MediaStreamAudioSourceNode =
     @import("WebAudio/MediaStreamAudioSourceNode.zig");
 
-// 2. Shortcuts on imports
+// Shortcuts on imports
 const zjb = webapi.zjb;
 
-// 8. Extra classes
+// Extra classes
 /// Playback lifecycle state of an `AudioContext`.
 /// https://developer.mozilla.org/en-US/docs/Web/API/BaseAudioContext/state
 pub const ContextState = enum {
@@ -48,7 +53,7 @@ pub const AudioDestinationNode = struct {
     }
 };
 
-// 7. Public helpers
+// Public helpers
 /// Extracts a non-null `zjb.Handle` from a handle or wrapper with `.handle`.
 pub fn handleOf(dest: anytype) zjb.Handle {
     const T = @TypeOf(dest);
@@ -60,7 +65,9 @@ pub fn handleOf(dest: anytype) zjb.Handle {
         std.debug.assert(!dest.handle.isNull());
         return dest.handle;
     }
-    @compileError("expected zjb.Handle or WebAudio wrapper struct with .handle field");
+    @compileError(
+        "expected zjb.Handle or WebAudio wrapper struct with .handle field",
+    );
 }
 
 /// Creates a temporary JS `Float32Array` view over WASM linear memory for

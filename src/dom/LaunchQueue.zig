@@ -2,20 +2,20 @@
 //! Exposed on `window.launchQueue` in browsers supporting Launch Handler API.
 //! https://developer.mozilla.org/en-US/docs/Web/API/LaunchQueue
 
-// 1. Imports
+// Imports
 const std = @import("std");
 const webapi = @import("../webapi.zig");
 const LaunchParams = @import("LaunchParams.zig");
 
-// 2. Shortcuts on imports
+// Shortcuts on imports
 const LaunchQueue = @This();
 const zjb = webapi.zjb;
 
-// 3. File-level struct members
+// File-level struct members
 handle: zjb.Handle,
 pub const @"null": LaunchQueue = .{ .handle = .null };
 
-// 7. Public functions
+// Public functions
 /// Wraps a non-null JS LaunchQueue handle.
 pub fn fromHandle(handle: zjb.Handle) LaunchQueue {
     std.debug.assert(!handle.isNull());
@@ -33,12 +33,39 @@ pub fn release(self: LaunchQueue) void {
     self.handle.release();
 }
 
-/// Registers a context-bound consumer callback invoked with `LaunchParams`
-/// whenever the PWA is launched with queued launch parameters.
+/// Registers a context-bound consumer callback invoked with a borrowed
+/// `LaunchParams` whenever the PWA is launched with queued launch parameters.
 /// https://developer.mozilla.org/en-US/docs/Web/API/LaunchQueue/setConsumer
 pub fn setConsumer(
     self: LaunchQueue,
     comptime Context: type,
+    ctx: *Context,
+    comptime consumer: *const fn (*Context, LaunchParams) void,
+) void {
+    self.setConsumerImpl(Context, false, ctx, consumer);
+}
+
+/// Like `setConsumer`, but transfers ownership of `LaunchParams` to `consumer`,
+/// which must call `.release()` when done.
+/// https://developer.mozilla.org/en-US/docs/Web/API/LaunchQueue/setConsumer
+pub fn setConsumerOwned(
+    self: LaunchQueue,
+    comptime Context: type,
+    ctx: *Context,
+    comptime consumer: *const fn (*Context, LaunchParams) void,
+) void {
+    self.setConsumerImpl(Context, true, ctx, consumer);
+}
+
+// Extra classes and constants
+/// Alias for `LaunchParams`.
+pub const Params = LaunchParams;
+
+// Private declarations
+fn setConsumerImpl(
+    self: LaunchQueue,
+    comptime Context: type,
+    comptime owned: bool,
     ctx: *Context,
     comptime consumer: *const fn (*Context, LaunchParams) void,
 ) void {
@@ -51,10 +78,10 @@ pub fn setConsumer(
             consumer(inner_ctx, LaunchParams.fromHandle(params_h));
         }
     };
-    const cb = webapi.boundFunction(Context, ctx, &Wrapper.call);
+    const cb = if (owned)
+        webapi.boundFunctionOwned(Context, ctx, &Wrapper.call)
+    else
+        webapi.boundFunction(Context, ctx, &Wrapper.call);
     defer cb.release();
     self.handle.call("setConsumer", .{cb}, void);
 }
-
-// 8. Extra classes and constants
-pub const Params = LaunchParams;

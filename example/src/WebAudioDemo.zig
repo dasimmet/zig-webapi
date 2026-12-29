@@ -1,11 +1,11 @@
 //! Web Audio API playback demo (synthesized 523.25 Hz PCM `AudioBuffer` and
 //! `decodeAudioData` playback of `blue-beep.mp3`).
 
-// 1. Imports
+// Imports
 const std = @import("std");
 const webapi = @import("webapi");
 
-// 2. Shortcuts on imports
+// Shortcuts on imports
 const WebAudioDemo = @This();
 const dom = webapi.dom;
 const Event = webapi.Event;
@@ -13,13 +13,13 @@ const Fetch = webapi.Fetch;
 const WebAudio = webapi.WebAudio;
 const zjb = webapi.zjb;
 
-// 3. File-level struct members
+// File-level struct members
 allocator: std.mem.Allocator,
 audio_ctx: WebAudio.AudioContext = .null,
 beep_buffer: WebAudio.AudioBuffer = .null,
 beep_loading: bool = false,
 
-// 7. Public functions
+// Public functions
 /// Attaches `#btn-audio-pcm` and `#btn-audio-mp3` click listeners.
 pub fn bind(self: *WebAudioDemo) void {
     const doc = dom.document();
@@ -33,7 +33,7 @@ pub fn bind(self: *WebAudioDemo) void {
     }
 }
 
-// 9. Private declarations
+// Private declarations
 fn ensureAudioContext(self: *WebAudioDemo) ?WebAudio.AudioContext {
     if (!WebAudio.AudioContext.isSupported()) {
         dom.document().setElemText(

@@ -2,22 +2,22 @@
 //! inside a shared Web Worker (`self` / `globalThis`).
 //! https://developer.mozilla.org/en-US/docs/Web/API/SharedWorkerGlobalScope
 
-// 1. Imports
+// Imports
 const std = @import("std");
 const webapi = @import("../webapi.zig");
 const Worker = @import("../Worker.zig");
 const WorkerLocation = @import("WorkerLocation.zig");
 const WorkerNavigator = @import("WorkerNavigator.zig");
 
-// 2. Shortcuts on imports
+// Shortcuts on imports
 const SharedWorkerGlobalScope = @This();
 const zjb = webapi.zjb;
 
-// 3. File-level struct members
+// File-level struct members
 handle: zjb.Handle,
 pub const @"null": SharedWorkerGlobalScope = .{ .handle = .null };
 
-// 7. Public functions
+// Public functions
 /// Returns a handle to the current `SharedWorkerGlobalScope` (`self`).
 pub fn global() SharedWorkerGlobalScope {
     const h = zjb.ConstHandle.global.asHandle();
@@ -102,41 +102,41 @@ pub fn close(self: SharedWorkerGlobalScope) void {
     self.handle.call("close", .{}, void);
 }
 
-/// Attaches a context-bound listener receiving `Worker.EventFor(ev)`
+/// Attaches a context-bound listener receiving `Worker.EventFor(event)`
 /// (e.g. `"connect"` receives `MessageEvent` with `.portAt(0)`).
 pub fn addEventListener(
     self: SharedWorkerGlobalScope,
-    comptime ev: []const u8,
+    comptime event: []const u8,
     comptime Context: type,
     ctx: *Context,
-    comptime f: *const fn (*Context, Worker.EventFor(ev)) void,
+    comptime f: *const fn (*Context, Worker.EventFor(event)) void,
 ) void {
     std.debug.assert(!self.handle.isNull());
-    std.debug.assert(ev.len > 0);
+    std.debug.assert(event.len > 0);
     webapi.boundEventListenerTyped(
         Context,
-        Worker.EventFor(ev),
-        ev,
+        Worker.EventFor(event),
+        event,
         self.handle,
         f,
         ctx,
     );
 }
 
-/// Attaches an owned-handle typed listener receiving `Worker.EventFor(ev)`.
+/// Attaches an owned-handle typed listener receiving `Worker.EventFor(event)`.
 pub fn addEventListenerOwned(
     self: SharedWorkerGlobalScope,
-    comptime ev: []const u8,
+    comptime event: []const u8,
     comptime Context: type,
     ctx: *Context,
-    comptime f: *const fn (*Context, Worker.EventFor(ev)) void,
+    comptime f: *const fn (*Context, Worker.EventFor(event)) void,
 ) void {
     std.debug.assert(!self.handle.isNull());
-    std.debug.assert(ev.len > 0);
+    std.debug.assert(event.len > 0);
     webapi.boundEventListenerTypedOwned(
         Context,
-        Worker.EventFor(ev),
-        ev,
+        Worker.EventFor(event),
+        event,
         self.handle,
         f,
         ctx,

@@ -3,24 +3,25 @@
 //! as well as audio/video device enumeration (`enumerateDevices`).
 //! https://developer.mozilla.org/en-US/docs/Web/API/MediaDevices
 
-// 1. Imports
+// Imports
 const std = @import("std");
 const webapi = @import("../webapi.zig");
 const MediaDeviceInfo = @import("MediaDeviceInfo.zig");
 const MediaStream = @import("../MediaStream.zig");
 
-// 2. Shortcuts on imports
+// Shortcuts on imports
 const MediaDevices = @This();
 const Event = webapi.Event;
 const Promise = webapi.Promise;
 const zjb = webapi.zjb;
 
-// 3. File-level struct members
+// File-level struct members
 handle: zjb.Handle,
 pub const @"null": MediaDevices = .{ .handle = .null };
 
-// 7. Public functions
-/// Returns true if `navigator.mediaDevices` is available (requires HTTPS or localhost).
+// Public functions
+/// Returns `true` if `navigator.mediaDevices` is available
+/// (requires HTTPS or localhost).
 pub fn isSupported() bool {
     const h = zjb.global("navigator").get("mediaDevices", zjb.Handle);
     defer h.release();
@@ -47,8 +48,8 @@ pub fn isGetDisplayMediaSupported() bool {
     return !fn_h.isNull();
 }
 
-/// Acquires an owned `MediaDevices` handle from `navigator.mediaDevices`, or `.null`.
-/// Caller must call `.release()` when non-null.
+/// Acquires an owned `MediaDevices` handle from `navigator.mediaDevices`, or
+/// `.null`. Caller must call `.release()` when non-null.
 /// https://developer.mozilla.org/en-US/docs/Web/API/Navigator/mediaDevices
 pub fn fromNavigator() MediaDevices {
     const h = zjb.global("navigator").get("mediaDevices", zjb.Handle);
@@ -74,8 +75,8 @@ pub fn release(self: MediaDevices) void {
 }
 
 /// Prompts the user for permission to capture audio and/or video input matching
-/// `constraints`, returning a `Promise.Typed(MediaStream)` or `null` if unsupported.
-/// Caller must `.release()` the returned `Promise`.
+/// `constraints`, returning a `Promise.Typed(MediaStream)` or `null` if
+/// unsupported. Caller must `.release()` the returned `Promise`.
 /// https://developer.mozilla.org/en-US/docs/Web/API/MediaDevices/getUserMedia
 pub fn getUserMedia(
     self: MediaDevices,
@@ -127,7 +128,9 @@ pub fn getDisplayMedia(
 /// Requests a list of available audio and video input/output devices.
 /// Caller must `.release()` the returned `Promise`.
 /// https://developer.mozilla.org/en-US/docs/Web/API/MediaDevices/enumerateDevices
-pub fn enumerateDevices(self: MediaDevices) ?Promise.Typed(MediaDeviceInfo.List) {
+pub fn enumerateDevices(
+    self: MediaDevices,
+) ?Promise.Typed(MediaDeviceInfo.List) {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(@backingInt(self.handle) != 0);
     const fn_h = self.handle.get("enumerateDevices", zjb.Handle);
@@ -142,19 +145,19 @@ pub fn enumerateDevices(self: MediaDevices) ?Promise.Typed(MediaDeviceInfo.List)
     return .fromHandle(p_h);
 }
 
-/// Attaches a typed listener (e.g. `"devicechange"`).
+/// Attaches a context-bound listener (e.g. `"devicechange"`).
 /// https://developer.mozilla.org/en-US/docs/Web/API/MediaDevices/devicechange_event
 pub fn addEventListener(
     self: MediaDevices,
     comptime event: []const u8,
-    comptime T: type,
-    ctx: *T,
-    comptime f: *const fn (*T, Event.EventFor(event)) void,
+    comptime Context: type,
+    ctx: *Context,
+    comptime f: *const fn (*Context, Event.EventFor(event)) void,
 ) void {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(event.len > 0);
     webapi.boundEventListenerTyped(
-        T,
+        Context,
         Event.EventFor(event),
         event,
         self.handle,
@@ -163,7 +166,28 @@ pub fn addEventListener(
     );
 }
 
-// 8. Extra classes
+/// Attaches an owned-handle typed listener receiving `Event.EventFor(event)`.
+/// https://developer.mozilla.org/en-US/docs/Web/API/MediaDevices/devicechange_event
+pub fn addEventListenerOwned(
+    self: MediaDevices,
+    comptime event: []const u8,
+    comptime Context: type,
+    ctx: *Context,
+    comptime f: *const fn (*Context, Event.EventFor(event)) void,
+) void {
+    std.debug.assert(!self.handle.isNull());
+    std.debug.assert(event.len > 0);
+    webapi.boundEventListenerTypedOwned(
+        Context,
+        Event.EventFor(event),
+        event,
+        self.handle,
+        f,
+        ctx,
+    );
+}
+
+// Extra classes
 /// Camera direction preference accepted by `VideoTrackConstraints.facing_mode`.
 /// https://developer.mozilla.org/en-US/docs/Web/API/MediaTrackConstraints/facingMode
 pub const FacingMode = enum {
@@ -183,7 +207,8 @@ pub const AudioTrackConstraints = struct {
     sample_rate: ?u32 = null,
     channel_count: ?u32 = null,
 
-    /// Converts these audio constraints into a JS `MediaTrackConstraints` handle.
+    /// Converts these audio constraints into a JS `MediaTrackConstraints`
+    /// handle.
     pub fn toHandle(self: AudioTrackConstraints) zjb.Handle {
         const obj = zjb.global("Object").new(.{});
         std.debug.assert(!obj.isNull());
@@ -196,7 +221,9 @@ pub const AudioTrackConstraints = struct {
         if (self.echo_cancellation) |v| obj.set("echoCancellation", v);
         if (self.noise_suppression) |v| obj.set("noiseSuppression", v);
         if (self.auto_gain_control) |v| obj.set("autoGainControl", v);
-        if (self.sample_rate) |sr| obj.set("sampleRate", @as(i32, @intCast(sr)));
+        if (self.sample_rate) |sr| {
+            obj.set("sampleRate", @as(i32, @intCast(sr)));
+        }
         if (self.channel_count) |ch| {
             obj.set("channelCount", @as(i32, @intCast(ch)));
         }
@@ -213,7 +240,8 @@ pub const VideoTrackConstraints = struct {
     frame_rate: ?f64 = null,
     facing_mode: ?FacingMode = null,
 
-    /// Converts these video constraints into a JS `MediaTrackConstraints` handle.
+    /// Converts these video constraints into a JS `MediaTrackConstraints`
+    /// handle.
     pub fn toHandle(self: VideoTrackConstraints) zjb.Handle {
         const obj = zjb.global("Object").new(.{});
         std.debug.assert(!obj.isNull());

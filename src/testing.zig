@@ -8,8 +8,28 @@ const IDB = webapi.IndexedDb;
 const zjb = webapi.zjb;
 const Mock = zjb.Mock;
 
+fn refAllDeclsDeep(comptime T: type) void {
+    @setEvalBranchQuota(100_000);
+    inline for (comptime std.meta.declarations(T)) |decl_name| {
+        const val = @field(T, decl_name);
+        _ = &val;
+        if (@TypeOf(val) == type) {
+            switch (@typeInfo(val)) {
+                .@"struct", .@"enum", .@"union" => std.testing.refAllDecls(val),
+                else => {},
+            }
+        }
+    }
+}
+
 comptime {
-    std.testing.refAllDecls(webapi);
+    refAllDeclsDeep(webapi);
+    refAllDeclsDeep(webapi.dom);
+    refAllDeclsDeep(webapi.Event);
+    refAllDeclsDeep(webapi.MediaStream);
+    refAllDeclsDeep(webapi.WebAudio);
+    refAllDeclsDeep(webapi.WebGPU);
+    refAllDeclsDeep(webapi.Worker);
 }
 
 /// Writes a single-file POSIX ustar tar archive into `buf` via
@@ -276,17 +296,15 @@ test "webapi.WebAssembly Suspending and async compile/instantiate" {
     {
         try std.testing.expect(webapi.WebAssembly.isJspiSupported());
 
-        var null_susp = webapi.WebAssembly.Suspending.null;
+        const null_susp = webapi.WebAssembly.Suspending.null;
         try std.testing.expect(null_susp.isNull());
         null_susp.release();
-        try std.testing.expect(null_susp.isNull());
 
         const fn_h = Mock.allocHandle("mock_fn");
         defer fn_h.release();
-        var susp = try webapi.WebAssembly.Suspending.init(fn_h);
+        const susp = try webapi.WebAssembly.Suspending.init(fn_h);
         try std.testing.expect(!susp.isNull());
         susp.release();
-        try std.testing.expect(susp.isNull());
 
         const prom_h = try webapi.WebAssembly.promising(fn_h);
         prom_h.release();
@@ -505,29 +523,32 @@ test "webapi.dom wrappers release handles without leaks" {
         if (try ie.dataAlloc(std.testing.allocator)) |idata| {
             if (idata.len > 0) std.testing.allocator.free(idata);
         }
-        var into_list: std.ArrayList(u8) = .empty;
-        defer into_list.deinit(std.testing.allocator);
-        _ = try ie.dataInto(std.testing.allocator, &into_list);
+        var into_w: std.Io.Writer.Allocating = .init(std.testing.allocator);
+        defer into_w.deinit();
+        _ = try ie.dataWriter(&into_w.writer);
 
         const s_long = zjb.string("hello-into");
         defer s_long.release();
-        try std.testing.expectEqualStrings(
-            "hello-into",
-            try webapi.String.readHandleIntoArrayList(
-                std.testing.allocator,
-                &into_list,
-                s_long,
-            ),
-        );
+        into_w.clearRetainingCapacity();
+        try webapi.String.readHandleWriter(s_long, &into_w.writer);
+        try std.testing.expectEqualStrings("hello-into", into_w.written());
+
         const s_short = zjb.string("hi");
         defer s_short.release();
-        try std.testing.expectEqualStrings(
-            "hi",
-            try webapi.String.readHandleIntoArrayList(
-                std.testing.allocator,
-                &into_list,
-                s_short,
-            ),
+        into_w.clearRetainingCapacity();
+        try webapi.String.readHandleWriter(s_short, &into_w.writer);
+        try std.testing.expectEqualStrings("hi", into_w.written());
+
+        var fixed_buf: [16]u8 = undefined;
+        var fixed_w: std.Io.Writer = .fixed(&fixed_buf);
+        try webapi.String.readHandleWriter(s_long, &fixed_w);
+        try std.testing.expectEqualStrings("hello-into", fixed_w.buffered());
+
+        var tiny_buf: [4]u8 = undefined;
+        var tiny_w: std.Io.Writer = .fixed(&tiny_buf);
+        try std.testing.expectError(
+            error.WriteFailed,
+            webapi.String.readHandleWriter(s_long, &tiny_w),
         );
         _ = ie.inputType(&str_buf);
         _ = ie.isComposing();
@@ -552,9 +573,9 @@ test "webapi.dom wrappers release handles without leaks" {
         const el_h = Mock.allocHandle("mock_el");
         const el = dom.Element.fromHandle(el_h);
         defer el.release();
-        var val_list: std.ArrayList(u8) = .empty;
-        defer val_list.deinit(std.testing.allocator);
-        _ = try el.getValueIntoArrayList(std.testing.allocator, &val_list);
+        var val_w: std.Io.Writer.Allocating = .init(std.testing.allocator);
+        defer val_w.deinit();
+        _ = try el.getValueWriter(&val_w.writer);
         const st = el.style();
         defer st.release();
         st.setProperty("cursor", "text");
@@ -2545,8 +2566,8 @@ test "webapi.WebSocket, Event.MessageEvent payload helpers, and Event.CloseEvent
         const msg_ev = webapi.Event.MessageEvent.fromHandle(Mock.allocHandle("MessageEvent"));
         defer msg_ev.release();
         _ = msg_ev.dataKind();
-        _ = msg_ev.dataString(&buf);
-        const ds = try msg_ev.dataStringAlloc(alloc);
+        _ = msg_ev.dataText(&buf);
+        const ds = try msg_ev.dataTextAlloc(alloc);
         if (ds.len > 0) alloc.free(ds);
         _ = try msg_ev.dataBytes(&buf);
         const db = try msg_ev.dataBytesAlloc(alloc);
@@ -2652,9 +2673,6 @@ test "webapi.WebSocket, Event.MessageEvent, and Event.CloseEvent without handle 
         _ = msg_ev.dataText(&buf);
         const txt = try msg_ev.dataTextAlloc(alloc);
         if (txt.len > 0) alloc.free(txt);
-        _ = msg_ev.dataString(&buf);
-        const ds = try msg_ev.dataStringAlloc(alloc);
-        if (ds.len > 0) alloc.free(ds);
         _ = try msg_ev.dataBytes(&buf);
         const db = try msg_ev.dataBytesAlloc(alloc);
         alloc.free(db);
@@ -3351,7 +3369,7 @@ test "webapi.Uint8Array constructors, views, indexing, and byte helpers without 
 
         const standalone = Uint8Array.fromBytes("hello-uint8");
         defer standalone.release();
-        _ = standalone.length();
+        _ = standalone.len();
         _ = standalone.byteLength();
         _ = standalone.byteOffset();
         const buf_h = standalone.buffer();
@@ -3432,12 +3450,10 @@ test "webapi.String constructors, encoding, decoding, and handle helpers without
         defer if (owned.len > 0) allocator.free(owned);
         try std.testing.expectEqualStrings("hello-string", owned);
 
-        var list: std.ArrayList(u8) = .empty;
-        defer list.deinit(allocator);
-        try std.testing.expectEqualStrings(
-            "hello-string",
-            try s.readIntoArrayList(allocator, &list),
-        );
+        var alloc_w: std.Io.Writer.Allocating = .init(allocator);
+        defer alloc_w.deinit();
+        try s.readWriter(&alloc_w.writer);
+        try std.testing.expectEqualStrings("hello-string", alloc_w.written());
 
         const encoded = s.encode();
         defer encoded.release();
@@ -3491,7 +3507,7 @@ test "webapi.RegExp lifecycle, properties, matching, replace, and escape" {
         if (re.exec("foo42")) |m| {
             defer m.release();
             _ = m.index();
-            _ = m.length();
+            _ = m.len();
             const g0 = try m.groupAlloc(allocator, 0);
             defer if (g0) |s| allocator.free(s);
             const inp = try m.inputAlloc(allocator);
@@ -3583,9 +3599,37 @@ test "webapi.Object, Array, js, codec.TextDecoder, and DOM additions" {
             defer re.release();
             try std.testing.expect(!re.isNull());
         }
+        if (webapi.RegExp.tryInitPattern("bar+")) |re| {
+            defer re.release();
+            try std.testing.expect(!re.isNull());
+        }
+        if (webapi.URL.tryInit("https://example.com/a", null)) |u| {
+            defer u.release();
+            try std.testing.expect(!u.isNull());
+        }
+        if (webapi.WebSocket.tryInit("wss://example.com/ws")) |ws| {
+            defer ws.release();
+            try std.testing.expect(!ws.isNull());
+        }
+        if (webapi.WebSocket.tryInitWithOptions("wss://example.com/ws", .{
+            .protocols = &.{"v1"},
+            .binary_type = .arraybuffer,
+        })) |ws| {
+            defer ws.release();
+            try std.testing.expect(!ws.isNull());
+        }
+        if (webapi.CompressionStream.tryInit(.gzip)) |cs| {
+            defer cs.release();
+            try std.testing.expect(!cs.isNull());
+        }
+        if (webapi.DecompressionStream.tryInit(.gzip)) |ds| {
+            defer ds.release();
+            try std.testing.expect(!ds.isNull());
+        }
 
         if (webapi.codec.TextDecoder.tryInit("utf-8")) |dec| {
             defer dec.release();
+            try std.testing.expect(!dec.isNull());
             const decoded = try dec.decodeBytesAlloc(alloc, "hi");
             alloc.free(decoded);
         }
@@ -3595,13 +3639,31 @@ test "webapi.Object, Array, js, codec.TextDecoder, and DOM additions" {
         // Clear lazy internal helpers so Mock leak check sees 0 leaks.
         webapi.js.clearHelpers();
 
-        // DOM additions
+        // RTCConfiguration.toHandle & stringifyWriter, PRNG, TokenList.len, ~Owned listeners
+        var prng = webapi.pseudoRandomNumberGenerator();
+        _ = prng.random().int(u32);
+
+        const rtc_cfg: webapi.WebRTC.RTCConfiguration = .{
+            .iceServers = &.{.{ .urls = "stun:stun.example.org" }},
+            .iceCandidatePoolSize = 2,
+        };
+        const rtc_h = rtc_cfg.toHandle();
+        rtc_h.release();
+        var rtc_json: std.Io.Writer.Allocating = .init(alloc);
+        defer rtc_json.deinit();
+        try rtc_cfg.stringifyWriter(&rtc_json.writer);
+        try std.testing.expect(rtc_json.written().len > 0);
+
+        // DOM additions & ~Owned listener variants
         const doc = webapi.dom.document();
         defer doc.release();
         const svg = doc.createElementNS("http://www.w3.org/2000/svg", "svg");
         defer svg.release();
         svg.setAttributeDynamic("viewBox", "0 0 16 16");
         svg.setClassName("icon");
+        const tl = svg.classList();
+        defer tl.release();
+        _ = tl.len();
         const cls = try svg.getClassNameAlloc(alloc);
         alloc.free(cls);
         svg.setInnerHTML("<path/>");
@@ -3609,6 +3671,69 @@ test "webapi.Object, Array, js, codec.TextDecoder, and DOM additions" {
         alloc.free(html);
         svg.setSelectionRange(0, 2);
         svg.scrollIntoViewOptions(.{ .block = "center" });
+
+        const OwnedCtx = struct {
+            fn onEv(_: *@This(), ev: webapi.Event.PointerEvent) void {
+                ev.release();
+            }
+            fn onMql(_: *@This(), ev: webapi.Event.MediaQueryListEvent) void {
+                ev.release();
+            }
+            fn onLaunch(_: *@This(), lp: webapi.dom.LaunchParams) void {
+                lp.release();
+            }
+            fn onStr(_: *@This(), h: zjb.Handle) void {
+                h.release();
+            }
+            fn onGeoOk(_: *@This(), pos: webapi.dom.Geolocation.Position) void {
+                pos.release();
+            }
+            fn onGeoErr(_: *@This(), err_p: webapi.dom.Geolocation.PositionError) void {
+                err_p.release();
+            }
+            fn onDesc(_: *@This(), desc: webapi.WebRTC.RTCSessionDescription) void {
+                desc.release();
+            }
+        };
+        var octx: OwnedCtx = .{};
+        doc.addEventListenerOwned("click", OwnedCtx, &octx, OwnedCtx.onEv);
+        const iframe = svg.asIFrame();
+        iframe.addEventListenerOwned("click", OwnedCtx, &octx, OwnedCtx.onEv);
+        const media_el = svg.asMedia();
+        media_el.addEventListenerOwned("click", OwnedCtx, &octx, OwnedCtx.onEv);
+        const video_el = svg.asVideo();
+        video_el.addEventListenerOwned("click", OwnedCtx, &octx, OwnedCtx.onEv);
+
+        const mql = webapi.dom.window().matchMedia("(min-width: 1px)");
+        defer mql.release();
+        mql.addChangeListenerOwned(OwnedCtx, &octx, OwnedCtx.onMql);
+        mql.addEventListenerOwned("change", OwnedCtx, &octx, OwnedCtx.onMql);
+
+        const img = webapi.Image.init();
+        defer img.release();
+        img.addEventListenerOwned("click", OwnedCtx, &octx, OwnedCtx.onEv);
+
+        const ms = webapi.MediaStream.init();
+        defer ms.release();
+        ms.addEventListenerOwned("click", OwnedCtx, &octx, OwnedCtx.onEv);
+
+        const lq = webapi.dom.LaunchQueue.fromHandle(Mock.allocHandle("LaunchQueue"));
+        defer lq.release();
+        lq.setConsumerOwned(OwnedCtx, &octx, OwnedCtx.onLaunch);
+
+        const dti = webapi.dom.DataTransfer.Item.fromHandle(Mock.allocHandle("DTItem"));
+        defer dti.release();
+        dti.getAsStringOwned(OwnedCtx, &octx, OwnedCtx.onStr);
+
+        const geo = webapi.dom.Geolocation.fromHandle(Mock.allocHandle("Geolocation"));
+        defer geo.release();
+        geo.getCurrentPositionOwned(OwnedCtx, &octx, OwnedCtx.onGeoOk, OwnedCtx.onGeoErr, null);
+        _ = geo.watchPositionOwned(OwnedCtx, &octx, OwnedCtx.onGeoOk, null, null);
+
+        const pc = webapi.WebRTC.RTCPeerConnection.fromHandle(Mock.allocHandle("RTCPeerConnection"));
+        defer pc.release();
+        pc.createOfferOwned(OwnedCtx, &octx, OwnedCtx.onDesc, OwnedCtx.onStr);
+        pc.createAnswerOwned(OwnedCtx, &octx, OwnedCtx.onDesc, OwnedCtx.onStr);
     }
     try Mock.assertNoHandleLeaks();
 }

@@ -1,20 +1,20 @@
 //! Drag & Drop (`DragEvent` + `DataTransfer`) and `<input type="file">`
 //! metadata inspector demo.
 
-// 1. Imports
+// Imports
 const std = @import("std");
 const webapi = @import("webapi");
 
-// 2. Shortcuts on imports
+// Shortcuts on imports
 const DragDropDemo = @This();
 const dom = webapi.dom;
 const Event = webapi.Event;
 const zjb = webapi.zjb;
 
-// 3. File-level struct members
+// File-level struct members
 allocator: std.mem.Allocator,
 
-// 7. Public functions
+// Public functions
 /// Attaches `#drop-zone` drag/drop listeners and `#drop-file-input` change listener.
 pub fn bind(self: *DragDropDemo) void {
     const doc = dom.document();
@@ -37,7 +37,7 @@ pub fn bind(self: *DragDropDemo) void {
     }
 }
 
-// 9. Private declarations
+// Private declarations
 fn setDropZoneActive(active: bool) void {
     const drop_zone = dom.document().getElementById("drop-zone") orelse return;
     defer drop_zone.release();
@@ -125,9 +125,9 @@ fn renderFileListMetadata(self: *DragDropDemo, file_list: webapi.File.List) void
         return;
     }
 
-    var out: std.ArrayList(u8) = .empty;
-    defer out.deinit(self.allocator);
-    out.print(self.allocator, "Files ({d}):\n", .{count}) catch return;
+    var out: std.Io.Writer.Allocating = .init(self.allocator);
+    defer out.deinit();
+    out.writer.print("Files ({d}):\n", .{count}) catch return;
 
     var idx: usize = 0;
     var it = file_list.iterate();
@@ -150,8 +150,7 @@ fn renderFileListMetadata(self: *DragDropDemo, file_list: webapi.File.List) void
         var iso_buf: [64]u8 = undefined;
         const iso = lm_date.toISOString(&iso_buf);
 
-        out.print(
-            self.allocator,
+        out.writer.print(
             "\n[{d}] {s}\n    size: {d} bytes\n    type: {s}\n    lastModified: {s} ({d})",
             .{
                 idx,
@@ -164,9 +163,9 @@ fn renderFileListMetadata(self: *DragDropDemo, file_list: webapi.File.List) void
         ) catch return;
 
         if (rel_path.len > 0) {
-            out.print(self.allocator, "\n    path: {s}", .{rel_path}) catch return;
+            out.writer.print("\n    path: {s}", .{rel_path}) catch return;
         }
     }
 
-    dom.document().setElemText("drop-output", out.items);
+    dom.document().setElemText("drop-output", out.written());
 }

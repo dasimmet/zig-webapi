@@ -1,21 +1,21 @@
 //! In-browser WASI Snapshot Preview 1 execution demo (`wasi_hello.wasm`).
 
-// 1. Imports
+// Imports
 const std = @import("std");
 const webapi = @import("webapi");
 
-// 2. Shortcuts on imports
+// Shortcuts on imports
 const WasiDemo = @This();
 const dom = webapi.dom;
 const Event = webapi.Event;
 const Fetch = webapi.Fetch;
 const zjb = webapi.zjb;
 
-// 3. File-level struct members
+// File-level struct members
 allocator: std.mem.Allocator,
 wasi: ?*webapi.Wasi = null,
 
-// 7. Public functions
+// Public functions
 /// Attaches the `#btn-wasi` click listener.
 pub fn bind(self: *WasiDemo) void {
     if (dom.document().getElementById("btn-wasi")) |btn| {
@@ -24,7 +24,7 @@ pub fn bind(self: *WasiDemo) void {
     }
 }
 
-// 9. Private declarations
+// Private declarations
 fn onWasiClick(self: *WasiDemo, _: Event.PointerEvent) void {
     if (self.wasi) |w| {
         w.deinit();

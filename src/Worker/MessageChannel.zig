@@ -1,20 +1,20 @@
 //! MessageChannel Web API interface creating a pair of connected MessagePorts.
 //! https://developer.mozilla.org/en-US/docs/Web/API/MessageChannel
 
-// 1. Imports
+// Imports
 const std = @import("std");
 const webapi = @import("../webapi.zig");
 const MessagePort = @import("MessagePort.zig");
 
-// 2. Shortcuts on imports
+// Shortcuts on imports
 const MessageChannel = @This();
 const zjb = webapi.zjb;
 
-// 3. File-level struct members
+// File-level struct members
 handle: zjb.Handle,
 pub const @"null": MessageChannel = .{ .handle = .null };
 
-// 7. Public functions
+// Public functions
 /// Returns true if `MessageChannel` is available in the current global scope.
 pub fn isSupported() bool {
     const cls = zjb.ConstHandle.global.get("MessageChannel", zjb.Handle);

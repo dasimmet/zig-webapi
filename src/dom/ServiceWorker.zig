@@ -1,20 +1,20 @@
 //! ServiceWorker Web API interface representing a service worker instance.
 //! https://developer.mozilla.org/en-US/docs/Web/API/ServiceWorker
 
-// 1. Imports
+// Imports
 const std = @import("std");
 const webapi = @import("../webapi.zig");
 
-// 2. Shortcuts on imports
+// Shortcuts on imports
 const ServiceWorker = @This();
 const dom = webapi.dom;
 const zjb = webapi.zjb;
 
-// 3. File-level struct members
+// File-level struct members
 handle: zjb.Handle,
 pub const @"null": ServiceWorker = .{ .handle = .null };
 
-// 7. Public functions
+// Public functions
 /// Wraps a non-null JS `ServiceWorker` handle.
 pub fn fromHandle(handle: zjb.Handle) ServiceWorker {
     std.debug.assert(!handle.isNull());
@@ -51,20 +51,41 @@ pub fn postMessage(self: ServiceWorker, message: zjb.Handle) void {
     self.handle.call("postMessage", .{message}, void);
 }
 
-/// Attaches a context-bound listener receiving `webapi.Event.EventFor(ev)`.
+/// Attaches a context-bound listener receiving `webapi.Event.EventFor(event)`.
 pub fn addEventListener(
     self: ServiceWorker,
-    comptime ev: []const u8,
+    comptime event: []const u8,
     comptime Context: type,
     ctx: *Context,
-    comptime f: *const fn (*Context, webapi.Event.EventFor(ev)) void,
+    comptime f: *const fn (*Context, webapi.Event.EventFor(event)) void,
 ) void {
     std.debug.assert(!self.handle.isNull());
-    std.debug.assert(ev.len > 0);
+    std.debug.assert(event.len > 0);
     webapi.boundEventListenerTyped(
         Context,
-        webapi.Event.EventFor(ev),
-        ev,
+        webapi.Event.EventFor(event),
+        event,
+        self.handle,
+        f,
+        ctx,
+    );
+}
+
+/// Attaches an owned-handle typed listener receiving
+/// `webapi.Event.EventFor(event)`.
+pub fn addEventListenerOwned(
+    self: ServiceWorker,
+    comptime event: []const u8,
+    comptime Context: type,
+    ctx: *Context,
+    comptime f: *const fn (*Context, webapi.Event.EventFor(event)) void,
+) void {
+    std.debug.assert(!self.handle.isNull());
+    std.debug.assert(event.len > 0);
+    webapi.boundEventListenerTypedOwned(
+        Context,
+        webapi.Event.EventFor(event),
+        event,
         self.handle,
         f,
         ctx,

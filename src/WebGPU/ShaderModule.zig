@@ -2,21 +2,21 @@
 //! `GPUCompilationMessage` (`WebGPU`).
 //! https://developer.mozilla.org/en-US/docs/Web/API/GPUShaderModule
 
-// 1. Imports
+// Imports
 const std = @import("std");
 const webapi = @import("../webapi.zig");
 const types = @import("types.zig");
 
-// 2. Shortcuts on imports
+// Shortcuts on imports
 const ShaderModule = @This();
 const Promise = webapi.Promise;
 const zjb = webapi.zjb;
 
-// 3. File-level struct members
+// File-level struct members
 handle: zjb.Handle,
 pub const @"null": ShaderModule = .{ .handle = .null };
 
-// 7. Public functions
+// Public functions
 /// Wraps a non-null JS `GPUShaderModule` handle.
 pub fn fromHandle(handle: zjb.Handle) ShaderModule {
     std.debug.assert(!handle.isNull());
@@ -61,7 +61,7 @@ pub fn getCompilationInfo(self: ShaderModule) Promise.Typed(CompilationInfo) {
     return .fromHandle(p);
 }
 
-// 8. Extra classes
+// Extra classes
 /// Shader module creation descriptor (`GPUShaderModuleDescriptor`).
 /// https://developer.mozilla.org/en-US/docs/Web/API/GPUDevice/createShaderModule
 pub const Descriptor = struct {

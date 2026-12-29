@@ -5,21 +5,21 @@
 //! Geometry Interfaces.
 //! https://developer.mozilla.org/en-US/docs/Web/API/DOMRect
 
-// 1. Imports
+// Imports
 const std = @import("std");
 const webapi = @import("../webapi.zig");
 
-// 2. Shortcuts on imports
+// Shortcuts on imports
 const DOMRect = @This();
 const zjb = webapi.zjb;
 
-// 3. File-level struct members
+// File-level struct members
 x: f32 = 0.0,
 y: f32 = 0.0,
 width: f32 = 0.0,
 height: f32 = 0.0,
 
-// 7. Public functions
+// Public functions
 /// Extracts x, y, width, height from a JS DOMRect handle and releases it.
 pub fn fromHandle(handle: zjb.Handle) DOMRect {
     std.debug.assert(@sizeOf(DOMRect) == 4 * @sizeOf(f32));
@@ -62,5 +62,6 @@ pub fn left(self: DOMRect) f32 {
     return @min(self.x, self.x + self.width);
 }
 
-// 8. Extra classes and constants
+// Extra classes and constants
+/// Zero-initialized `DOMRect` (`x = 0`, `y = 0`, `width = 0`, `height = 0`).
 pub const zero: DOMRect = .{};

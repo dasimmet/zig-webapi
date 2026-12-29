@@ -3,21 +3,21 @@
 //! https://developer.mozilla.org/en-US/docs/Web/API/WheelEvent
 //! https://developer.mozilla.org/en-US/docs/Web/API/Element/wheel_event
 
-// 1. Imports
+// Imports
 const std = @import("std");
 const webapi = @import("../webapi.zig");
 const Event = @import("../Event.zig");
 const MouseEvent = @import("MouseEvent.zig");
 
-// 2. Shortcuts on imports
+// Shortcuts on imports
 const WheelEvent = @This();
 const zjb = webapi.zjb;
 
-// 3. File-level struct members
+// File-level struct members
 handle: zjb.Handle,
 pub const @"null": WheelEvent = .{ .handle = .null };
 
-// 7. Public functions
+// Public functions
 /// Wraps a non-null JS WheelEvent handle.
 pub fn fromHandle(handle: zjb.Handle) WheelEvent {
     std.debug.assert(!handle.isNull());
@@ -132,7 +132,7 @@ pub fn metaKey(self: WheelEvent) bool {
     return self.asMouseEvent().metaKey();
 }
 
-// 8. Extra classes
+// Extra classes
 /// Delta value units defined by the Web WheelEvent specification.
 pub const DeltaMode = enum(u32) {
     pixel = 0,

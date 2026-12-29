@@ -3,19 +3,19 @@
 //! https://developer.mozilla.org/en-US/docs/Web/API/RelatedApplication
 //! https://developer.mozilla.org/en-US/docs/Web/API/Navigator/getInstalledRelatedApps
 
-// 1. Imports
+// Imports
 const std = @import("std");
 const webapi = @import("../webapi.zig");
 
-// 2. Shortcuts on imports
+// Shortcuts on imports
 const RelatedApplication = @This();
 const zjb = webapi.zjb;
 
-// 3. File-level struct members
+// File-level struct members
 handle: zjb.Handle,
 pub const @"null": RelatedApplication = .{ .handle = .null };
 
-// 7. Public functions
+// Public functions
 /// Wraps a non-null JS RelatedApplication handle.
 pub fn fromHandle(handle: zjb.Handle) RelatedApplication {
     std.debug.assert(!handle.isNull());
@@ -35,29 +35,32 @@ pub fn release(self: RelatedApplication) void {
 
 /// Copies the related application's `platform` identifier into `buf`.
 /// https://developer.mozilla.org/en-US/docs/Web/API/RelatedApplication/platform
-pub fn platform(self: RelatedApplication, buf: []u8) []const u8 {
+pub fn platform(self: RelatedApplication, buf: []u8) []u8 {
     return readOptionalString(self.handle, "platform", buf) orelse "";
 }
 
-/// Copies the related application's `id` into `buf`, or returns null if unset.
+/// Copies the related application's `id` into `buf`, or returns `null` if
+/// unset.
 /// https://developer.mozilla.org/en-US/docs/Web/API/RelatedApplication/id
-pub fn id(self: RelatedApplication, buf: []u8) ?[]const u8 {
+pub fn id(self: RelatedApplication, buf: []u8) ?[]u8 {
     return readOptionalString(self.handle, "id", buf);
 }
 
-/// Copies the related application's `url` into `buf`, or returns null if unset.
+/// Copies the related application's `url` into `buf`, or returns `null` if
+/// unset.
 /// https://developer.mozilla.org/en-US/docs/Web/API/RelatedApplication/url
-pub fn url(self: RelatedApplication, buf: []u8) ?[]const u8 {
+pub fn url(self: RelatedApplication, buf: []u8) ?[]u8 {
     return readOptionalString(self.handle, "url", buf);
 }
 
-/// Copies the related application's `version` into `buf`, or returns null if unset.
+/// Copies the related application's `version` into `buf`, or returns `null` if
+/// unset.
 /// https://developer.mozilla.org/en-US/docs/Web/API/RelatedApplication/version
-pub fn version(self: RelatedApplication, buf: []u8) ?[]const u8 {
+pub fn version(self: RelatedApplication, buf: []u8) ?[]u8 {
     return readOptionalString(self.handle, "version", buf);
 }
 
-// 8. Extra classes and constants
+// Extra classes and constants
 
 /// Typed view/iterator over the `Array<RelatedApplication>` resolved by
 /// `Navigator.getInstalledRelatedApps()`.
@@ -91,7 +94,8 @@ pub const List = struct {
         return if (raw > 0) @intCast(raw) else 0;
     }
 
-    /// Returns an owned `RelatedApplication` at `idx`, or null if out of bounds.
+    /// Returns an owned `RelatedApplication` at `idx`, or `null` if out of
+    /// bounds.
     pub fn get(self: List, idx: usize) ?RelatedApplication {
         if (idx >= self.len()) return null;
         const item = self.handle.indexGet(@as(i32, @intCast(idx)), zjb.Handle);
@@ -111,12 +115,12 @@ pub const List = struct {
     }
 };
 
-// 9. Private helpers
+// Private helpers
 fn readOptionalString(
     h: zjb.Handle,
     comptime prop: []const u8,
     buf: []u8,
-) ?[]const u8 {
+) ?[]u8 {
     std.debug.assert(!h.isNull());
     std.debug.assert(buf.len > 0);
     const val_h = h.get(prop, zjb.Handle);

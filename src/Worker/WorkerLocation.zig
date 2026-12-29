@@ -1,19 +1,19 @@
 //! WorkerLocation Web API interface representing the script URL inside a Worker.
 //! https://developer.mozilla.org/en-US/docs/Web/API/WorkerLocation
 
-// 1. Imports
+// Imports
 const std = @import("std");
 const webapi = @import("../webapi.zig");
 
-// 2. Shortcuts on imports
+// Shortcuts on imports
 const WorkerLocation = @This();
 const zjb = webapi.zjb;
 
-// 3. File-level struct members
+// File-level struct members
 handle: zjb.Handle,
 pub const @"null": WorkerLocation = .{ .handle = .null };
 
-// 7. Public functions
+// Public functions
 /// Wraps a non-null JS WorkerLocation handle.
 pub fn fromHandle(handle: zjb.Handle) WorkerLocation {
     std.debug.assert(!handle.isNull());
@@ -85,9 +85,9 @@ pub fn getHash(self: WorkerLocation, buf: []u8) []u8 {
     return self.readStringProp("hash", buf);
 }
 
-// 8. Extra classes and constants
+// Extra classes and constants
 
-// 9. Private declarations
+// Private declarations
 fn readStringProp(
     self: WorkerLocation,
     comptime prop: []const u8,

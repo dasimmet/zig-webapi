@@ -1,19 +1,19 @@
 //! CSSStyleDeclaration Web API interface for inline element styles.
 //! https://developer.mozilla.org/en-US/docs/Web/API/CSSStyleDeclaration
 
-// 1. Imports
+// Imports
 const std = @import("std");
 const webapi = @import("../webapi.zig");
 
-// 2. Shortcuts on imports
+// Shortcuts on imports
 const CSSStyleDeclaration = @This();
 const zjb = webapi.zjb;
 
-// 3. File-level struct members
+// File-level struct members
 handle: zjb.Handle,
 pub const @"null": CSSStyleDeclaration = .{ .handle = .null };
 
-// 7. Public functions
+// Public functions
 /// Wraps a non-null JS `CSSStyleDeclaration` handle.
 pub fn fromHandle(handle: zjb.Handle) CSSStyleDeclaration {
     std.debug.assert(!handle.isNull());

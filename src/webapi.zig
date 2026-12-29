@@ -7,77 +7,160 @@
 //! `zjb.ConstHandle` for memoized constants/globals) wrapped in type-safe Zig
 //! structs.
 //!
-//! Includes zero-allocation string extraction, compile-time tag name
-//! resolution, cryptographically secure pseudo-random number generator
-//! initialization via Web Crypto, singleton TextEncoder/TextDecoder caches,
-//! and context-bound callback wrappers (`boundFunction`, `boundEventListener`)
-//! allowing asynchronous JavaScript callbacks and DOM event listeners to
-//! dispatch directly to Zig struct pointers without global singleton
-//! variables.
+//! ## Naming Conventions
+//!
+//! - **Casing**: Types, handle-wrapper modules, and `type`-returning functions
+//!   (`Event.EventFor`, `Promise.Typed`, `IndexedDb.OpenOptions`) use
+//!   `PascalCase` (preserving Web IDL acronyms such as `URL`, `DOMRect`,
+//!   `WebGL`, `WebGPU`, `WebRTC`). Stateless namespace modules (`dom`, `codec`,
+//!   `console`, `download`, `js`, `testing`) and value-returning functions or
+//!   methods (`pseudoRandomNumberGenerator`, `getElementById`) use `camelCase`.
+//!   Struct fields, variables, and parameters use `snake_case`.
+//! - **Handle lifecycle**: Handle-backed wrappers expose `handle: zjb.Handle`,
+//!   `pub const @"null"`, `fromHandle(handle)` (asserting non-null),
+//!   `isNull(self) bool`, and `release(self) void` (by value). Constructors
+//!   (`init*`, `fromBytes`, `fromText`, `fromCanvas`, `fromNavigator`) return
+//!   owned handles; upcast views (`asEvent`, `asElement`, `asBlob`, `asMedia`)
+//!   borrow the same handle without duplicating ownership; Zig options and
+//!   descriptor structs serialize to JS dictionaries via `toHandle(self)`.
+//! - **`~Owned` callbacks**: Callback helpers (`boundFunction`,
+//!   `boundEventListener*`, `addEventListener`, `Promise.thenFn`,
+//!   `LaunchQueue.setConsumer`, `Geolocation.getCurrentPosition`, etc.) pass
+//!   borrowed handle views by default and release them automatically when the
+//!   callback returns. Their `~Owned` counterparts (`boundFunctionOwned`,
+//!   `addEventListenerOwned`, `thenFnOwned`, `setConsumerOwned`, etc.) transfer
+//!   handle ownership to the callback, which must call `.release()` when done.
+//! - **`try~` exception-safe calls vs. `!T` error unions**: Direct `zjb` calls
+//!   and `init*` constructors do not catch JS exceptions. Functions prefixed
+//!   with `try` (`js.tryCall`, `js.tryConstruct`, `tryInit`, `tryInitPattern`,
+//!   `tryInitWithOptions`) catch JS exceptions across the WASM boundary and
+//!   return `?T` (`null` on exception) or `js.TryResult`. Functions returning
+//!   Zig error unions (`!T`) omit the `try` prefix and are called with Zig's
+//!   `try` keyword.
+//! - **String & serialization outputs (`(buf)`, `~Alloc`, `~Writer`)**:
+//!   Un-suffixed buffer readers (`read(buf)`, `url(buf)`) write into a
+//!   caller-supplied `[]u8` slice with zero allocations; `~Alloc` variants
+//!   allocate an owned `[]u8` slice; `~Writer` variants (`readWriter`,
+//!   `readHandleWriter`, `getValueWriter`, `dataWriter`, `stringifyWriter`)
+//!   stream into any `*std.Io.Writer` (pair with `std.Io.Writer.Allocating` for
+//!   reusable growable buffers).
+//! - **`~Handle` & lengths**: `~Handle` marks raw `zjb.Handle` overloads
+//!   (`readHandle*`, `decodeHandle`, `testHandle`, `execHandle`, `sendHandle`,
+//!   `setTimeoutHandle`). Sequence and list wrappers use `len()` (`usize`),
+//!   byte-capacity and `Set`-like `.size` properties use `size()`, and UTF-16
+//!   code-unit counts (`String.length`, `CompilationMessage.length`) use
+//!   `length()`.
 
+// Imports
 const std = @import("std");
 const builtin = @import("builtin");
+const callback = @import("callback.zig");
 const is_wasm = builtin.target.cpu.arch.isWasm();
 
+/// Underlying JavaScript bridge (`@import("zjb")` on WASM targets, in-memory
+/// leak-checked mock on host test targets).
 pub const zjb = if (is_wasm) @import("zjb") else @import("testing/zjb.zig");
 
-const JsPtrInt = @Int(.signed, @bitSizeOf(usize));
-
+/// JavaScript `Array` wrapper.
 pub const Array = @import("Array.zig");
+/// Cross-tab / worker `BroadcastChannel` wrapper.
 pub const BroadcastChannel = @import("BroadcastChannel.zig");
+/// Binary large object (`Blob`) wrapper.
 pub const Blob = @import("Blob.zig");
-const callback = @import("callback.zig");
+/// HTML5 2D `<canvas>` rendering context wrapper.
 pub const CanvasRenderingContext2D = @import("CanvasRenderingContext2D.zig");
+/// Cached `TextEncoder` / `TextDecoder` helpers and multi-encoding decoder.
 pub const codec = @import("codec.zig");
+/// Compression Streams API `CompressionStream` wrapper.
 pub const CompressionStream = @import("CompressionStream.zig");
+/// Browser `console` logging helpers and `std.Options.logFn` adapter.
 pub const console = @import("console.zig");
+/// Web Crypto API (`crypto`, `SubtleCrypto`, `CryptoKey`) wrapper.
 pub const Crypto = @import("Crypto.zig");
+/// JavaScript `Date` built-in wrapper.
 pub const Date = @import("Date.zig");
+/// Compression Streams API `DecompressionStream` and stream wrappers.
 pub const DecompressionStream = @import("DecompressionStream.zig");
+/// Typed DOM Web API wrappers and `document()` / `window()` entry points.
 pub const dom = @import("dom.zig");
+/// Browser file download helper from raw byte slices.
 pub const download = @import("download.zig");
+/// Base DOM `Event` wrapper, typed subclasses, and `EventFor(name)`.
 pub const Event = @import("Event.zig");
+/// Browser Fetch API (`fetch`, `Headers`, `RequestInit`, `Response`).
 pub const Fetch = @import("Fetch.zig");
+/// `File`, `File.List`, and `File.Iterator` wrappers.
 pub const File = @import("File.zig");
+/// `Image` (`HTMLImageElement`) wrapper.
 pub const Image = @import("Image.zig");
+/// Asynchronous `IndexedDB` wrapper.
 pub const IndexedDb = @import("IndexedDb.zig");
+/// Core ECMAScript coercion, cross-runtime timers, and `tryCall`/`tryConstruct`.
 pub const js = @import("js.zig");
+/// Re-exported `MediaDeviceInfo` wrapper.
 pub const MediaDeviceInfo = MediaStream.MediaDeviceInfo;
+/// Re-exported `MediaDevices` (`navigator.mediaDevices`) wrapper.
 pub const MediaDevices = MediaStream.MediaDevices;
+/// Audio/video `MediaStream` capture wrapper.
 pub const MediaStream = @import("MediaStream.zig");
+/// Re-exported `MediaStreamTrack` wrapper.
 pub const MediaStreamTrack = MediaStream.MediaStreamTrack;
+/// Plain JavaScript `Object` wrapper.
 pub const Object = @import("Object.zig");
+/// JavaScript `Promise` and `Promise.Typed(T)` wrappers.
 pub const Promise = @import("Promise.zig");
+/// JavaScript `RegExp` and `RegExp.Match` wrappers.
 pub const RegExp = @import("RegExp.zig");
+/// JavaScript `String` wrapper and UTF-8 handle extraction helpers.
 pub const String = @import("String.zig");
+/// Host-side unit tests and `zjb` mock suite.
 pub const testing = @import("testing.zig");
+/// JavaScript `Uint8Array` wrapper and `ArrayBuffer` byte-transfer helpers.
 pub const Uint8Array = @import("Uint8Array.zig");
+/// `URL` and `URLSearchParams` wrappers.
 pub const URL = @import("URL.zig");
+/// Pure-Zig WASI Snapshot Preview 1 runtime.
 pub const Wasi = @import("Wasi.zig");
+/// Browser `WebAssembly` and JSPI wrapper.
 pub const WebAssembly = @import("WebAssembly.zig");
+/// Web Audio API (`AudioContext`, `AudioBuffer`, `AnalyserNode`) wrapper.
 pub const WebAudio = @import("WebAudio.zig");
+/// Generic RFC 4918 `WebDAV` client utilities.
 pub const WebDAV = @import("WebDAV.zig");
+/// WebGL / WebGL2 rendering context wrapper.
 pub const WebGL = @import("WebGL.zig");
+/// WebGPU (`navigator.gpu`) wrapper.
 pub const WebGPU = @import("WebGPU.zig");
+/// WebRTC (`RTCPeerConnection`, `RTCDataChannel`) wrappers.
 pub const WebRTC = @import("WebRTC.zig");
+/// Browser `WebSocket` client wrapper.
 pub const WebSocket = @import("WebSocket.zig");
+/// Web Workers (`Worker`, `SharedWorker`, `MessagePort`) wrappers.
 pub const Worker = @import("Worker.zig");
 
+/// Convenience alias for `Fetch.fetch`.
 pub const fetch = Fetch.fetch;
+/// WASM panic handler forwarding messages to `console.error` via `zjb.panic`.
 pub const panic = zjb.panic;
+/// Convenience alias for `js.setTimeout`.
 pub const setTimeout = js.setTimeout;
+/// Convenience alias for `js.clearTimeout`.
 pub const clearTimeout = js.clearTimeout;
+/// Convenience alias for `js.setInterval`.
 pub const setInterval = js.setInterval;
+/// Convenience alias for `js.clearInterval`.
 pub const clearInterval = js.clearInterval;
+
+// Public functions
 
 /// Retrieves cryptographically random 64-bit entropy from
 /// `window.crypto.getRandomValues` and initializes a `std.Random.DefaultPrng`
 /// with it.
-pub fn PseudoRandomNumberGenerator() std.Random.DefaultPrng {
+pub fn pseudoRandomNumberGenerator() std.Random.DefaultPrng {
     var rng = std.Random.DefaultPrng.init(123456789);
     const useed = Crypto.global().random(u64);
 
-    std.log.debug("PseudoRandomNumberGenerator() Seed: {d}", .{useed});
+    std.log.debug("pseudoRandomNumberGenerator() Seed: {d}", .{useed});
     rng.seed(useed);
     return rng;
 }
@@ -135,7 +218,8 @@ pub fn boundFunction(
     return callback.bindCallback(Context, false, ctx, f);
 }
 
-/// Like boundFunction but caller owns the Handle parameter.
+/// Like `boundFunction`, but transfers ownership of the `zjb.Handle` payload to
+/// `f`, which must call `.release()` on it when no longer needed.
 pub fn boundFunctionOwned(
     comptime Context: type,
     ctx: *Context,
@@ -148,7 +232,7 @@ pub fn boundFunctionOwned(
 /// bound to context pointer `ctx`. Unpacks `ctx` and invokes `f` when
 /// triggered, releasing the event handle automatically.
 pub fn boundEventListener(
-    Context: type,
+    comptime Context: type,
     comptime event_name: []const u8,
     h: anytype,
     comptime f: *const fn (*Context, zjb.Handle) void,
@@ -157,11 +241,12 @@ pub fn boundEventListener(
     callback.attachBoundListener(Context, false, event_name, h, f, ctx);
 }
 
-/// Like boundEventListener but wraps the callback into a function converting
-/// the handle to a `ReturnType`.
+/// Like `boundEventListener`, but wraps the callback to convert the event
+/// handle into `ReturnType` via `ReturnType.fromHandle`. The underlying event
+/// handle is released automatically when `f` returns.
 pub fn boundEventListenerTyped(
-    Context: type,
-    ReturnType: type,
+    comptime Context: type,
+    comptime ReturnType: type,
     comptime event_name: []const u8,
     h: anytype,
     comptime f: *const fn (*Context, ReturnType) void,
@@ -178,9 +263,10 @@ pub fn boundEventListenerTyped(
     );
 }
 
-/// Like boundEventListener but caller owns the Handle parameter.
+/// Like `boundEventListener`, but transfers ownership of the `zjb.Handle`
+/// event argument to `f`, which must call `.release()` when done.
 pub fn boundEventListenerOwned(
-    Context: type,
+    comptime Context: type,
     comptime event_name: []const u8,
     h: anytype,
     comptime f: *const fn (*Context, zjb.Handle) void,
@@ -189,11 +275,11 @@ pub fn boundEventListenerOwned(
     callback.attachBoundListener(Context, true, event_name, h, f, ctx);
 }
 
-/// Like `boundEventListenerTyped` but caller owns the event handle inside
-/// `ReturnType` and must release it (e.g. via `ev.handle.release()`).
+/// Like `boundEventListenerTyped`, but transfers ownership of the event handle
+/// inside `ReturnType` to `f`, which must release it (e.g. via `ev.release()`).
 pub fn boundEventListenerTypedOwned(
-    Context: type,
-    ReturnType: type,
+    comptime Context: type,
+    comptime ReturnType: type,
     comptime event_name: []const u8,
     h: anytype,
     comptime f: *const fn (*Context, ReturnType) void,

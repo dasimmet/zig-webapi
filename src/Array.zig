@@ -1,16 +1,20 @@
 //! Type-safe wrapper for JavaScript `Array` instances.
 //! https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array
 
+// Imports
 const std = @import("std");
 const webapi = @import("webapi.zig");
 
+// Shortcuts on imports
 const Array = @This();
 const String = webapi.String;
 const zjb = webapi.zjb;
 
+// File-level struct members
 handle: zjb.Handle,
 pub const @"null": Array = .{ .handle = .null };
 
+// init
 /// Creates a new empty JavaScript array (`new Array()`).
 /// Caller must `.release()` the returned wrapper.
 pub fn init() Array {
@@ -18,6 +22,8 @@ pub fn init() Array {
     std.debug.assert(!h.isNull());
     return fromHandle(h);
 }
+
+// Public functions
 
 /// Creates a new JavaScript array populated with UTF-8 strings from `items`.
 /// Caller must `.release()` the returned wrapper.

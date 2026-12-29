@@ -3,45 +3,68 @@
 //! managed by `webapi.boundEventListener` / `webapi.boundEventListenerTyped`.
 //! https://developer.mozilla.org/en-US/docs/Web/API/Event
 
-// 1. Imports
+// Imports
 const std = @import("std");
 const webapi = @import("webapi.zig");
+
+/// PWA install prompt event (`"beforeinstallprompt"`).
 pub const BeforeInstallPromptEvent =
     @import("Event/BeforeInstallPromptEvent.zig");
+/// Clipboard cut/copy/paste event (`"cut"`, `"copy"`, `"paste"`).
 pub const ClipboardEvent = @import("Event/ClipboardEvent.zig");
+/// Connection close event (`"close"`).
 pub const CloseEvent = @import("Event/CloseEvent.zig");
+/// HTML drag-and-drop event (`"drag*"`, `"drop"`).
 pub const DragEvent = @import("Event/DragEvent.zig");
+/// Runtime or script error event (`"error"` on `Window` / `Worker`).
 pub const ErrorEvent = @import("Event/ErrorEvent.zig");
+/// Focus transition event (`"focus"`, `"blur"`).
 pub const FocusEvent = @import("Event/FocusEvent.zig");
+/// WebGPU uncaptured device error event (`"uncapturederror"`).
 pub const GPUUncapturedErrorEvent =
     @import("Event/GPUUncapturedErrorEvent.zig");
+/// URL fragment change event (`"hashchange"`).
 pub const HashChangeEvent = @import("Event/HashChangeEvent.zig");
+/// Editable content input event (`"input"`, `"beforeinput"`).
 pub const InputEvent = @import("Event/InputEvent.zig");
+/// Keyboard interaction event (`"keydown"`, `"keyup"`, `"keypress"`).
 pub const KeyboardEvent = @import("Event/KeyboardEvent.zig");
+/// CSS media query evaluation change event (`"change"` on `MediaQueryList`).
 pub const MediaQueryListEvent = @import("Event/MediaQueryListEvent.zig");
+/// MediaStream track addition/removal event (`"addtrack"`, `"removetrack"`).
 pub const MediaStreamTrackEvent = @import("Event/MediaStreamTrackEvent.zig");
+/// Cross-context message event (`"message"`, `"messageerror"`, `"connect"`).
 pub const MessageEvent = @import("Event/MessageEvent.zig");
+/// Pointing-device mouse event (`"mouse*"`).
 pub const MouseEvent = @import("Event/MouseEvent.zig");
+/// Unified mouse/pen/touch pointer event (`"click"`, `"contextmenu"`, `"pointer*"`).
 pub const PointerEvent = @import("Event/PointerEvent.zig");
+/// Session history navigation event (`"popstate"`).
 pub const PopStateEvent = @import("Event/PopStateEvent.zig");
+/// WebRTC incoming data channel event (`"datachannel"`).
 pub const RTCDataChannelEvent = @import("Event/RTCDataChannelEvent.zig");
+/// WebRTC ICE candidate gathering error event (`"icecandidateerror"`).
 pub const RTCPeerConnectionIceErrorEvent =
     @import("Event/RTCPeerConnectionIceErrorEvent.zig");
+/// WebRTC ICE candidate discovery event (`"icecandidate"`).
 pub const RTCPeerConnectionIceEvent =
     @import("Event/RTCPeerConnectionIceEvent.zig");
+/// Form submission event (`"submit"`).
 pub const SubmitEvent = @import("Event/SubmitEvent.zig");
+/// Touch-surface contact event (`"touch*"`).
 pub const TouchEvent = @import("Event/TouchEvent.zig");
+/// Mouse wheel / trackpad scroll event (`"wheel"`).
 pub const WheelEvent = @import("Event/WheelEvent.zig");
 
-// 2. Shortcuts on imports
+// Shortcuts on imports
 const Event = @This();
 const zjb = webapi.zjb;
 
-// 3. File-level struct members
+// File-level struct members
 handle: zjb.Handle,
 pub const @"null": Event = .{ .handle = .null };
 
-// 7. Public functions
+// Public functions
 /// Wraps a non-null JS Event handle as an Event view.
 pub fn fromHandle(handle: zjb.Handle) Event {
     std.debug.assert(!handle.isNull());
@@ -84,7 +107,7 @@ pub fn stopPropagation(self: Event) void {
 }
 
 /// Prevents remaining listeners on the same element and parents from running.
-/// Docs: https://developer.mozilla.org/en-US/docs/Web/API/Event
+/// https://developer.mozilla.org/en-US/docs/Web/API/Event/stopImmediatePropagation
 pub fn stopImmediatePropagation(self: Event) void {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(@backingInt(self.handle) != 0);
@@ -135,9 +158,9 @@ pub fn timeStamp(self: Event) f64 {
     return self.handle.get("timeStamp", f64);
 }
 
-/// Copies the event type string (e.g. "keydown", "click") into `buf`.
+/// Copies the event type string (e.g. `"keydown"`, `"click"`) into `buf`.
 /// https://developer.mozilla.org/en-US/docs/Web/API/Event/type
-pub fn eventType(self: Event, buf: []u8) []const u8 {
+pub fn eventType(self: Event, buf: []u8) []u8 {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(buf.len > 0);
     const type_h = self.handle.get("type", zjb.Handle);

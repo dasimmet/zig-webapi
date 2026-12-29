@@ -1,21 +1,21 @@
 //! Type-safe wrapper for the browser `Image` (`HTMLImageElement`) Web API.
 //! https://developer.mozilla.org/en-US/docs/Web/API/HTMLImageElement/Image
 
-// 1. Imports
+// Imports
 const std = @import("std");
 const webapi = @import("webapi.zig");
 
-// 2. Shortcuts on imports
+// Shortcuts on imports
 const Image = @This();
 const Event = webapi.Event;
 const Promise = webapi.Promise;
 const zjb = webapi.zjb;
 
-// 3. File-level struct members
+// File-level struct members
 handle: zjb.Handle,
 pub const @"null": Image = .{ .handle = .null };
 
-// 5. init
+// init
 /// Constructs an empty `Image` (`new Image()`).
 /// https://developer.mozilla.org/en-US/docs/Web/API/HTMLImageElement/Image
 pub fn init() Image {
@@ -32,7 +32,7 @@ pub fn initWithSize(width_px: i32, height_px: i32) Image {
     return fromHandle(h);
 }
 
-// 7. Public functions
+// Public functions
 /// Returns true if `Image` is available in the current global scope.
 pub fn isSupported() bool {
     const cls = zjb.ConstHandle.global.get("Image", zjb.Handle);
@@ -185,26 +185,27 @@ pub fn setDecoding(self: Image, mode: Decoding) void {
     }
 }
 
-/// Asynchronously decodes the image so it is safe to draw or upload immediately.
-/// Caller must `.release()` the returned `Promise`.
+/// Asynchronously decodes the image so it is safe to draw or upload
+/// immediately. Caller must `.release()` the returned `Promise`.
 /// https://developer.mozilla.org/en-US/docs/Web/API/HTMLImageElement/decode
 pub fn decode(self: Image) Promise.Typed(void) {
     std.debug.assert(!self.handle.isNull());
     return .fromHandle(self.handle.call("decode", .{}, zjb.Handle));
 }
 
-/// Attaches a typed event listener (e.g. `"load"`, `"error"`).
+/// Attaches a context-bound listener receiving `Event.EventFor(event)`
+/// (e.g. `"load"`, `"error"`).
 pub fn addEventListener(
     self: Image,
     comptime event: []const u8,
-    comptime T: type,
-    ctx: *T,
-    comptime f: *const fn (*T, Event.EventFor(event)) void,
+    comptime Context: type,
+    ctx: *Context,
+    comptime f: *const fn (*Context, Event.EventFor(event)) void,
 ) void {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(event.len > 0);
     webapi.boundEventListenerTyped(
-        T,
+        Context,
         Event.EventFor(event),
         event,
         self.handle,
@@ -213,7 +214,27 @@ pub fn addEventListener(
     );
 }
 
-// 8. Extra classes
+/// Attaches an owned-handle typed listener receiving `Event.EventFor(event)`.
+pub fn addEventListenerOwned(
+    self: Image,
+    comptime event: []const u8,
+    comptime Context: type,
+    ctx: *Context,
+    comptime f: *const fn (*Context, Event.EventFor(event)) void,
+) void {
+    std.debug.assert(!self.handle.isNull());
+    std.debug.assert(event.len > 0);
+    webapi.boundEventListenerTypedOwned(
+        Context,
+        Event.EventFor(event),
+        event,
+        self.handle,
+        f,
+        ctx,
+    );
+}
+
+// Extra classes
 
 /// CORS mode values accepted by `HTMLImageElement.crossOrigin`.
 pub const CrossOrigin = enum {

@@ -1,19 +1,19 @@
 //! Type-safe wrapper for the browser `URL` and `URLSearchParams` Web APIs.
 //! https://developer.mozilla.org/en-US/docs/Web/API/URL
 
-// 1. Imports
+// Imports
 const std = @import("std");
 const webapi = @import("webapi.zig");
 
-// 2. Shortcuts on imports
+// Shortcuts on imports
 const URL = @This();
 const zjb = webapi.zjb;
 
-// 3. File-level struct members
+// File-level struct members
 handle: zjb.Handle,
 pub const @"null": URL = .{ .handle = .null };
 
-// 7. Public functions
+// Public functions
 /// Returns true if `URL` is available in the current global scope.
 pub fn isSupported() bool {
     const cls = zjb.ConstHandle.global.get("URL", zjb.Handle);
@@ -22,6 +22,7 @@ pub fn isSupported() bool {
 }
 
 /// Constructs a `URL` object from `url` and optional `base` URL string.
+/// Caller must `.release()` the returned wrapper.
 /// https://developer.mozilla.org/en-US/docs/Web/API/URL/URL
 pub fn init(url: []const u8, base: ?[]const u8) URL {
     std.debug.assert(url.len > 0);
@@ -36,6 +37,13 @@ pub fn init(url: []const u8, base: ?[]const u8) URL {
         return fromHandle(ctor.new(.{ url_s, base_s }));
     }
     return fromHandle(ctor.new(.{url_s}));
+}
+
+/// Attempts to construct a `URL` from `url` and optional `base`, returning
+/// `null` instead of throwing a JS `TypeError` when invalid.
+/// Caller must `.release()` the returned wrapper when non-null.
+pub fn tryInit(url: []const u8, base: ?[]const u8) ?URL {
+    return parse(url, base);
 }
 
 /// Validates whether `url` (resolved against optional `base`) is a valid URL.
@@ -284,7 +292,7 @@ pub fn toJSON(self: URL, buf: []u8) []u8 {
     return webapi.String.readHandle(s_h, buf);
 }
 
-// 8. Extra classes and constants
+// Extra classes and constants
 
 /// Type-safe wrapper for `URLSearchParams`.
 /// https://developer.mozilla.org/en-US/docs/Web/API/URLSearchParams
@@ -330,7 +338,11 @@ pub const SearchParams = struct {
     }
 
     /// Appends a new `name=value` pair.
-    pub fn append(self: SearchParams, name: []const u8, value: []const u8) void {
+    pub fn append(
+        self: SearchParams,
+        name: []const u8,
+        value: []const u8,
+    ) void {
         std.debug.assert(!self.handle.isNull());
         std.debug.assert(name.len > 0);
         const name_s = zjb.string(name);
@@ -399,7 +411,7 @@ pub const SearchParams = struct {
     }
 };
 
-// 9. Private declarations
+// Private declarations
 fn isStringLike(comptime T: type) bool {
     return switch (@typeInfo(T)) {
         .pointer => |ptr| switch (ptr.size) {
@@ -418,7 +430,9 @@ fn unwrapHandle(val: anytype) zjb.Handle {
     const T = @TypeOf(val);
     if (T == zjb.Handle) return val;
     if (T == zjb.ConstHandle) return val.asHandle();
-    if (@typeInfo(T) == .@"struct" and @hasField(T, "handle")) return val.handle;
+    if (@typeInfo(T) == .@"struct" and @hasField(T, "handle")) {
+        return val.handle;
+    }
     @compileError("expected Handle, ConstHandle, or struct with .handle");
 }
 
@@ -431,7 +445,11 @@ fn readStringProp(self: URL, comptime prop: []const u8, buf: []u8) []u8 {
     return webapi.String.readHandle(h, buf);
 }
 
-fn writeStringProp(self: URL, comptime prop: []const u8, value: []const u8) void {
+fn writeStringProp(
+    self: URL,
+    comptime prop: []const u8,
+    value: []const u8,
+) void {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(@intFromPtr(value.ptr) != 0 or value.len == 0);
     const val_s = zjb.string(value);
