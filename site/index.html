@@ -18,14 +18,14 @@
 		<meta property="og:locale" content="en_US">
 		<meta property="og:url" content="https://dasimmet.github.io/zig-webapi/">
 		<meta property="og:title" content="zig-webapi — Type-Safe Handle-Based JavaScript Access for Zig WebAssembly Cores">
-		<meta property="og:description" content="Type-safe handle-based access to JavaScript from Zig WebAssembly cores: wrappers for DOM, WebGL2, WebRTC, Fetch, IndexedDB, Workers, Audio, and WASI Preview 1 with zero-global callbacks and host leak-checked mocks.">
+		<meta property="og:description" content="Type-safe handle-based access to JavaScript from Zig WebAssembly cores: wrappers for DOM, WebGL2, WebRTC, Fetch, IndexedDB, Workers, Audio, and WASI Preview 1 with zero-global callbacks.">
 		<meta property="og:image" content="https://dasimmet.github.io/zig-webapi/og-image.png">
 		<meta property="og:image:width" content="1200">
 		<meta property="og:image:height" content="630">
 		<meta property="og:image:alt" content="zig-webapi — Type-safe handle-based JavaScript access for Zig WebAssembly cores">
 		<meta name="twitter:card" content="summary_large_image">
 		<meta name="twitter:title" content="zig-webapi — Type-Safe Handle-Based JavaScript Access for Zig WebAssembly Cores">
-		<meta name="twitter:description" content="Type-safe handle-based access to JavaScript from Zig 0.17.1 WebAssembly cores: DOM, WebGL2, WebRTC, IndexedDB, Fetch, Workers, and WASI with host unit-test mocks.">
+		<meta name="twitter:description" content="Type-safe handle-based access to JavaScript from Zig 0.17.1 WebAssembly cores: DOM, WebGL2, WebRTC, IndexedDB, Fetch, Workers, and WASI host.">
 		<meta name="twitter:image" content="https://dasimmet.github.io/zig-webapi/og-image.png">
 		<link rel="stylesheet" href="style.css">
 		<script type="application/ld+json">
@@ -43,7 +43,7 @@
 					"@type": "Person",
 					"name": "Tobias Simetsreiter"
 				},
-				"description": "Type-safe handle-based access to JavaScript from Zig WebAssembly cores: browser and WASI API wrappers around zig-javascript-bridge (zjb) with zero-global context-bound callbacks and host-side leak-checked mocks."
+				"description": "Type-safe handle-based access to JavaScript from Zig WebAssembly cores: browser and WASI API wrappers around zig-javascript-bridge (zjb) with zero-global context-bound callbacks."
 			}
 		</script>
 	</head>
@@ -57,7 +57,7 @@
 					<a href="https://github.com/scottredig/zig-javascript-bridge" rel="noopener noreferrer">zig-javascript-bridge</a>
 					(<code>zjb</code>), <code>webapi</code>
 					maps JS objects to integer handles and wraps them in
-					browser and WASI APIs with zero-global callbacks and host-side leak-checked mocks.
+					browser and WASI APIs with zero-global callbacks.
 				</p>
 				<nav class="actions" aria-label="Primary actions">
 					<a class="btn primary" href="./docs/">API Documentation</a>
@@ -87,7 +87,7 @@
 						for memoized globals (<code>window</code>, <code>document</code>), interned property names (<code>zjb.constString</code>), and callback dispatchers—never needing release.
 					</li>
 					<li>
-						<strong>Typed Zig wrappers &amp; leak-checked mocks</strong>: Wrapper structs (<code>dom.Element</code>, <code>Promise.Typed(T)</code>, <code>WebGL</code>, etc.) enforce types at compile time over <code>webapi.Handle</code>, and <code>zig build test</code>
+						<strong>Typed Zig wrappers</strong>: Wrapper structs (<code>dom.Element</code>, <code>Promise.Typed(T)</code>, <code>WebGL</code>, etc.) enforce types at compile time over <code>webapi.Handle</code>, and <code>zig build test</code>
 						verifies handle lifecycles on the host using an in-memory <code>zjb</code>
 						mock.
 					</li>
