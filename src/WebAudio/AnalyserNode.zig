@@ -8,7 +8,6 @@ const WebAudio = @import("../WebAudio.zig");
 
 // Shortcuts on imports
 const AnalyserNode = @This();
-const zjb = webapi.zjb;
 
 // File-level struct members
 handle: webapi.Handle,

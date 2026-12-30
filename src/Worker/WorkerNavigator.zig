@@ -7,7 +7,6 @@ const webapi = @import("../webapi.zig");
 
 // Shortcuts on imports
 const WorkerNavigator = @This();
-const zjb = webapi.zjb;
 
 // File-level struct members
 handle: webapi.Handle,
@@ -118,7 +117,7 @@ fn readStringProp(
 ) []u8 {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(buf.len > 0);
-    const h = self.handle.get(prop, zjb.Handle);
+    const h = self.handle.get(prop, webapi.Handle);
     defer h.release();
     if (h.isNull()) return "";
     return webapi.String.readHandle(h, buf);

@@ -12,7 +12,7 @@ const HTMLCanvasElement = @This();
 const zjb = webapi.zjb;
 
 // File-level struct members
-handle: zjb.Handle,
+handle: webapi.Handle,
 pub const @"null": HTMLCanvasElement = .{ .handle = .null };
 
 // Public functions
@@ -23,7 +23,7 @@ pub fn fromElement(el: Element) HTMLCanvasElement {
 }
 
 /// Wraps a non-null JS `HTMLCanvasElement` handle.
-pub fn fromHandle(handle: zjb.Handle) HTMLCanvasElement {
+pub fn fromHandle(handle: webapi.Handle) HTMLCanvasElement {
     std.debug.assert(!handle.isNull());
     std.debug.assert(@backingInt(handle) != 0);
     return .{ .handle = handle };
@@ -80,12 +80,12 @@ pub fn setHeight(self: HTMLCanvasElement, value: u32) void {
 pub fn getContext(
     self: HTMLCanvasElement,
     comptime context_id: []const u8,
-) zjb.Handle {
+) webapi.Handle {
     std.debug.assert(!self.handle.isNull());
     return self.handle.call(
         "getContext",
         .{zjb.constString(context_id)},
-        zjb.Handle,
+        webapi.Handle,
     );
 }
 
@@ -174,7 +174,7 @@ pub fn toBlobOwned(
 /// https://developer.mozilla.org/en-US/docs/Web/API/HTMLCanvasElement/transferControlToOffscreen
 pub fn transferControlToOffscreen(self: HTMLCanvasElement) OffscreenCanvas {
     std.debug.assert(!self.handle.isNull());
-    const h = self.handle.call("transferControlToOffscreen", .{}, zjb.Handle);
+    const h = self.handle.call("transferControlToOffscreen", .{}, webapi.Handle);
     if (h.isNull()) return .null;
     return OffscreenCanvas.fromHandle(h);
 }
@@ -184,17 +184,17 @@ fn toDataURLHandle(
     self: HTMLCanvasElement,
     mime_type: ?[]const u8,
     quality: ?f64,
-) zjb.Handle {
+) webapi.Handle {
     std.debug.assert(!self.handle.isNull());
     if (mime_type) |mime| {
         const m = zjb.string(mime);
         defer m.release();
         if (quality) |q| {
-            return self.handle.call("toDataURL", .{ m, q }, zjb.Handle);
+            return self.handle.call("toDataURL", .{ m, q }, webapi.Handle);
         }
-        return self.handle.call("toDataURL", .{m}, zjb.Handle);
+        return self.handle.call("toDataURL", .{m}, webapi.Handle);
     }
-    return self.handle.call("toDataURL", .{}, zjb.Handle);
+    return self.handle.call("toDataURL", .{}, webapi.Handle);
 }
 
 fn toBlobWithOwnership(
@@ -208,7 +208,7 @@ fn toBlobWithOwnership(
 ) void {
     std.debug.assert(!self.handle.isNull());
     const Wrapper = struct {
-        fn call(inner_ctx: *Context, h: zjb.Handle) void {
+        fn call(inner_ctx: *Context, h: webapi.Handle) void {
             if (h.isNull()) {
                 f(inner_ctx, .null);
             } else {

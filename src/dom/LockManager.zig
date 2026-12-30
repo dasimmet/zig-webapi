@@ -11,7 +11,7 @@ const LockManager = @This();
 const zjb = webapi.zjb;
 
 // File-level struct members
-handle: zjb.Handle,
+handle: webapi.Handle,
 pub const @"null": LockManager = .{ .handle = .null };
 
 // Types
@@ -28,10 +28,10 @@ pub const Options = struct {
     mode: Mode = .exclusive,
     if_available: bool = false,
     steal: bool = false,
-    signal: ?zjb.Handle = null,
+    signal: ?webapi.Handle = null,
 
     /// Serializes options to a JS dictionary handle. Caller must `.release()`.
-    pub fn toHandle(self: Options) zjb.Handle {
+    pub fn toHandle(self: Options) webapi.Handle {
         const obj = webapi.Object.init();
         obj.set("mode", webapi.constTagName(self.mode));
         if (self.if_available) obj.set("ifAvailable", true);
@@ -43,7 +43,7 @@ pub const Options = struct {
 
 // Public functions
 /// Wraps a non-null JS `LockManager` handle.
-pub fn fromHandle(handle: zjb.Handle) LockManager {
+pub fn fromHandle(handle: webapi.Handle) LockManager {
     std.debug.assert(!handle.isNull());
     std.debug.assert(@backingInt(handle) != 0);
     return .{ .handle = handle };
@@ -68,7 +68,7 @@ pub fn request(
     name: []const u8,
     comptime Context: type,
     ctx: *Context,
-    comptime f: *const fn (*Context, zjb.Handle) void,
+    comptime f: *const fn (*Context, webapi.Handle) void,
 ) webapi.Promise {
     return self.requestInternal(name, null, Context, false, ctx, f);
 }
@@ -81,7 +81,7 @@ pub fn requestOwned(
     name: []const u8,
     comptime Context: type,
     ctx: *Context,
-    comptime f: *const fn (*Context, zjb.Handle) void,
+    comptime f: *const fn (*Context, webapi.Handle) void,
 ) webapi.Promise {
     return self.requestInternal(name, null, Context, true, ctx, f);
 }
@@ -96,7 +96,7 @@ pub fn requestWithOptions(
     options: Options,
     comptime Context: type,
     ctx: *Context,
-    comptime f: *const fn (*Context, zjb.Handle) void,
+    comptime f: *const fn (*Context, webapi.Handle) void,
 ) webapi.Promise {
     return self.requestInternal(name, options, Context, false, ctx, f);
 }
@@ -110,7 +110,7 @@ pub fn requestWithOptionsOwned(
     options: Options,
     comptime Context: type,
     ctx: *Context,
-    comptime f: *const fn (*Context, zjb.Handle) void,
+    comptime f: *const fn (*Context, webapi.Handle) void,
 ) webapi.Promise {
     return self.requestInternal(name, options, Context, true, ctx, f);
 }
@@ -120,7 +120,7 @@ pub fn requestWithOptionsOwned(
 /// https://developer.mozilla.org/en-US/docs/Web/API/LockManager/query
 pub fn query(self: LockManager) webapi.Promise {
     std.debug.assert(!self.handle.isNull());
-    const p = self.handle.call("query", .{}, zjb.Handle);
+    const p = self.handle.call("query", .{}, webapi.Handle);
     std.debug.assert(!p.isNull());
     return .fromHandle(p);
 }
@@ -133,7 +133,7 @@ fn requestInternal(
     comptime Context: type,
     comptime owned: bool,
     ctx: *Context,
-    comptime f: *const fn (*Context, zjb.Handle) void,
+    comptime f: *const fn (*Context, webapi.Handle) void,
 ) webapi.Promise {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(name.len > 0);
@@ -148,8 +148,8 @@ fn requestInternal(
     const p = if (options) |opt| blk: {
         const opt_h = opt.toHandle();
         defer opt_h.release();
-        break :blk self.handle.call("request", .{ n, opt_h, cb }, zjb.Handle);
-    } else self.handle.call("request", .{ n, cb }, zjb.Handle);
+        break :blk self.handle.call("request", .{ n, opt_h, cb }, webapi.Handle);
+    } else self.handle.call("request", .{ n, cb }, webapi.Handle);
     std.debug.assert(!p.isNull());
     return .fromHandle(p);
 }

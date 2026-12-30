@@ -7,15 +7,14 @@ const webapi = @import("../webapi.zig");
 
 // Shortcuts on imports
 const Screen = @This();
-const zjb = webapi.zjb;
 
 // File-level struct members
-handle: zjb.Handle,
+handle: webapi.Handle,
 pub const @"null": Screen = .{ .handle = .null };
 
 // Public functions
 /// Wraps a non-null JS `Screen` handle.
-pub fn fromHandle(handle: zjb.Handle) Screen {
+pub fn fromHandle(handle: webapi.Handle) Screen {
     std.debug.assert(!handle.isNull());
     std.debug.assert(@backingInt(handle) != 0);
     return .{ .handle = handle };
@@ -85,13 +84,13 @@ pub fn isExtended(self: Screen) bool {
 pub fn orientationType(self: Screen, buf: []u8) []u8 {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(buf.len > 0);
-    const ori = self.handle.get("orientation", zjb.Handle);
+    const ori = self.handle.get("orientation", webapi.Handle);
     if (ori.isNull()) {
         ori.release();
         return "";
     }
     defer ori.release();
-    const type_h = ori.get("type", zjb.Handle);
+    const type_h = ori.get("type", webapi.Handle);
     defer type_h.release();
     if (type_h.isNull()) return "";
     return webapi.String.readHandle(type_h, buf);

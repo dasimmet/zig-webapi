@@ -10,7 +10,6 @@ const WebAudio = @import("../WebAudio.zig");
 const AudioBufferSourceNode = @This();
 const AudioBuffer = WebAudio.AudioBuffer;
 const Event = webapi.Event;
-const zjb = webapi.zjb;
 
 // File-level struct members
 handle: webapi.Handle,

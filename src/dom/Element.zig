@@ -167,7 +167,7 @@ pub fn addEventListenerRemovable(
     comptime Context: type,
     ctx: *Context,
     comptime f: *const fn (*Context, webapi.Event.EventFor(event)) void,
-) zjb.Handle {
+) webapi.Handle {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(event.len > 0);
     return webapi.boundEventListenerTypedHandle(
@@ -188,7 +188,7 @@ pub fn addEventListenerOwnedRemovable(
     comptime Context: type,
     ctx: *Context,
     comptime f: *const fn (*Context, webapi.Event.EventFor(event)) void,
-) zjb.Handle {
+) webapi.Handle {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(event.len > 0);
     return webapi.boundEventListenerTypedOwnedHandle(
@@ -207,7 +207,7 @@ pub fn addEventListenerOwnedRemovable(
 pub fn removeEventListener(
     self: Element,
     comptime event: []const u8,
-    listener_h: zjb.Handle,
+    listener_h: webapi.Handle,
 ) void {
     webapi.removeEventListener(event, self.handle, listener_h);
 }
@@ -217,7 +217,7 @@ pub fn removeEventListener(
 /// https://developer.mozilla.org/en-US/docs/Web/API/Element/requestFullscreen
 pub fn requestFullscreen(self: Element) webapi.Promise.Typed(void) {
     std.debug.assert(!self.handle.isNull());
-    const p = self.handle.call("requestFullscreen", .{}, zjb.Handle);
+    const p = self.handle.call("requestFullscreen", .{}, webapi.Handle);
     std.debug.assert(!p.isNull());
     return .fromHandle(p);
 }

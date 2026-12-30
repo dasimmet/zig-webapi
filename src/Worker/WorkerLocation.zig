@@ -7,7 +7,6 @@ const webapi = @import("../webapi.zig");
 
 // Shortcuts on imports
 const WorkerLocation = @This();
-const zjb = webapi.zjb;
 
 // File-level struct members
 handle: webapi.Handle,

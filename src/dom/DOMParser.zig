@@ -12,7 +12,7 @@ const DOMParser = @This();
 const zjb = webapi.zjb;
 
 // File-level struct members
-handle: zjb.Handle,
+handle: webapi.Handle,
 pub const @"null": DOMParser = .{ .handle = .null };
 
 // init
@@ -28,13 +28,13 @@ pub fn init() DOMParser {
 // Public functions
 /// Returns `true` if `DOMParser` is available in the current global scope.
 pub fn isSupported() bool {
-    const cls = zjb.ConstHandle.global.get("DOMParser", zjb.Handle);
+    const cls = zjb.ConstHandle.global.get("DOMParser", webapi.Handle);
     defer cls.release();
     return !cls.isNull();
 }
 
 /// Wraps a non-null JS `DOMParser` handle.
-pub fn fromHandle(handle: zjb.Handle) DOMParser {
+pub fn fromHandle(handle: webapi.Handle) DOMParser {
     std.debug.assert(!handle.isNull());
     std.debug.assert(@backingInt(handle) != 0);
     return .{ .handle = handle };
@@ -68,7 +68,7 @@ pub fn parseFromString(
     const doc = self.handle.call(
         "parseFromString",
         .{ src_h, mime_h },
-        zjb.Handle,
+        webapi.Handle,
     );
     if (doc.isNull()) {
         doc.release();

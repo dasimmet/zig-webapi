@@ -10,7 +10,6 @@ const WebAudio = @import("../WebAudio.zig");
 // Shortcuts on imports
 const MediaStreamAudioSourceNode = @This();
 const MediaStream = webapi.MediaStream;
-const zjb = webapi.zjb;
 
 // File-level struct members
 handle: webapi.Handle,

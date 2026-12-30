@@ -10,7 +10,6 @@ const FetchDemo = @This();
 const dom = webapi.dom;
 const Event = webapi.Event;
 const Fetch = webapi.Fetch;
-const zjb = webapi.zjb;
 
 // File-level struct members
 webgl: ?*const WebGLDemo = null,

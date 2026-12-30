@@ -58,7 +58,6 @@ pub const WheelEvent = @import("Event/WheelEvent.zig");
 
 // Shortcuts on imports
 const Event = @This();
-const zjb = webapi.zjb;
 
 // File-level struct members
 handle: webapi.Handle,

@@ -15,7 +15,6 @@ const StorageManager = @import("StorageManager.zig");
 // Shortcuts on imports
 const Navigator = @This();
 const MediaDevices = webapi.MediaDevices;
-const zjb = webapi.zjb;
 
 // File-level struct members
 handle: webapi.Handle,
@@ -175,12 +174,12 @@ pub fn canShare(self: Navigator, data: Share.Data) bool {
 pub fn share(self: Navigator, data: Share.Data) ?webapi.Promise.Typed(void) {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(@backingInt(self.handle) != 0);
-    const fn_h = self.handle.get("share", zjb.Handle);
+    const fn_h = self.handle.get("share", webapi.Handle);
     defer fn_h.release();
     if (fn_h.isNull()) return null;
     const data_h = data.toHandle();
     defer data_h.release();
-    const p_h = self.handle.call("share", .{data_h}, zjb.Handle);
+    const p_h = self.handle.call("share", .{data_h}, webapi.Handle);
     if (p_h.isNull()) {
         p_h.release();
         return null;
@@ -196,12 +195,12 @@ pub fn getInstalledRelatedApps(
 ) ?webapi.Promise.Typed(RelatedApplication.List) {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(@backingInt(self.handle) != 0);
-    const fn_h = self.handle.get("getInstalledRelatedApps", zjb.Handle);
+    const fn_h = self.handle.get("getInstalledRelatedApps", webapi.Handle);
     defer fn_h.release();
     if (fn_h.isNull()) {
         return null;
     }
-    const p_h = self.handle.call("getInstalledRelatedApps", .{}, zjb.Handle);
+    const p_h = self.handle.call("getInstalledRelatedApps", .{}, webapi.Handle);
     if (p_h.isNull()) {
         p_h.release();
         return null;

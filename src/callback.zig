@@ -146,9 +146,9 @@ pub fn attachTypedListenerHandle(
     h: anytype,
     comptime f: *const fn (*Context, ReturnType) void,
     ctx: *Context,
-) zjb.Handle {
+) webapi.Handle {
     const TypeWrapper = struct {
-        fn wrap_f(inner_ctx: *Context, handle: zjb.Handle) void {
+        fn wrap_f(inner_ctx: *Context, handle: webapi.Handle) void {
             f(inner_ctx, ReturnType.fromHandle(handle));
         }
     };
@@ -168,9 +168,9 @@ pub fn attachTypedListenerHandle(
 pub fn detachListener(
     comptime event_name: []const u8,
     h: anytype,
-    listener_h: zjb.Handle,
+    listener_h: webapi.Handle,
 ) void {
-    if (@TypeOf(h) != zjb.Handle and @TypeOf(h) != zjb.ConstHandle) {
+    if (@TypeOf(h) != webapi.Handle and @TypeOf(h) != zjb.ConstHandle) {
         @compileError("expected a Handle or ConstHandle");
     }
     std.debug.assert(event_name.len > 0);
@@ -187,10 +187,10 @@ pub fn detachListener(
 /// `f(ctx, payload)`.
 fn fnTrampoline(
     comptime Context: type,
-    comptime f: *const fn (*Context, zjb.Handle) void,
+    comptime f: *const fn (*Context, webapi.Handle) void,
 ) CallbackTrampoline {
     const Helper = struct {
-        fn call(ctx_raw: *anyopaque, payload: zjb.Handle) void {
+        fn call(ctx_raw: *anyopaque, payload: webapi.Handle) void {
             std.debug.assert(
                 @intFromPtr(ctx_raw) != 0 or @sizeOf(Context) == 0,
             );
@@ -209,7 +209,7 @@ fn callback(comptime owned: bool) zjb.ConstHandle {
         fn call(
             tramp_i: JsPtrInt,
             ctxptr_i: JsPtrInt,
-            payload: zjb.Handle,
+            payload: webapi.Handle,
         ) callconv(.c) void {
             defer if (!owned) payload.release();
             std.debug.assert(tramp_i != 0);

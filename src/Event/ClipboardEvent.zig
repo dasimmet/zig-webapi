@@ -11,7 +11,6 @@ const Event = @import("../Event.zig");
 
 // Shortcuts on imports
 const ClipboardEvent = @This();
-const zjb = webapi.zjb;
 
 // File-level struct members
 handle: webapi.Handle,

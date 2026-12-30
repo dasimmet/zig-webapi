@@ -11,7 +11,6 @@ const WebRTC = @import("../WebRTC.zig");
 
 // Shortcuts on imports
 const RTCDataChannelEvent = @This();
-const zjb = webapi.zjb;
 
 // File-level struct members
 handle: webapi.Handle,

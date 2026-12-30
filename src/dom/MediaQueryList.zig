@@ -8,7 +8,6 @@ const MediaQueryListEvent = @import("../Event/MediaQueryListEvent.zig");
 
 // Shortcuts on imports
 const MediaQueryList = @This();
-const zjb = webapi.zjb;
 
 // File-level struct members
 handle: webapi.Handle,

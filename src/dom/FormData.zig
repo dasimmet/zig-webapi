@@ -12,7 +12,7 @@ const FormData = @This();
 const zjb = webapi.zjb;
 
 // File-level struct members
-handle: zjb.Handle,
+handle: webapi.Handle,
 pub const @"null": FormData = .{ .handle = .null };
 
 // init
@@ -38,13 +38,13 @@ pub fn fromForm(form: HTMLFormElement) FormData {
 // Public functions
 /// Returns `true` if `FormData` is available in the current global scope.
 pub fn isSupported() bool {
-    const cls = zjb.ConstHandle.global.get("FormData", zjb.Handle);
+    const cls = zjb.ConstHandle.global.get("FormData", webapi.Handle);
     defer cls.release();
     return !cls.isNull();
 }
 
 /// Wraps a non-null JS `FormData` handle.
-pub fn fromHandle(handle: zjb.Handle) FormData {
+pub fn fromHandle(handle: webapi.Handle) FormData {
     std.debug.assert(!handle.isNull());
     std.debug.assert(@backingInt(handle) != 0);
     return .{ .handle = handle };
@@ -128,11 +128,11 @@ pub fn setBlob(
 /// Returns the first value associated with `name`, or `.null` if absent.
 /// Caller must `.release()` when non-null.
 /// https://developer.mozilla.org/en-US/docs/Web/API/FormData/get
-pub fn get(self: FormData, name: []const u8) zjb.Handle {
+pub fn get(self: FormData, name: []const u8) webapi.Handle {
     std.debug.assert(!self.handle.isNull());
     const n = zjb.string(name);
     defer n.release();
-    return self.handle.call("get", .{n}, zjb.Handle);
+    return self.handle.call("get", .{n}, webapi.Handle);
 }
 
 /// Copies the first string value associated with `name` into `buf`, or returns
@@ -154,7 +154,7 @@ pub fn getAll(self: FormData, name: []const u8) webapi.Array {
     const n = zjb.string(name);
     defer n.release();
     return webapi.Array.fromHandle(
-        self.handle.call("getAll", .{n}, zjb.Handle),
+        self.handle.call("getAll", .{n}, webapi.Handle),
     );
 }
 
@@ -178,25 +178,25 @@ pub fn delete(self: FormData, name: []const u8) void {
 
 /// Returns an iterator over keys (`formData.keys()`). Caller must `.release()`.
 /// https://developer.mozilla.org/en-US/docs/Web/API/FormData/keys
-pub fn keys(self: FormData) zjb.Handle {
+pub fn keys(self: FormData) webapi.Handle {
     std.debug.assert(!self.handle.isNull());
-    return self.handle.call("keys", .{}, zjb.Handle);
+    return self.handle.call("keys", .{}, webapi.Handle);
 }
 
 /// Returns an iterator over values (`formData.values()`). Caller must
 /// `.release()`.
 /// https://developer.mozilla.org/en-US/docs/Web/API/FormData/values
-pub fn values(self: FormData) zjb.Handle {
+pub fn values(self: FormData) webapi.Handle {
     std.debug.assert(!self.handle.isNull());
-    return self.handle.call("values", .{}, zjb.Handle);
+    return self.handle.call("values", .{}, webapi.Handle);
 }
 
 /// Returns an iterator over `[name, value]` pairs (`formData.entries()`).
 /// Caller must `.release()`.
 /// https://developer.mozilla.org/en-US/docs/Web/API/FormData/entries
-pub fn entries(self: FormData) zjb.Handle {
+pub fn entries(self: FormData) webapi.Handle {
     std.debug.assert(!self.handle.isNull());
-    return self.handle.call("entries", .{}, zjb.Handle);
+    return self.handle.call("entries", .{}, webapi.Handle);
 }
 
 /// Invokes `f(ctx, value_h)` for each entry. The value handle is released
@@ -206,7 +206,7 @@ pub fn forEach(
     self: FormData,
     comptime Context: type,
     ctx: *Context,
-    comptime f: *const fn (*Context, zjb.Handle) void,
+    comptime f: *const fn (*Context, webapi.Handle) void,
 ) void {
     std.debug.assert(!self.handle.isNull());
     const cb = webapi.boundFunction(Context, ctx, f);
@@ -221,7 +221,7 @@ pub fn forEachOwned(
     self: FormData,
     comptime Context: type,
     ctx: *Context,
-    comptime f: *const fn (*Context, zjb.Handle) void,
+    comptime f: *const fn (*Context, webapi.Handle) void,
 ) void {
     std.debug.assert(!self.handle.isNull());
     const cb = webapi.boundFunctionOwned(Context, ctx, f);

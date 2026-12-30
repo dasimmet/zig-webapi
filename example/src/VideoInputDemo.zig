@@ -15,7 +15,6 @@ const Event = webapi.Event;
 const HTMLVideoElement = dom.HTMLVideoElement;
 const MediaDevices = webapi.MediaDevices;
 const MediaStream = webapi.MediaStream;
-const zjb = webapi.zjb;
 
 // File-level struct members
 video: HTMLVideoElement = .null,

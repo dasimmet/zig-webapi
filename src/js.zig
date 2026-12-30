@@ -252,10 +252,10 @@ pub fn atobWriter(
 /// Encodes a Latin-1 binary string via `globalThis.btoa` into a JS Base64
 /// string handle. Caller must `.release()`.
 /// https://developer.mozilla.org/en-US/docs/Web/API/Window/btoa
-pub fn btoaHandle(binary: []const u8) zjb.Handle {
+pub fn btoaHandle(binary: []const u8) webapi.Handle {
     const s = zjb.string(binary);
     defer s.release();
-    return zjb.ConstHandle.global.call("btoa", .{s}, zjb.Handle);
+    return zjb.ConstHandle.global.call("btoa", .{s}, webapi.Handle);
 }
 
 /// Encodes a Latin-1 binary string via `globalThis.btoa` into `buf`.
@@ -291,12 +291,12 @@ pub fn btoaWriter(
 }
 
 // Private declarations
-var registered_try_call: zjb.Handle = .null;
-var registered_try_construct: zjb.Handle = .null;
-var lazy_try_call: zjb.Handle = .null;
-var lazy_try_construct: zjb.Handle = .null;
+var registered_try_call: webapi.Handle = .null;
+var registered_try_construct: webapi.Handle = .null;
+var lazy_try_call: webapi.Handle = .null;
+var lazy_try_construct: webapi.Handle = .null;
 
-fn getTryCallHelper() zjb.Handle {
+fn getTryCallHelper() webapi.Handle {
     if (!registered_try_call.isNull()) return registered_try_call;
     if (lazy_try_call.isNull()) {
         lazy_try_call = zjb.global("Function").new(.{
@@ -313,7 +313,7 @@ fn getTryCallHelper() zjb.Handle {
     return lazy_try_call;
 }
 
-fn getTryConstructHelper() zjb.Handle {
+fn getTryConstructHelper() webapi.Handle {
     if (!registered_try_construct.isNull()) return registered_try_construct;
     if (lazy_try_construct.isNull()) {
         lazy_try_construct = zjb.global("Function").new(.{

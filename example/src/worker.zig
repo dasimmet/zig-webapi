@@ -4,7 +4,6 @@ const webapi = @import("webapi");
 const Event = webapi.Event;
 const Worker = webapi.Worker;
 const DedicatedScope = Worker.DedicatedWorkerGlobalScope;
-const zjb = webapi.zjb;
 
 pub const std_options: std.Options = .{
     .logFn = webapi.console.rootLogFn,

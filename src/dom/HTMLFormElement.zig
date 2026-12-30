@@ -12,7 +12,7 @@ const HTMLFormElement = @This();
 const zjb = webapi.zjb;
 
 // File-level struct members
-handle: zjb.Handle,
+handle: webapi.Handle,
 pub const @"null": HTMLFormElement = .{ .handle = .null };
 
 // Public functions
@@ -23,7 +23,7 @@ pub fn fromElement(el: Element) HTMLFormElement {
 }
 
 /// Wraps a non-null JS `HTMLFormElement` handle.
-pub fn fromHandle(handle: zjb.Handle) HTMLFormElement {
+pub fn fromHandle(handle: webapi.Handle) HTMLFormElement {
     std.debug.assert(!handle.isNull());
     std.debug.assert(@backingInt(handle) != 0);
     return .{ .handle = handle };
@@ -117,9 +117,9 @@ pub fn len(self: HTMLFormElement) usize {
 /// Returns an owned JS handle to `form.elements` (`HTMLFormControlsCollection`).
 /// Caller must `.release()`.
 /// https://developer.mozilla.org/en-US/docs/Web/API/HTMLFormElement/elements
-pub fn elements(self: HTMLFormElement) zjb.Handle {
+pub fn elements(self: HTMLFormElement) webapi.Handle {
     std.debug.assert(!self.handle.isNull());
-    return self.handle.get("elements", zjb.Handle);
+    return self.handle.get("elements", webapi.Handle);
 }
 
 /// Constructs a `FormData` snapshot from this form's current controls.
@@ -193,20 +193,20 @@ pub fn addEventListenerOwned(
 
 // Private declarations
 fn readStrProp(
-    h: zjb.Handle,
+    h: webapi.Handle,
     comptime prop: []const u8,
     buf: []u8,
 ) []u8 {
     std.debug.assert(!h.isNull());
     std.debug.assert(buf.len > 0);
-    const s = h.get(prop, zjb.Handle);
+    const s = h.get(prop, webapi.Handle);
     defer s.release();
     if (s.isNull()) return "";
     return webapi.String.readHandle(s, buf);
 }
 
 fn setStrProp(
-    h: zjb.Handle,
+    h: webapi.Handle,
     comptime prop: []const u8,
     value: []const u8,
 ) void {

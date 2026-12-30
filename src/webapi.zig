@@ -341,9 +341,9 @@ pub fn boundEventListenerHandle(
     comptime Context: type,
     comptime event_name: []const u8,
     h: anytype,
-    comptime f: *const fn (*Context, zjb.Handle) void,
+    comptime f: *const fn (*Context, Handle) void,
     ctx: *Context,
-) zjb.Handle {
+) Handle {
     return callback.attachBoundListenerHandle(
         Context,
         false,
@@ -360,9 +360,9 @@ pub fn boundEventListenerOwnedHandle(
     comptime Context: type,
     comptime event_name: []const u8,
     h: anytype,
-    comptime f: *const fn (*Context, zjb.Handle) void,
+    comptime f: *const fn (*Context, Handle) void,
     ctx: *Context,
-) zjb.Handle {
+) Handle {
     return callback.attachBoundListenerHandle(
         Context,
         true,
@@ -382,7 +382,7 @@ pub fn boundEventListenerTypedHandle(
     h: anytype,
     comptime f: *const fn (*Context, ReturnType) void,
     ctx: *Context,
-) zjb.Handle {
+) Handle {
     return callback.attachTypedListenerHandle(
         Context,
         ReturnType,
@@ -403,7 +403,7 @@ pub fn boundEventListenerTypedOwnedHandle(
     h: anytype,
     comptime f: *const fn (*Context, ReturnType) void,
     ctx: *Context,
-) zjb.Handle {
+) Handle {
     return callback.attachTypedListenerHandle(
         Context,
         ReturnType,
@@ -422,7 +422,7 @@ pub fn boundEventListenerTypedOwnedHandle(
 pub fn removeEventListener(
     comptime event_name: []const u8,
     h: anytype,
-    listener_h: zjb.Handle,
+    listener_h: Handle,
 ) void {
     callback.detachListener(event_name, h, listener_h);
 }

@@ -242,7 +242,7 @@ pub fn fullscreenEnabled(self: Document) bool {
 /// https://developer.mozilla.org/en-US/docs/Web/API/Document/fullscreenElement
 pub fn fullscreenElement(self: Document) ?Element {
     std.debug.assert(!self.handle.isNull());
-    const el = self.handle.get("fullscreenElement", zjb.Handle);
+    const el = self.handle.get("fullscreenElement", webapi.Handle);
     if (el.isNull()) {
         el.release();
         return null;
@@ -255,7 +255,7 @@ pub fn fullscreenElement(self: Document) ?Element {
 /// https://developer.mozilla.org/en-US/docs/Web/API/Document/exitFullscreen
 pub fn exitFullscreen(self: Document) webapi.Promise.Typed(void) {
     std.debug.assert(!self.handle.isNull());
-    const p = self.handle.call("exitFullscreen", .{}, zjb.Handle);
+    const p = self.handle.call("exitFullscreen", .{}, webapi.Handle);
     std.debug.assert(!p.isNull());
     return .fromHandle(p);
 }
@@ -280,7 +280,7 @@ pub fn addEventListenerRemovable(
     comptime Context: type,
     ctx: *Context,
     comptime f: *const fn (*Context, webapi.Event.EventFor(event)) void,
-) zjb.Handle {
+) webapi.Handle {
     return self.asElement().addEventListenerRemovable(event, Context, ctx, f);
 }
 
@@ -292,7 +292,7 @@ pub fn addEventListenerOwnedRemovable(
     comptime Context: type,
     ctx: *Context,
     comptime f: *const fn (*Context, webapi.Event.EventFor(event)) void,
-) zjb.Handle {
+) webapi.Handle {
     return self.asElement().addEventListenerOwnedRemovable(
         event,
         Context,
@@ -306,7 +306,7 @@ pub fn addEventListenerOwnedRemovable(
 pub fn removeEventListener(
     self: Document,
     comptime event: []const u8,
-    listener_h: zjb.Handle,
+    listener_h: webapi.Handle,
 ) void {
     self.asElement().removeEventListener(event, listener_h);
 }

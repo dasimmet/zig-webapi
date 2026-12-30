@@ -3793,10 +3793,10 @@ test "JSON, Map, Set, TypedArrays, Math, Proxy, and Promise.all/any" {
 
         const IterCtx = struct {
             count: usize = 0,
-            fn onVal(self: *@This(), _: zjb.Handle) void {
+            fn onVal(self: *@This(), _: webapi.Handle) void {
                 self.count += 1;
             }
-            fn onValOwned(self: *@This(), h: zjb.Handle) void {
+            fn onValOwned(self: *@This(), h: webapi.Handle) void {
                 self.count += 1;
                 h.release();
             }
@@ -4123,8 +4123,8 @@ test "DOMParser, Forms, Canvas2D, OffscreenCanvas, ImageBitmap, Screen, StorageM
         const lm = nav.locks();
         defer lm.release();
         const LockCtx = struct {
-            fn onLock(_: *@This(), _: zjb.Handle) void {}
-            fn onLockOwned(_: *@This(), h: zjb.Handle) void {
+            fn onLock(_: *@This(), _: webapi.Handle) void {}
+            fn onLockOwned(_: *@This(), h: webapi.Handle) void {
                 h.release();
             }
         };

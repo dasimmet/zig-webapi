@@ -15,7 +15,6 @@ const MediaDeviceInfo = webapi.MediaDeviceInfo;
 const MediaDevices = webapi.MediaDevices;
 const MediaStream = webapi.MediaStream;
 const WebAudio = webapi.WebAudio;
-const zjb = webapi.zjb;
 
 const fft_size: u32 = 512;
 

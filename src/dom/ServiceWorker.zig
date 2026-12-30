@@ -8,7 +8,6 @@ const webapi = @import("../webapi.zig");
 // Shortcuts on imports
 const ServiceWorker = @This();
 const dom = webapi.dom;
-const zjb = webapi.zjb;
 
 // File-level struct members
 handle: webapi.Handle,

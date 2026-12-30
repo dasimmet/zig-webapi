@@ -103,7 +103,7 @@ pub fn navigator(self: Window) Navigator {
 pub fn screen(self: Window) Screen {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(@backingInt(self.handle) != 0);
-    const h = self.handle.get("screen", zjb.Handle);
+    const h = self.handle.get("screen", webapi.Handle);
     if (h.isNull()) {
         h.release();
         return .null;
@@ -345,7 +345,7 @@ pub fn addEventListenerRemovable(
     comptime Context: type,
     ctx: *Context,
     comptime f: *const fn (*Context, webapi.Event.EventFor(event)) void,
-) zjb.Handle {
+) webapi.Handle {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(event.len > 0);
     return webapi.boundEventListenerTypedHandle(
@@ -366,7 +366,7 @@ pub fn addEventListenerOwnedRemovable(
     comptime Context: type,
     ctx: *Context,
     comptime f: *const fn (*Context, webapi.Event.EventFor(event)) void,
-) zjb.Handle {
+) webapi.Handle {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(event.len > 0);
     return webapi.boundEventListenerTypedOwnedHandle(
@@ -385,7 +385,7 @@ pub fn addEventListenerOwnedRemovable(
 pub fn removeEventListener(
     self: Window,
     comptime event: []const u8,
-    listener_h: zjb.Handle,
+    listener_h: webapi.Handle,
 ) void {
     webapi.removeEventListener(event, self.handle, listener_h);
 }

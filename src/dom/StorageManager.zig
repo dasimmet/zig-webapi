@@ -8,21 +8,20 @@ const webapi = @import("../webapi.zig");
 
 // Shortcuts on imports
 const StorageManager = @This();
-const zjb = webapi.zjb;
 
 // File-level struct members
-handle: zjb.Handle,
+handle: webapi.Handle,
 pub const @"null": StorageManager = .{ .handle = .null };
 
 // Types
 /// Wrapper around the object resolved by `StorageManager.estimate()`.
 /// https://developer.mozilla.org/en-US/docs/Web/API/StorageManager/estimate
 pub const Estimate = struct {
-    handle: zjb.Handle,
+    handle: webapi.Handle,
     pub const @"null": Estimate = .{ .handle = .null };
 
     /// Wraps a non-null JS `StorageEstimate` handle.
-    pub fn fromHandle(handle: zjb.Handle) Estimate {
+    pub fn fromHandle(handle: webapi.Handle) Estimate {
         std.debug.assert(!handle.isNull());
         std.debug.assert(@backingInt(handle) != 0);
         return .{ .handle = handle };
@@ -57,7 +56,7 @@ pub const Estimate = struct {
 
 // Public functions
 /// Wraps a non-null JS `StorageManager` handle.
-pub fn fromHandle(handle: zjb.Handle) StorageManager {
+pub fn fromHandle(handle: webapi.Handle) StorageManager {
     std.debug.assert(!handle.isNull());
     std.debug.assert(@backingInt(handle) != 0);
     return .{ .handle = handle };
@@ -78,7 +77,7 @@ pub fn release(self: StorageManager) void {
 /// https://developer.mozilla.org/en-US/docs/Web/API/StorageManager/estimate
 pub fn estimate(self: StorageManager) webapi.Promise.Typed(Estimate) {
     std.debug.assert(!self.handle.isNull());
-    const p = self.handle.call("estimate", .{}, zjb.Handle);
+    const p = self.handle.call("estimate", .{}, webapi.Handle);
     std.debug.assert(!p.isNull());
     return .fromHandle(p);
 }
@@ -88,7 +87,7 @@ pub fn estimate(self: StorageManager) webapi.Promise.Typed(Estimate) {
 /// https://developer.mozilla.org/en-US/docs/Web/API/StorageManager/persisted
 pub fn persisted(self: StorageManager) webapi.Promise {
     std.debug.assert(!self.handle.isNull());
-    const p = self.handle.call("persisted", .{}, zjb.Handle);
+    const p = self.handle.call("persisted", .{}, webapi.Handle);
     std.debug.assert(!p.isNull());
     return .fromHandle(p);
 }
@@ -98,7 +97,7 @@ pub fn persisted(self: StorageManager) webapi.Promise {
 /// https://developer.mozilla.org/en-US/docs/Web/API/StorageManager/persist
 pub fn persist(self: StorageManager) webapi.Promise {
     std.debug.assert(!self.handle.isNull());
-    const p = self.handle.call("persist", .{}, zjb.Handle);
+    const p = self.handle.call("persist", .{}, webapi.Handle);
     std.debug.assert(!p.isNull());
     return .fromHandle(p);
 }
@@ -109,7 +108,7 @@ pub fn persist(self: StorageManager) webapi.Promise {
 /// https://developer.mozilla.org/en-US/docs/Web/API/StorageManager/getDirectory
 pub fn getDirectory(self: StorageManager) webapi.Promise {
     std.debug.assert(!self.handle.isNull());
-    const p = self.handle.call("getDirectory", .{}, zjb.Handle);
+    const p = self.handle.call("getDirectory", .{}, webapi.Handle);
     std.debug.assert(!p.isNull());
     return .fromHandle(p);
 }

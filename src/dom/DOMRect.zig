@@ -11,7 +11,6 @@ const webapi = @import("../webapi.zig");
 
 // Shortcuts on imports
 const DOMRect = @This();
-const zjb = webapi.zjb;
 
 // File-level struct members
 x: f32 = 0.0,

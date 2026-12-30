@@ -9,7 +9,6 @@ const LaunchParams = @import("LaunchParams.zig");
 
 // Shortcuts on imports
 const LaunchQueue = @This();
-const zjb = webapi.zjb;
 
 // File-level struct members
 handle: webapi.Handle,

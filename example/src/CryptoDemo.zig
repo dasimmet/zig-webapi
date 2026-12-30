@@ -10,7 +10,6 @@ const DomEventsDemo = @import("DomEventsDemo.zig");
 const CryptoDemo = @This();
 const dom = webapi.dom;
 const Event = webapi.Event;
-const zjb = webapi.zjb;
 
 // File-level struct members
 allocator: std.mem.Allocator,

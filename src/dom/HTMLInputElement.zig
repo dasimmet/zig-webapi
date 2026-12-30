@@ -11,7 +11,7 @@ const HTMLInputElement = @This();
 const zjb = webapi.zjb;
 
 // File-level struct members
-handle: zjb.Handle,
+handle: webapi.Handle,
 pub const @"null": HTMLInputElement = .{ .handle = .null };
 
 // Public functions
@@ -22,7 +22,7 @@ pub fn fromElement(el: Element) HTMLInputElement {
 }
 
 /// Wraps a non-null JS `HTMLInputElement` handle.
-pub fn fromHandle(handle: zjb.Handle) HTMLInputElement {
+pub fn fromHandle(handle: webapi.Handle) HTMLInputElement {
     std.debug.assert(!handle.isNull());
     std.debug.assert(@backingInt(handle) != 0);
     return .{ .handle = handle };
@@ -80,7 +80,7 @@ pub fn valueAlloc(
     allocator: std.mem.Allocator,
 ) ![]u8 {
     std.debug.assert(!self.handle.isNull());
-    const v = self.handle.get("value", zjb.Handle);
+    const v = self.handle.get("value", webapi.Handle);
     defer v.release();
     if (v.isNull()) return try allocator.alloc(u8, 0);
     return webapi.String.readHandleAlloc(allocator, v);
@@ -250,20 +250,20 @@ pub fn addEventListenerOwned(
 
 // Private declarations
 fn readStrProp(
-    h: zjb.Handle,
+    h: webapi.Handle,
     comptime prop: []const u8,
     buf: []u8,
 ) []u8 {
     std.debug.assert(!h.isNull());
     std.debug.assert(buf.len > 0);
-    const s = h.get(prop, zjb.Handle);
+    const s = h.get(prop, webapi.Handle);
     defer s.release();
     if (s.isNull()) return "";
     return webapi.String.readHandle(s, buf);
 }
 
 fn setStrProp(
-    h: zjb.Handle,
+    h: webapi.Handle,
     comptime prop: []const u8,
     val: []const u8,
 ) void {

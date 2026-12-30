@@ -10,7 +10,6 @@ const MediaStreamTrack = @import("../MediaStream/MediaStreamTrack.zig");
 
 // Shortcuts on imports
 const MediaStreamTrackEvent = @This();
-const zjb = webapi.zjb;
 
 // File-level struct members
 handle: webapi.Handle,

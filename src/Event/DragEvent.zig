@@ -12,7 +12,6 @@ const MouseEvent = @import("MouseEvent.zig");
 
 // Shortcuts on imports
 const DragEvent = @This();
-const zjb = webapi.zjb;
 
 // File-level struct members
 handle: webapi.Handle,

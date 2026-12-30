@@ -129,7 +129,7 @@ pub fn parseDomString(
     const src_h = zjb.string(xml_src);
     defer src_h.release();
     const mime_h = zjb.constString(mimetype);
-    const doc = parser.call("parseFromString", .{ src_h, mime_h }, zjb.Handle);
+    const doc = parser.call("parseFromString", .{ src_h, mime_h }, webapi.Handle);
     if (doc.isNull()) {
         doc.release();
         return .null;

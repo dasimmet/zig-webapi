@@ -10,7 +10,6 @@ const Event = @import("../Event.zig");
 // Shortcuts on imports
 const GPUUncapturedErrorEvent = @This();
 const WebGPU = webapi.WebGPU;
-const zjb = webapi.zjb;
 
 // File-level struct members
 handle: webapi.Handle,

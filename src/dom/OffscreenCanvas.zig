@@ -12,7 +12,7 @@ const OffscreenCanvas = @This();
 const zjb = webapi.zjb;
 
 // File-level struct members
-handle: zjb.Handle,
+handle: webapi.Handle,
 pub const @"null": OffscreenCanvas = .{ .handle = .null };
 
 // Types
@@ -23,7 +23,7 @@ pub const ConvertToBlobOptions = struct {
     quality: ?f64 = null,
 
     /// Serializes options to a JS dictionary handle. Caller must `.release()`.
-    pub fn toHandle(self: ConvertToBlobOptions) zjb.Handle {
+    pub fn toHandle(self: ConvertToBlobOptions) webapi.Handle {
         const obj = webapi.Object.init();
         if (self.type) |t| {
             const s = zjb.string(t);
@@ -53,13 +53,13 @@ pub fn init(w: u32, h: u32) OffscreenCanvas {
 // Public functions
 /// Returns `true` if `OffscreenCanvas` is available in the global scope.
 pub fn isSupported() bool {
-    const cls = zjb.ConstHandle.global.get("OffscreenCanvas", zjb.Handle);
+    const cls = zjb.ConstHandle.global.get("OffscreenCanvas", webapi.Handle);
     defer cls.release();
     return !cls.isNull();
 }
 
 /// Wraps a non-null JS `OffscreenCanvas` handle.
-pub fn fromHandle(handle: zjb.Handle) OffscreenCanvas {
+pub fn fromHandle(handle: webapi.Handle) OffscreenCanvas {
     std.debug.assert(!handle.isNull());
     std.debug.assert(@backingInt(handle) != 0);
     return .{ .handle = handle };
@@ -111,12 +111,12 @@ pub fn setHeight(self: OffscreenCanvas, value: u32) void {
 pub fn getContext(
     self: OffscreenCanvas,
     comptime context_id: []const u8,
-) zjb.Handle {
+) webapi.Handle {
     std.debug.assert(!self.handle.isNull());
     return self.handle.call(
         "getContext",
         .{zjb.constString(context_id)},
-        zjb.Handle,
+        webapi.Handle,
     );
 }
 
@@ -141,8 +141,8 @@ pub fn convertToBlob(
     const p = if (options) |opt| blk: {
         const opt_h = opt.toHandle();
         defer opt_h.release();
-        break :blk self.handle.call("convertToBlob", .{opt_h}, zjb.Handle);
-    } else self.handle.call("convertToBlob", .{}, zjb.Handle);
+        break :blk self.handle.call("convertToBlob", .{opt_h}, webapi.Handle);
+    } else self.handle.call("convertToBlob", .{}, webapi.Handle);
     std.debug.assert(!p.isNull());
     return .fromHandle(p);
 }
@@ -152,7 +152,7 @@ pub fn convertToBlob(
 /// https://developer.mozilla.org/en-US/docs/Web/API/OffscreenCanvas/transferToImageBitmap
 pub fn transferToImageBitmap(self: OffscreenCanvas) ImageBitmap {
     std.debug.assert(!self.handle.isNull());
-    const h = self.handle.call("transferToImageBitmap", .{}, zjb.Handle);
+    const h = self.handle.call("transferToImageBitmap", .{}, webapi.Handle);
     if (h.isNull()) return .null;
     return ImageBitmap.fromHandle(h);
 }

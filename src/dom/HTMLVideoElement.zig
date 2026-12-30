@@ -12,7 +12,6 @@ const HTMLMediaElement = @import("HTMLMediaElement.zig");
 const HTMLVideoElement = @This();
 const MediaStream = webapi.MediaStream;
 const Promise = webapi.Promise;
-const zjb = webapi.zjb;
 
 // File-level struct members
 handle: webapi.Handle,

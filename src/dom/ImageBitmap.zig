@@ -10,19 +10,19 @@ const ImageBitmap = @This();
 const zjb = webapi.zjb;
 
 // File-level struct members
-handle: zjb.Handle,
+handle: webapi.Handle,
 pub const @"null": ImageBitmap = .{ .handle = .null };
 
 // Public functions
 /// Returns `true` if `createImageBitmap` is available in the global scope.
 pub fn isSupported() bool {
-    const fn_h = zjb.ConstHandle.global.get("createImageBitmap", zjb.Handle);
+    const fn_h = zjb.ConstHandle.global.get("createImageBitmap", webapi.Handle);
     defer fn_h.release();
     return !fn_h.isNull();
 }
 
 /// Wraps a non-null JS `ImageBitmap` handle.
-pub fn fromHandle(handle: zjb.Handle) ImageBitmap {
+pub fn fromHandle(handle: webapi.Handle) ImageBitmap {
     std.debug.assert(!handle.isNull());
     std.debug.assert(@backingInt(handle) != 0);
     return .{ .handle = handle };
@@ -62,7 +62,7 @@ pub fn close(self: ImageBitmap) void {
 }
 
 /// Decodes `source` (`Blob`, `Image`, `HTMLCanvasElement`, `OffscreenCanvas`,
-/// `ImageData`, or raw `zjb.Handle`) into an `ImageBitmap` asynchronously via
+/// `ImageData`, or raw `webapi.Handle`) into an `ImageBitmap` asynchronously via
 /// `globalThis.createImageBitmap`. Caller must `.release()` the Promise.
 /// https://developer.mozilla.org/en-US/docs/Web/API/Window/createImageBitmap
 pub fn create(source: anytype) webapi.Promise.Typed(ImageBitmap) {
@@ -70,7 +70,7 @@ pub fn create(source: anytype) webapi.Promise.Typed(ImageBitmap) {
     const p = zjb.ConstHandle.global.call(
         "createImageBitmap",
         .{src_h},
-        zjb.Handle,
+        webapi.Handle,
     );
     std.debug.assert(!p.isNull());
     return .fromHandle(p);
@@ -91,16 +91,16 @@ pub fn createRect(
     const p = zjb.ConstHandle.global.call(
         "createImageBitmap",
         .{ src_h, sx, sy, sw, sh },
-        zjb.Handle,
+        webapi.Handle,
     );
     std.debug.assert(!p.isNull());
     return .fromHandle(p);
 }
 
 // Private declarations
-fn handleOf(source: anytype) zjb.Handle {
+fn handleOf(source: anytype) webapi.Handle {
     const T = @TypeOf(source);
-    if (T == zjb.Handle) {
+    if (T == webapi.Handle) {
         std.debug.assert(!source.isNull());
         return source;
     }
@@ -108,5 +108,5 @@ fn handleOf(source: anytype) zjb.Handle {
         std.debug.assert(!source.handle.isNull());
         return source.handle;
     }
-    @compileError("expected zjb.Handle or wrapper struct with .handle field");
+    @compileError("expected webapi.Handle or wrapper struct with .handle field");
 }

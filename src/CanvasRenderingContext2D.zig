@@ -384,7 +384,7 @@ pub fn createLinearGradient(
     const h = self.handle.call(
         "createLinearGradient",
         .{ x0, y0, x1, y1 },
-        zjb.Handle,
+        webapi.Handle,
     );
     return CanvasGradient.fromHandle(h);
 }
@@ -405,7 +405,7 @@ pub fn createRadialGradient(
     const h = self.handle.call(
         "createRadialGradient",
         .{ x0, y0, r0, x1, y1, r1 },
-        zjb.Handle,
+        webapi.Handle,
     );
     return CanvasGradient.fromHandle(h);
 }
@@ -423,13 +423,13 @@ pub fn createConicGradient(
     const h = self.handle.call(
         "createConicGradient",
         .{ start_angle, x, y },
-        zjb.Handle,
+        webapi.Handle,
     );
     return CanvasGradient.fromHandle(h);
 }
 
 /// Creates a repeating pattern from `source` (`Image`, `HTMLCanvasElement`,
-/// `OffscreenCanvas`, `ImageBitmap`, or `zjb.Handle`), or `.null` if invalid.
+/// `OffscreenCanvas`, `ImageBitmap`, or `webapi.Handle`), or `.null` if invalid.
 /// Caller must `.release()` when non-null.
 /// https://developer.mozilla.org/en-US/docs/Web/API/CanvasRenderingContext2D/createPattern
 pub fn createPattern(
@@ -442,7 +442,7 @@ pub fn createPattern(
     const h = self.handle.call(
         "createPattern",
         .{ src_h, webapi.constTagName(repetition) },
-        zjb.Handle,
+        webapi.Handle,
     );
     if (h.isNull()) {
         h.release();
@@ -491,7 +491,7 @@ pub fn setShadowBlur(self: CanvasRenderingContext2D, blur: f64) void {
 pub fn shadowColor(self: CanvasRenderingContext2D, buf: []u8) []u8 {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(buf.len > 0);
-    const h = self.handle.get("shadowColor", zjb.Handle);
+    const h = self.handle.get("shadowColor", webapi.Handle);
     defer h.release();
     if (h.isNull()) return "";
     return webapi.String.readHandle(h, buf);
@@ -556,7 +556,7 @@ pub fn globalCompositeOperation(
 ) []u8 {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(buf.len > 0);
-    const h = self.handle.get("globalCompositeOperation", zjb.Handle);
+    const h = self.handle.get("globalCompositeOperation", webapi.Handle);
     defer h.release();
     if (h.isNull()) return "";
     return webapi.String.readHandle(h, buf);
@@ -587,7 +587,7 @@ pub fn createImageData(
     const h = self.handle.call(
         "createImageData",
         .{ @as(f64, @floatFromInt(sw)), @as(f64, @floatFromInt(sh)) },
-        zjb.Handle,
+        webapi.Handle,
     );
     return ImageData.fromHandle(h);
 }
@@ -606,7 +606,7 @@ pub fn getImageData(
     const h = self.handle.call(
         "getImageData",
         .{ sx, sy, sw, sh },
-        zjb.Handle,
+        webapi.Handle,
     );
     return ImageData.fromHandle(h);
 }
@@ -859,11 +859,11 @@ pub const Repetition = enum {
 /// `createLinearGradient`, `createRadialGradient`, or `createConicGradient`.
 /// https://developer.mozilla.org/en-US/docs/Web/API/CanvasGradient
 pub const CanvasGradient = struct {
-    handle: zjb.Handle,
+    handle: webapi.Handle,
     pub const @"null": CanvasGradient = .{ .handle = .null };
 
     /// Wraps a non-null JS `CanvasGradient` handle.
-    pub fn fromHandle(handle: zjb.Handle) CanvasGradient {
+    pub fn fromHandle(handle: webapi.Handle) CanvasGradient {
         std.debug.assert(!handle.isNull());
         std.debug.assert(@backingInt(handle) != 0);
         return .{ .handle = handle };
@@ -897,11 +897,11 @@ pub const CanvasGradient = struct {
 /// Wrapper around a JavaScript `CanvasPattern` created by `createPattern`.
 /// https://developer.mozilla.org/en-US/docs/Web/API/CanvasPattern
 pub const CanvasPattern = struct {
-    handle: zjb.Handle,
+    handle: webapi.Handle,
     pub const @"null": CanvasPattern = .{ .handle = .null };
 
     /// Wraps a non-null JS `CanvasPattern` handle.
-    pub fn fromHandle(handle: zjb.Handle) CanvasPattern {
+    pub fn fromHandle(handle: webapi.Handle) CanvasPattern {
         std.debug.assert(!handle.isNull());
         std.debug.assert(@backingInt(handle) != 0);
         return .{ .handle = handle };
@@ -921,7 +921,7 @@ pub const CanvasPattern = struct {
 /// Wrapper around a JavaScript `ImageData` RGBA pixel buffer.
 /// https://developer.mozilla.org/en-US/docs/Web/API/ImageData
 pub const ImageData = struct {
-    handle: zjb.Handle,
+    handle: webapi.Handle,
     pub const @"null": ImageData = .{ .handle = .null };
 
     /// Constructs a blank `ImageData` of size `(w, h)`. Caller must
@@ -952,7 +952,7 @@ pub const ImageData = struct {
     }
 
     /// Wraps a non-null JS `ImageData` handle.
-    pub fn fromHandle(handle: zjb.Handle) ImageData {
+    pub fn fromHandle(handle: webapi.Handle) ImageData {
         std.debug.assert(!handle.isNull());
         std.debug.assert(@backingInt(handle) != 0);
         return .{ .handle = handle };
@@ -987,7 +987,7 @@ pub const ImageData = struct {
     pub fn data(self: ImageData) webapi.Uint8ClampedArray {
         std.debug.assert(!self.handle.isNull());
         return webapi.Uint8ClampedArray.fromHandle(
-            self.handle.get("data", zjb.Handle),
+            self.handle.get("data", webapi.Handle),
         );
     }
 };

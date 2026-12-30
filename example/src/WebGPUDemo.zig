@@ -11,7 +11,6 @@ const WebGPUDemo = @This();
 const dom = webapi.dom;
 const Event = webapi.Event;
 const WebGPU = webapi.WebGPU;
-const zjb = webapi.zjb;
 
 const render_wgsl = @embedFile("shaders/webgpu_render.wgsl");
 const compute_wgsl = @embedFile("shaders/webgpu_compute.wgsl");

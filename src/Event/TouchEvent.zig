@@ -9,7 +9,6 @@ const Event = @import("../Event.zig");
 
 // Shortcuts on imports
 const TouchEvent = @This();
-const zjb = webapi.zjb;
 
 // File-level struct members
 handle: webapi.Handle,

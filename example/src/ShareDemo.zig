@@ -10,7 +10,6 @@ const WebGLDemo = @import("WebGLDemo.zig");
 const ShareDemo = @This();
 const dom = webapi.dom;
 const Event = webapi.Event;
-const zjb = webapi.zjb;
 
 // File-level struct members
 webgl: ?*const WebGLDemo = null,

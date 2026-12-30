@@ -10,7 +10,6 @@ const dom = webapi.dom;
 const Event = webapi.Event;
 const Fetch = webapi.Fetch;
 const WebSocket = webapi.WebSocket;
-const zjb = webapi.zjb;
 
 // File-level struct members
 allocator: std.mem.Allocator,

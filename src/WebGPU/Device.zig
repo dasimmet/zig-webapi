@@ -25,7 +25,6 @@ const types = @import("types.zig");
 const Device = @This();
 const Event = webapi.Event;
 const Promise = webapi.Promise;
-const zjb = webapi.zjb;
 
 // File-level struct members
 handle: webapi.Handle,

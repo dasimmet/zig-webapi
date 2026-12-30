@@ -11,11 +11,10 @@ const webapi = @import("webapi");
 const CoreApisDemo = @This();
 const dom = webapi.dom;
 const Event = webapi.Event;
-const zjb = webapi.zjb;
 
 // File-level struct members
 allocator: std.mem.Allocator,
-removable_listener: zjb.Handle = .null,
+removable_listener: webapi.Handle = .null,
 removable_hits: u32 = 0,
 log_writer: std.Io.Writer.Allocating,
 
@@ -148,7 +147,7 @@ fn onRunClick(self: *CoreApisDemo, _: Event.PointerEvent) void {
     defer parsed_doc.release();
     if (parsed_doc.querySelector("msg")) |msg_el| {
         defer msg_el.release();
-        const txt_h = msg_el.get("textContent", zjb.Handle);
+        const txt_h = msg_el.get("textContent", webapi.Handle);
         defer txt_h.release();
         var msg_buf: [64]u8 = undefined;
         w.print("DOMParser: {s}\n", .{webapi.String.readHandle(txt_h, &msg_buf)}) catch {};
@@ -210,14 +209,14 @@ fn onRunClick(self: *CoreApisDemo, _: Event.PointerEvent) void {
     }
 }
 
-fn onPromiseAllOk(self: *CoreApisDemo, h: zjb.Handle) void {
+fn onPromiseAllOk(self: *CoreApisDemo, h: webapi.Handle) void {
     const arr = webapi.Array.fromHandle(h);
     const w = &self.log_writer.writer;
     w.print("Promise.all resolved ({d} items)\n", .{arr.len()}) catch {};
     dom.document().setElemText("core-output", self.log_writer.written());
 }
 
-fn onPromiseAnyOk(self: *CoreApisDemo, h: zjb.Handle) void {
+fn onPromiseAnyOk(self: *CoreApisDemo, h: webapi.Handle) void {
     const w = &self.log_writer.writer;
     w.print("Promise.any resolved first={d}\n", .{webapi.js.toNumber(i32, h)}) catch {};
     dom.document().setElemText("core-output", self.log_writer.written());
@@ -235,7 +234,7 @@ fn onStorageEstimate(
     dom.document().setElemText("core-output", self.log_writer.written());
 }
 
-fn onLockAcquired(self: *CoreApisDemo, _: zjb.Handle) void {
+fn onLockAcquired(self: *CoreApisDemo, _: webapi.Handle) void {
     const w = &self.log_writer.writer;
     w.writeAll("LockManager: acquired 'zig-webapi-demo-lock'\n") catch {};
     dom.document().setElemText("core-output", self.log_writer.written());
@@ -293,7 +292,7 @@ fn onWasmCompiled(_: *CoreApisDemo, mod: webapi.WebAssembly.Module) void {
     );
 }
 
-fn onWasmError(_: *CoreApisDemo, _: zjb.Handle) void {
+fn onWasmError(_: *CoreApisDemo, _: webapi.Handle) void {
     dom.document().setElemText(
         "core-output",
         "WebAssembly.compileStreaming failed.",

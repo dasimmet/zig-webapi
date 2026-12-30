@@ -497,7 +497,7 @@ pub fn instantiateAsync(
     const p = wasm_global.call(
         "instantiate",
         .{ standalone.handle, imp },
-        zjb.Handle,
+        webapi.Handle,
     );
     if (p.isNull()) return error.InstantiateFailed;
     return .fromHandle(p);
@@ -506,11 +506,11 @@ pub fn instantiateAsync(
 /// Wrapper for the `{ module, instance }` result returned by
 /// `WebAssembly.instantiate` (`instantiateAsync`).
 pub const ResultObject = struct {
-    handle: zjb.Handle,
+    handle: webapi.Handle,
     pub const @"null": ResultObject = .{ .handle = .null };
 
     /// Wraps a non-null JS WebAssembly instantiate result object handle.
-    pub fn fromHandle(handle: zjb.Handle) ResultObject {
+    pub fn fromHandle(handle: webapi.Handle) ResultObject {
         std.debug.assert(!handle.isNull());
         std.debug.assert(@backingInt(handle) != 0);
         return .{ .handle = handle };
@@ -529,6 +529,6 @@ pub const ResultObject = struct {
     /// Returns an owned `Instance` extracted from `result.instance`.
     /// Caller must `.release()` the returned `Instance`.
     pub fn instance(self: ResultObject) Instance {
-        return Instance.fromHandle(self.handle.get("instance", zjb.Handle));
+        return Instance.fromHandle(self.handle.get("instance", webapi.Handle));
     }
 };
