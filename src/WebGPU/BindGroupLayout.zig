@@ -11,12 +11,12 @@ const BindGroupLayout = @This();
 const zjb = webapi.zjb;
 
 // File-level struct members
-handle: zjb.Handle,
+handle: webapi.Handle,
 pub const @"null": BindGroupLayout = .{ .handle = .null };
 
 // Public functions
 /// Wraps a non-null JS `GPUBindGroupLayout` handle.
-pub fn fromHandle(handle: zjb.Handle) BindGroupLayout {
+pub fn fromHandle(handle: webapi.Handle) BindGroupLayout {
     std.debug.assert(!handle.isNull());
     std.debug.assert(@backingInt(handle) != 0);
     return .{ .handle = handle };
@@ -53,7 +53,7 @@ pub const BufferBindingLayout = struct {
     min_binding_size: u64 = 0,
 
     /// Converts this layout into a JS `GPUBufferBindingLayout` handle.
-    pub fn toHandle(self: BufferBindingLayout) zjb.Handle {
+    pub fn toHandle(self: BufferBindingLayout) webapi.Handle {
         const obj = zjb.global("Object").new(.{});
         std.debug.assert(!obj.isNull());
         std.debug.assert(@backingInt(obj) != 0);
@@ -73,7 +73,7 @@ pub const SamplerBindingLayout = struct {
     type: types.SamplerBindingType = .filtering,
 
     /// Converts this layout into a JS `GPUSamplerBindingLayout` handle.
-    pub fn toHandle(self: SamplerBindingLayout) zjb.Handle {
+    pub fn toHandle(self: SamplerBindingLayout) webapi.Handle {
         const obj = zjb.global("Object").new(.{});
         std.debug.assert(!obj.isNull());
         std.debug.assert(@backingInt(obj) != 0);
@@ -89,7 +89,7 @@ pub const TextureBindingLayout = struct {
     multisampled: bool = false,
 
     /// Converts this layout into a JS `GPUTextureBindingLayout` handle.
-    pub fn toHandle(self: TextureBindingLayout) zjb.Handle {
+    pub fn toHandle(self: TextureBindingLayout) webapi.Handle {
         const obj = zjb.global("Object").new(.{});
         std.debug.assert(!obj.isNull());
         std.debug.assert(@backingInt(obj) != 0);
@@ -109,7 +109,7 @@ pub const StorageTextureBindingLayout = struct {
     view_dimension: types.TextureViewDimension = .@"2d",
 
     /// Converts this layout into a JS `GPUStorageTextureBindingLayout` handle.
-    pub fn toHandle(self: StorageTextureBindingLayout) zjb.Handle {
+    pub fn toHandle(self: StorageTextureBindingLayout) webapi.Handle {
         const obj = zjb.global("Object").new(.{});
         std.debug.assert(!obj.isNull());
         std.debug.assert(@backingInt(obj) != 0);
@@ -130,7 +130,7 @@ pub const Entry = struct {
     storage_texture: ?StorageTextureBindingLayout = null,
 
     /// Converts this entry into a JS `GPUBindGroupLayoutEntry` handle.
-    pub fn toHandle(self: Entry) zjb.Handle {
+    pub fn toHandle(self: Entry) webapi.Handle {
         std.debug.assert(self.visibility != 0);
         const obj = zjb.global("Object").new(.{});
         std.debug.assert(!obj.isNull());
@@ -167,7 +167,7 @@ pub const Descriptor = struct {
     entries: []const Entry,
 
     /// Converts this descriptor into a JS `GPUBindGroupLayoutDescriptor` handle.
-    pub fn toHandle(self: Descriptor) zjb.Handle {
+    pub fn toHandle(self: Descriptor) webapi.Handle {
         const obj = zjb.global("Object").new(.{});
         std.debug.assert(!obj.isNull());
         std.debug.assert(@backingInt(obj) != 0);

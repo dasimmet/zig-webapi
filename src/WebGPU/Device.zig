@@ -28,12 +28,12 @@ const Promise = webapi.Promise;
 const zjb = webapi.zjb;
 
 // File-level struct members
-handle: zjb.Handle,
+handle: webapi.Handle,
 pub const @"null": Device = .{ .handle = .null };
 
 // Public functions
 /// Wraps a non-null JS `GPUDevice` handle.
-pub fn fromHandle(handle: zjb.Handle) Device {
+pub fn fromHandle(handle: webapi.Handle) Device {
     std.debug.assert(!handle.isNull());
     std.debug.assert(@backingInt(handle) != 0);
     return .{ .handle = handle };
@@ -65,7 +65,7 @@ pub fn setLabel(self: Device, value: []const u8) void {
 /// https://developer.mozilla.org/en-US/docs/Web/API/GPUDevice/queue
 pub fn queue(self: Device) Queue {
     std.debug.assert(!self.handle.isNull());
-    const h = self.handle.get("queue", zjb.Handle);
+    const h = self.handle.get("queue", webapi.Handle);
     if (h.isNull()) {
         h.release();
         return .null;
@@ -77,7 +77,7 @@ pub fn queue(self: Device) Queue {
 /// Caller must `.release()` the returned handle.
 pub fn features(self: Device) Adapter.SupportedFeatures {
     std.debug.assert(!self.handle.isNull());
-    const h = self.handle.get("features", zjb.Handle);
+    const h = self.handle.get("features", webapi.Handle);
     if (h.isNull()) {
         h.release();
         return .null;
@@ -89,7 +89,7 @@ pub fn features(self: Device) Adapter.SupportedFeatures {
 /// Caller must `.release()` the returned handle.
 pub fn limits(self: Device) Adapter.SupportedLimits {
     std.debug.assert(!self.handle.isNull());
-    const h = self.handle.get("limits", zjb.Handle);
+    const h = self.handle.get("limits", webapi.Handle);
     if (h.isNull()) {
         h.release();
         return .null;
@@ -102,7 +102,7 @@ pub fn limits(self: Device) Adapter.SupportedLimits {
 /// https://developer.mozilla.org/en-US/docs/Web/API/GPUDevice/lost
 pub fn lost(self: Device) Promise.Typed(DeviceLostInfo) {
     std.debug.assert(!self.handle.isNull());
-    const h = self.handle.get("lost", zjb.Handle);
+    const h = self.handle.get("lost", webapi.Handle);
     if (h.isNull()) {
         h.release();
         return .{ .promise = .null };
@@ -125,7 +125,7 @@ pub fn createBuffer(self: Device, descriptor: Buffer.Descriptor) Buffer {
     std.debug.assert(!self.handle.isNull());
     const desc_h = descriptor.toHandle();
     defer desc_h.release();
-    const h = self.handle.call("createBuffer", .{desc_h}, zjb.Handle);
+    const h = self.handle.call("createBuffer", .{desc_h}, webapi.Handle);
     if (h.isNull()) {
         h.release();
         return .null;
@@ -140,7 +140,7 @@ pub fn createTexture(self: Device, descriptor: Texture.Descriptor) Texture {
     std.debug.assert(!self.handle.isNull());
     const desc_h = descriptor.toHandle();
     defer desc_h.release();
-    const h = self.handle.call("createTexture", .{desc_h}, zjb.Handle);
+    const h = self.handle.call("createTexture", .{desc_h}, webapi.Handle);
     if (h.isNull()) {
         h.release();
         return .null;
@@ -159,8 +159,8 @@ pub fn createSampler(
     const h = if (descriptor) |desc| blk: {
         const desc_h = desc.toHandle();
         defer desc_h.release();
-        break :blk self.handle.call("createSampler", .{desc_h}, zjb.Handle);
-    } else self.handle.call("createSampler", .{}, zjb.Handle);
+        break :blk self.handle.call("createSampler", .{desc_h}, webapi.Handle);
+    } else self.handle.call("createSampler", .{}, webapi.Handle);
     if (h.isNull()) {
         h.release();
         return .null;
@@ -178,7 +178,7 @@ pub fn createShaderModule(
     std.debug.assert(!self.handle.isNull());
     const desc_h = descriptor.toHandle();
     defer desc_h.release();
-    const h = self.handle.call("createShaderModule", .{desc_h}, zjb.Handle);
+    const h = self.handle.call("createShaderModule", .{desc_h}, webapi.Handle);
     if (h.isNull()) {
         h.release();
         return .null;
@@ -196,7 +196,7 @@ pub fn createBindGroupLayout(
     std.debug.assert(!self.handle.isNull());
     const desc_h = descriptor.toHandle();
     defer desc_h.release();
-    const h = self.handle.call("createBindGroupLayout", .{desc_h}, zjb.Handle);
+    const h = self.handle.call("createBindGroupLayout", .{desc_h}, webapi.Handle);
     if (h.isNull()) {
         h.release();
         return .null;
@@ -214,7 +214,7 @@ pub fn createBindGroup(
     std.debug.assert(!self.handle.isNull());
     const desc_h = descriptor.toHandle();
     defer desc_h.release();
-    const h = self.handle.call("createBindGroup", .{desc_h}, zjb.Handle);
+    const h = self.handle.call("createBindGroup", .{desc_h}, webapi.Handle);
     if (h.isNull()) {
         h.release();
         return .null;
@@ -232,7 +232,7 @@ pub fn createPipelineLayout(
     std.debug.assert(!self.handle.isNull());
     const desc_h = descriptor.toHandle();
     defer desc_h.release();
-    const h = self.handle.call("createPipelineLayout", .{desc_h}, zjb.Handle);
+    const h = self.handle.call("createPipelineLayout", .{desc_h}, webapi.Handle);
     if (h.isNull()) {
         h.release();
         return .null;
@@ -250,7 +250,7 @@ pub fn createRenderPipeline(
     std.debug.assert(!self.handle.isNull());
     const desc_h = descriptor.toHandle();
     defer desc_h.release();
-    const h = self.handle.call("createRenderPipeline", .{desc_h}, zjb.Handle);
+    const h = self.handle.call("createRenderPipeline", .{desc_h}, webapi.Handle);
     if (h.isNull()) {
         h.release();
         return .null;
@@ -271,7 +271,7 @@ pub fn createRenderPipelineAsync(
     const p = self.handle.call(
         "createRenderPipelineAsync",
         .{desc_h},
-        zjb.Handle,
+        webapi.Handle,
     );
     if (p.isNull()) {
         p.release();
@@ -290,7 +290,7 @@ pub fn createComputePipeline(
     std.debug.assert(!self.handle.isNull());
     const desc_h = descriptor.toHandle();
     defer desc_h.release();
-    const h = self.handle.call("createComputePipeline", .{desc_h}, zjb.Handle);
+    const h = self.handle.call("createComputePipeline", .{desc_h}, webapi.Handle);
     if (h.isNull()) {
         h.release();
         return .null;
@@ -311,7 +311,7 @@ pub fn createComputePipelineAsync(
     const p = self.handle.call(
         "createComputePipelineAsync",
         .{desc_h},
-        zjb.Handle,
+        webapi.Handle,
     );
     if (p.isNull()) {
         p.release();
@@ -331,8 +331,8 @@ pub fn createCommandEncoder(
     const h = if (descriptor) |desc| blk: {
         const desc_h = desc.toHandle();
         defer desc_h.release();
-        break :blk self.handle.call("createCommandEncoder", .{desc_h}, zjb.Handle);
-    } else self.handle.call("createCommandEncoder", .{}, zjb.Handle);
+        break :blk self.handle.call("createCommandEncoder", .{desc_h}, webapi.Handle);
+    } else self.handle.call("createCommandEncoder", .{}, webapi.Handle);
     if (h.isNull()) {
         h.release();
         return .null;
@@ -353,7 +353,7 @@ pub fn createRenderBundleEncoder(
     const h = self.handle.call(
         "createRenderBundleEncoder",
         .{desc_h},
-        zjb.Handle,
+        webapi.Handle,
     );
     if (h.isNull()) {
         h.release();
@@ -372,7 +372,7 @@ pub fn createQuerySet(
     std.debug.assert(!self.handle.isNull());
     const desc_h = descriptor.toHandle();
     defer desc_h.release();
-    const h = self.handle.call("createQuerySet", .{desc_h}, zjb.Handle);
+    const h = self.handle.call("createQuerySet", .{desc_h}, webapi.Handle);
     if (h.isNull()) {
         h.release();
         return .null;
@@ -394,7 +394,7 @@ pub fn pushErrorScope(self: Device, filter: types.ErrorFilter) void {
 pub fn popErrorScope(self: Device) Promise.Typed(?Error) {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(@backingInt(self.handle) != 0);
-    const p = self.handle.call("popErrorScope", .{}, zjb.Handle);
+    const p = self.handle.call("popErrorScope", .{}, webapi.Handle);
     if (p.isNull()) {
         p.release();
         return .{ .promise = .null };
@@ -449,11 +449,11 @@ pub fn addEventListenerOwned(
 /// `GPUOutOfMemoryError`, `GPUInternalError`).
 /// https://developer.mozilla.org/en-US/docs/Web/API/GPUError
 pub const Error = struct {
-    handle: zjb.Handle,
+    handle: webapi.Handle,
     pub const @"null": Error = .{ .handle = .null };
 
     /// Wraps a non-null JS `GPUError` handle.
-    pub fn fromHandle(handle: zjb.Handle) Error {
+    pub fn fromHandle(handle: webapi.Handle) Error {
         std.debug.assert(!handle.isNull());
         std.debug.assert(@backingInt(handle) != 0);
         return .{ .handle = handle };
@@ -479,11 +479,11 @@ pub const Error = struct {
 /// Wrapper for `GPUDeviceLostInfo`.
 /// https://developer.mozilla.org/en-US/docs/Web/API/GPUDeviceLostInfo
 pub const DeviceLostInfo = struct {
-    handle: zjb.Handle,
+    handle: webapi.Handle,
     pub const @"null": DeviceLostInfo = .{ .handle = .null };
 
     /// Wraps a non-null JS `GPUDeviceLostInfo` handle.
-    pub fn fromHandle(handle: zjb.Handle) DeviceLostInfo {
+    pub fn fromHandle(handle: webapi.Handle) DeviceLostInfo {
         std.debug.assert(!handle.isNull());
         std.debug.assert(@backingInt(handle) != 0);
         return .{ .handle = handle };

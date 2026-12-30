@@ -5,7 +5,7 @@
 //! buffers, textures, GLSL shader/program compilation, uniforms, and draw
 //! calls. Every JS object wrapper (`WebGL`, `Buffer`, `Texture`, `Shader`,
 //! `Program`, `UniformLocation`, `Framebuffer`, `Renderbuffer`,
-//! `VertexArray`) holds a `zjb.Handle` that must be released via `release()`
+//! `VertexArray`) holds a `webapi.Handle` that must be released via `release()`
 //! when no longer needed (separate from GPU deletion like `deleteBuffer`).
 
 const std = @import("std");
@@ -17,7 +17,7 @@ const Element = webapi.dom.Element;
 const WebGL = @This();
 
 /// Underlying JS `WebGL2RenderingContext` or `WebGLRenderingContext` handle.
-handle: zjb.Handle,
+handle: webapi.Handle,
 pub const @"null": WebGL = .{ .handle = .null };
 
 // WebGL Constants
@@ -197,13 +197,13 @@ pub fn fromCanvas(canvas: Element) !WebGL {
         const gl = canvas.handle.call(
             "getContext",
             .{zjb.constString("webgl2")},
-            zjb.Handle,
+            webapi.Handle,
         );
         if (gl.isNull()) {
             break :gl canvas.handle.call(
                 "getContext",
                 .{zjb.constString("webgl")},
-                zjb.Handle,
+                webapi.Handle,
             );
         }
         break :gl gl;
@@ -218,7 +218,7 @@ pub fn fromCanvas(canvas: Element) !WebGL {
 }
 
 /// Wraps a non-null JS WebGL rendering context handle.
-pub fn fromHandle(handle: zjb.Handle) WebGL {
+pub fn fromHandle(handle: webapi.Handle) WebGL {
     std.debug.assert(!handle.isNull());
     std.debug.assert(@backingInt(handle) != 0);
     return .{ .handle = handle };
@@ -288,13 +288,13 @@ pub fn clear(self: WebGL, mask: i32) void {
 
 /// Wrapper for a GPU `WebGLBuffer` object.
 pub const Buffer = struct {
-    handle: zjb.Handle,
+    handle: webapi.Handle,
 
     /// Null sentinel `Buffer` handle.
     pub const @"null": Buffer = .{ .handle = .null };
 
     /// Wraps a non-null JS `WebGLBuffer` handle.
-    pub fn fromHandle(handle: zjb.Handle) Buffer {
+    pub fn fromHandle(handle: webapi.Handle) Buffer {
         std.debug.assert(!handle.isNull());
         std.debug.assert(@backingInt(handle) != 0);
         return .{ .handle = handle };
@@ -313,7 +313,7 @@ pub const Buffer = struct {
 
 /// Allocates a new `WebGLBuffer` object. Caller must call `release()`.
 pub fn createBuffer(self: WebGL) Buffer {
-    const h = self.handle.call("createBuffer", .{}, zjb.Handle);
+    const h = self.handle.call("createBuffer", .{}, webapi.Handle);
     if (h.isNull()) return .null;
     return Buffer.fromHandle(h);
 }
@@ -345,13 +345,13 @@ pub fn bufferData(
 
 /// Wrapper for a GPU `WebGLTexture` object.
 pub const Texture = struct {
-    handle: zjb.Handle,
+    handle: webapi.Handle,
 
     /// Null sentinel `Texture` handle.
     pub const @"null": Texture = .{ .handle = .null };
 
     /// Wraps a non-null JS `WebGLTexture` handle.
-    pub fn fromHandle(handle: zjb.Handle) Texture {
+    pub fn fromHandle(handle: webapi.Handle) Texture {
         std.debug.assert(!handle.isNull());
         std.debug.assert(@backingInt(handle) != 0);
         return .{ .handle = handle };
@@ -370,7 +370,7 @@ pub const Texture = struct {
 
 /// Allocates a new `WebGLTexture` object. Caller must call `release()`.
 pub fn createTexture(self: WebGL) Texture {
-    const h = self.handle.call("createTexture", .{}, zjb.Handle);
+    const h = self.handle.call("createTexture", .{}, webapi.Handle);
     if (h.isNull()) return .null;
     return Texture.fromHandle(h);
 }
@@ -465,13 +465,13 @@ pub fn generateMipmap(self: WebGL, target: i32) void {
 
 /// Wrapper for a compiled GLSL `WebGLShader` object.
 pub const Shader = struct {
-    handle: zjb.Handle,
+    handle: webapi.Handle,
 
     /// Null sentinel `Shader` handle.
     pub const @"null": Shader = .{ .handle = .null };
 
     /// Wraps a non-null JS `WebGLShader` handle.
-    pub fn fromHandle(handle: zjb.Handle) Shader {
+    pub fn fromHandle(handle: webapi.Handle) Shader {
         std.debug.assert(!handle.isNull());
         std.debug.assert(@backingInt(handle) != 0);
         return .{ .handle = handle };
@@ -491,7 +491,7 @@ pub const Shader = struct {
 /// Creates a `WebGLShader` of type `VERTEX_SHADER` or `FRAGMENT_SHADER`.
 /// Caller must release the returned wrapper via `release()`.
 pub fn createShader(self: WebGL, shader_type: i32) Shader {
-    const h = self.handle.call("createShader", .{shader_type}, zjb.Handle);
+    const h = self.handle.call("createShader", .{shader_type}, webapi.Handle);
     if (h.isNull()) return .null;
     return Shader.fromHandle(h);
 }
@@ -503,7 +503,7 @@ pub fn deleteShader(self: WebGL, shader: Shader) void {
 
 /// Uploads GLSL `source` (Zig string slice or JS string handle) into `shader`.
 pub fn shaderSource(self: WebGL, shader: Shader, source: anytype) void {
-    if (@TypeOf(source) == zjb.Handle or @TypeOf(source) == zjb.ConstHandle) {
+    if (@TypeOf(source) == webapi.Handle or @TypeOf(source) == zjb.ConstHandle) {
         self.handle.call("shaderSource", .{ shader.handle, source }, void);
     } else {
         const s = zjb.string(source);
@@ -527,20 +527,20 @@ pub fn getShaderParameter(self: WebGL, shader: Shader, pname: i32) bool {
 }
 
 /// Returns the compilation info log JS string handle for `shader`.
-/// Caller owns the returned `zjb.Handle` and must call `release()`.
-pub fn getShaderInfoLog(self: WebGL, shader: Shader) zjb.Handle {
-    return self.handle.call("getShaderInfoLog", .{shader.handle}, zjb.Handle);
+/// Caller owns the returned `webapi.Handle` and must call `release()`.
+pub fn getShaderInfoLog(self: WebGL, shader: Shader) webapi.Handle {
+    return self.handle.call("getShaderInfoLog", .{shader.handle}, webapi.Handle);
 }
 
 /// Wrapper for a linked GLSL `WebGLProgram` object.
 pub const Program = struct {
-    handle: zjb.Handle,
+    handle: webapi.Handle,
 
     /// Null sentinel `Program` handle.
     pub const @"null": Program = .{ .handle = .null };
 
     /// Wraps a non-null JS `WebGLProgram` handle.
-    pub fn fromHandle(handle: zjb.Handle) Program {
+    pub fn fromHandle(handle: webapi.Handle) Program {
         std.debug.assert(!handle.isNull());
         std.debug.assert(@backingInt(handle) != 0);
         return .{ .handle = handle };
@@ -559,7 +559,7 @@ pub const Program = struct {
 
 /// Creates a new `WebGLProgram`. Caller must call `release()`.
 pub fn createProgram(self: WebGL) Program {
-    const h = self.handle.call("createProgram", .{}, zjb.Handle);
+    const h = self.handle.call("createProgram", .{}, webapi.Handle);
     if (h.isNull()) return .null;
     return Program.fromHandle(h);
 }
@@ -589,12 +589,12 @@ pub fn getProgramParameter(self: WebGL, program: Program, pname: i32) bool {
 }
 
 /// Returns the linking info log JS string handle for `program`.
-/// Caller owns the returned `zjb.Handle` and must call `release()`.
-pub fn getProgramInfoLog(self: WebGL, program: Program) zjb.Handle {
+/// Caller owns the returned `webapi.Handle` and must call `release()`.
+pub fn getProgramInfoLog(self: WebGL, program: Program) webapi.Handle {
     return self.handle.call(
         "getProgramInfoLog",
         .{program.handle},
-        zjb.Handle,
+        webapi.Handle,
     );
 }
 
@@ -651,13 +651,13 @@ pub fn createProgramFromSource(
 /// Wrapper for a `WebGLUniformLocation` reference returned by
 /// `getUniformLocation`.
 pub const UniformLocation = struct {
-    handle: zjb.Handle,
+    handle: webapi.Handle,
 
     /// Null sentinel `UniformLocation` handle.
     pub const @"null": UniformLocation = .{ .handle = .null };
 
     /// Wraps a non-null JS `WebGLUniformLocation` handle.
-    pub fn fromHandle(handle: zjb.Handle) UniformLocation {
+    pub fn fromHandle(handle: webapi.Handle) UniformLocation {
         std.debug.assert(!handle.isNull());
         std.debug.assert(@backingInt(handle) != 0);
         return .{ .handle = handle };
@@ -678,13 +678,13 @@ pub const UniformLocation = struct {
 
 /// Wrapper for a `WebGLFramebuffer` offscreen render target object.
 pub const Framebuffer = struct {
-    handle: zjb.Handle,
+    handle: webapi.Handle,
 
     /// Null sentinel `Framebuffer` handle.
     pub const @"null": Framebuffer = .{ .handle = .null };
 
     /// Wraps a non-null JS `WebGLFramebuffer` handle.
-    pub fn fromHandle(handle: zjb.Handle) Framebuffer {
+    pub fn fromHandle(handle: webapi.Handle) Framebuffer {
         std.debug.assert(!handle.isNull());
         std.debug.assert(@backingInt(handle) != 0);
         return .{ .handle = handle };
@@ -703,13 +703,13 @@ pub const Framebuffer = struct {
 
 /// Wrapper for a `WebGLRenderbuffer` offscreen image storage object.
 pub const Renderbuffer = struct {
-    handle: zjb.Handle,
+    handle: webapi.Handle,
 
     /// Null sentinel `Renderbuffer` handle.
     pub const @"null": Renderbuffer = .{ .handle = .null };
 
     /// Wraps a non-null JS `WebGLRenderbuffer` handle.
-    pub fn fromHandle(handle: zjb.Handle) Renderbuffer {
+    pub fn fromHandle(handle: webapi.Handle) Renderbuffer {
         std.debug.assert(!handle.isNull());
         std.debug.assert(@backingInt(handle) != 0);
         return .{ .handle = handle };
@@ -728,13 +728,13 @@ pub const Renderbuffer = struct {
 
 /// Wrapper for a WebGL2 `WebGLVertexArrayObject` (VAO).
 pub const VertexArray = struct {
-    handle: zjb.Handle,
+    handle: webapi.Handle,
 
     /// Null sentinel `VertexArray` handle.
     pub const @"null": VertexArray = .{ .handle = .null };
 
     /// Wraps a non-null JS `WebGLVertexArrayObject` handle.
-    pub fn fromHandle(handle: zjb.Handle) VertexArray {
+    pub fn fromHandle(handle: webapi.Handle) VertexArray {
         std.debug.assert(!handle.isNull());
         std.debug.assert(@backingInt(handle) != 0);
         return .{ .handle = handle };
@@ -776,7 +776,7 @@ pub fn getUniformLocation(
     const h = self.handle.call(
         "getUniformLocation",
         .{ program.handle, name_s },
-        zjb.Handle,
+        webapi.Handle,
     );
     if (h.isNull()) return .null;
     return UniformLocation.fromHandle(h);
@@ -861,7 +861,7 @@ pub fn uniformMatrix4fv(
     self: WebGL,
     location: UniformLocation,
     transpose: bool,
-    value: zjb.Handle,
+    value: webapi.Handle,
 ) void {
     self.handle.call(
         "uniformMatrix4fv",

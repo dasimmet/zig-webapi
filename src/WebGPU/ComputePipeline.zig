@@ -14,12 +14,12 @@ const ComputePipeline = @This();
 const zjb = webapi.zjb;
 
 // File-level struct members
-handle: zjb.Handle,
+handle: webapi.Handle,
 pub const @"null": ComputePipeline = .{ .handle = .null };
 
 // Public functions
 /// Wraps a non-null JS `GPUComputePipeline` handle.
-pub fn fromHandle(handle: zjb.Handle) ComputePipeline {
+pub fn fromHandle(handle: webapi.Handle) ComputePipeline {
     std.debug.assert(!handle.isNull());
     std.debug.assert(@backingInt(handle) != 0);
     return .{ .handle = handle };
@@ -56,7 +56,7 @@ pub fn getBindGroupLayout(self: ComputePipeline, index: u32) BindGroupLayout {
     const h = self.handle.call(
         "getBindGroupLayout",
         .{types.jsNum(index)},
-        zjb.Handle,
+        webapi.Handle,
     );
     if (h.isNull()) {
         h.release();
@@ -72,7 +72,7 @@ pub const ProgrammableStage = struct {
     entry_point: ?[]const u8 = null,
 
     /// Converts this stage into a JS `GPUProgrammableStage` handle.
-    pub fn toHandle(self: ProgrammableStage) zjb.Handle {
+    pub fn toHandle(self: ProgrammableStage) webapi.Handle {
         std.debug.assert(!self.module.isNull());
         const obj = zjb.global("Object").new(.{});
         std.debug.assert(!obj.isNull());
@@ -90,7 +90,7 @@ pub const Descriptor = struct {
     compute: ProgrammableStage,
 
     /// Converts this descriptor into a JS `GPUComputePipelineDescriptor` handle.
-    pub fn toHandle(self: Descriptor) zjb.Handle {
+    pub fn toHandle(self: Descriptor) webapi.Handle {
         const obj = zjb.global("Object").new(.{});
         std.debug.assert(!obj.isNull());
         std.debug.assert(@backingInt(obj) != 0);

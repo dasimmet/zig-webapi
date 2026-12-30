@@ -14,12 +14,12 @@ const HTMLIFrameElement = @This();
 const zjb = webapi.zjb;
 
 // File-level struct members
-handle: zjb.Handle,
+handle: webapi.Handle,
 pub const @"null": HTMLIFrameElement = .{ .handle = .null };
 
 // Public functions
 /// Wraps a non-null JS HTMLIFrameElement handle.
-pub fn fromHandle(handle: zjb.Handle) HTMLIFrameElement {
+pub fn fromHandle(handle: webapi.Handle) HTMLIFrameElement {
     std.debug.assert(!handle.isNull());
     std.debug.assert(@backingInt(handle) != 0);
     return .{ .handle = handle };
@@ -63,7 +63,7 @@ pub fn setSrc(self: HTMLIFrameElement, url: []const u8) void {
 
 /// Sets the `src` URL property of the iframe from an existing JS string handle.
 /// https://developer.mozilla.org/en-US/docs/Web/API/HTMLIFrameElement/src
-pub fn setSrcHandle(self: HTMLIFrameElement, url: zjb.Handle) void {
+pub fn setSrcHandle(self: HTMLIFrameElement, url: webapi.Handle) void {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(@backingInt(self.handle) != 0);
     self.handle.set("src", url);
@@ -74,7 +74,7 @@ pub fn setSrcHandle(self: HTMLIFrameElement, url: zjb.Handle) void {
 pub fn getSrc(self: HTMLIFrameElement, buf: []u8) []u8 {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(buf.len > 0);
-    const src_h = self.handle.get("src", zjb.Handle);
+    const src_h = self.handle.get("src", webapi.Handle);
     defer src_h.release();
     if (src_h.isNull()) return "";
     return webapi.String.readHandle(src_h, buf);
@@ -88,7 +88,7 @@ pub fn getSrcAlloc(
 ) ![]u8 {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(@backingInt(self.handle) != 0);
-    const src_h = self.handle.get("src", zjb.Handle);
+    const src_h = self.handle.get("src", webapi.Handle);
     defer src_h.release();
     return webapi.String.readHandleAlloc(allocator, src_h);
 }
@@ -98,7 +98,7 @@ pub fn getSrcAlloc(
 pub fn contentDocument(self: HTMLIFrameElement) ?Document {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(@backingInt(self.handle) != 0);
-    const doc_h = self.handle.get("contentDocument", zjb.Handle);
+    const doc_h = self.handle.get("contentDocument", webapi.Handle);
     if (doc_h.isNull()) {
         doc_h.release();
         return null;
@@ -111,7 +111,7 @@ pub fn contentDocument(self: HTMLIFrameElement) ?Document {
 pub fn contentWindow(self: HTMLIFrameElement) ?Window {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(@backingInt(self.handle) != 0);
-    const win_h = self.handle.get("contentWindow", zjb.Handle);
+    const win_h = self.handle.get("contentWindow", webapi.Handle);
     if (win_h.isNull()) {
         win_h.release();
         return null;

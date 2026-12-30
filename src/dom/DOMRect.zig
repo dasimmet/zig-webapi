@@ -21,7 +21,7 @@ height: f32 = 0.0,
 
 // Public functions
 /// Extracts x, y, width, height from a JS DOMRect handle and releases it.
-pub fn fromHandle(handle: zjb.Handle) DOMRect {
+pub fn fromHandle(handle: webapi.Handle) DOMRect {
     std.debug.assert(@sizeOf(DOMRect) == 4 * @sizeOf(f32));
     if (handle.isNull()) return zero;
     defer handle.release();

@@ -12,12 +12,12 @@ const PopStateEvent = @This();
 const zjb = webapi.zjb;
 
 // File-level struct members
-handle: zjb.Handle,
+handle: webapi.Handle,
 pub const @"null": PopStateEvent = .{ .handle = .null };
 
 // Public functions
 /// Wraps a non-null JS PopStateEvent handle.
-pub fn fromHandle(handle: zjb.Handle) PopStateEvent {
+pub fn fromHandle(handle: webapi.Handle) PopStateEvent {
     std.debug.assert(!handle.isNull());
     std.debug.assert(@backingInt(handle) != 0);
     return .{ .handle = handle };
@@ -47,10 +47,10 @@ pub fn release(self: PopStateEvent) void {
 
 /// Returns a copy of the state object associated with the history entry.
 /// https://developer.mozilla.org/en-US/docs/Web/API/PopStateEvent/state
-pub fn state(self: PopStateEvent) zjb.Handle {
+pub fn state(self: PopStateEvent) webapi.Handle {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(@backingInt(self.handle) != 0);
-    return self.handle.get("state", zjb.Handle);
+    return self.handle.get("state", webapi.Handle);
 }
 
 /// Returns true if the browser performed a visual transition for navigation.

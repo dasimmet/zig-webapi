@@ -12,17 +12,17 @@ const WebAssembly = @This();
 
 /// Represents an instantiated WebAssembly module with imports.
 pub const Instance = struct {
-    handle: zjb.Handle,
+    handle: webapi.Handle,
 
     pub const @"null": Instance = .{ .handle = .null };
 
     /// Instantiates a compiled WebAssembly module with imports synchronously.
-    pub fn init(module: Module, import_object: ?zjb.Handle) !Instance {
+    pub fn init(module: Module, import_object: ?webapi.Handle) !Instance {
         std.debug.assert(!module.handle.isNull());
         std.debug.assert(@backingInt(module.handle) != 0);
 
         const wasm_global = zjb.global("WebAssembly");
-        const inst_class = wasm_global.get("Instance", zjb.Handle);
+        const inst_class = wasm_global.get("Instance", webapi.Handle);
         defer inst_class.release();
 
         const imp = if (import_object) |h|
@@ -43,7 +43,7 @@ pub const Instance = struct {
     /// `WebAssembly.instantiate`, avoiding main-thread size restrictions.
     pub fn initAsync(
         module: Module,
-        import_object: ?zjb.Handle,
+        import_object: ?webapi.Handle,
     ) !webapi.Promise.Typed(Instance) {
         std.debug.assert(!module.handle.isNull());
         std.debug.assert(@backingInt(module.handle) != 0);
@@ -60,14 +60,14 @@ pub const Instance = struct {
         const p = wasm_global.call(
             "instantiate",
             .{ module.handle, imp },
-            zjb.Handle,
+            webapi.Handle,
         );
         if (p.isNull()) return error.InstantiateFailed;
         return .fromHandle(p);
     }
 
     /// Wraps an existing JavaScript WebAssembly.Instance handle.
-    pub fn fromHandle(handle: zjb.Handle) Instance {
+    pub fn fromHandle(handle: webapi.Handle) Instance {
         std.debug.assert(!handle.isNull());
         std.debug.assert(@backingInt(handle) != 0);
         return .{ .handle = handle };
@@ -84,10 +84,10 @@ pub const Instance = struct {
     }
 
     /// Returns a handle to the `instance.exports` object.
-    pub fn getExports(self: Instance) zjb.Handle {
+    pub fn getExports(self: Instance) webapi.Handle {
         std.debug.assert(!self.handle.isNull());
         std.debug.assert(@backingInt(self.handle) != 0);
-        return self.handle.get("exports", zjb.Handle);
+        return self.handle.get("exports", webapi.Handle);
     }
 
     /// Checks whether a function or symbol is exported by name.
@@ -97,7 +97,7 @@ pub const Instance = struct {
 
         const exp = self.getExports();
         defer exp.release();
-        const fn_h = exp.get(fn_name, zjb.Handle);
+        const fn_h = exp.get(fn_name, webapi.Handle);
         defer fn_h.release();
         return !fn_h.isNull();
     }
@@ -125,7 +125,7 @@ pub const Instance = struct {
         const exp = self.getExports();
         defer exp.release();
 
-        const mem_h = exp.get("memory", zjb.Handle);
+        const mem_h = exp.get("memory", webapi.Handle);
         if (mem_h.isNull()) return null;
         return Memory.fromHandle(mem_h);
     }
@@ -133,12 +133,12 @@ pub const Instance = struct {
 
 /// Represents a WebAssembly linear memory buffer.
 pub const Memory = struct {
-    handle: zjb.Handle,
+    handle: webapi.Handle,
 
     pub const @"null": Memory = .{ .handle = .null };
 
     /// Wraps an existing JavaScript WebAssembly.Memory handle.
-    pub fn fromHandle(handle: zjb.Handle) Memory {
+    pub fn fromHandle(handle: webapi.Handle) Memory {
         std.debug.assert(!handle.isNull());
         std.debug.assert(@backingInt(handle) != 0);
         return .{ .handle = handle };
@@ -155,10 +155,10 @@ pub const Memory = struct {
     }
 
     /// Returns a handle to the memory's underlying ArrayBuffer.
-    pub fn buffer(self: Memory) zjb.Handle {
+    pub fn buffer(self: Memory) webapi.Handle {
         std.debug.assert(!self.handle.isNull());
         std.debug.assert(@backingInt(self.handle) != 0);
-        return self.handle.get("buffer", zjb.Handle);
+        return self.handle.get("buffer", webapi.Handle);
     }
 
     /// Grows the linear memory by `pages` (each page is 64 KiB).
@@ -227,7 +227,7 @@ pub const Memory = struct {
         self: Memory,
         offset: usize,
         len: usize,
-        src_h: zjb.Handle,
+        src_h: webapi.Handle,
     ) !void {
         if (self.handle.isNull()) return error.NullHandle;
         if (len == 0) return;
@@ -252,7 +252,7 @@ pub const Memory = struct {
 
 /// Represents a compiled WebAssembly module.
 pub const Module = struct {
-    handle: zjb.Handle,
+    handle: webapi.Handle,
 
     pub const @"null": Module = .{ .handle = .null };
 
@@ -264,7 +264,7 @@ pub const Module = struct {
         std.debug.assert(std.mem.eql(u8, bytes[0..4], "\x00asm"));
 
         const wasm_global = zjb.global("WebAssembly");
-        const mod_class = wasm_global.get("Module", zjb.Handle);
+        const mod_class = wasm_global.get("Module", webapi.Handle);
         defer mod_class.release();
 
         const view = webapi.Uint8Array.viewOf(bytes);
@@ -288,13 +288,13 @@ pub const Module = struct {
         const standalone = webapi.Uint8Array.fromBytes(bytes);
         defer standalone.release();
 
-        const p = wasm_global.call("compile", .{standalone.handle}, zjb.Handle);
+        const p = wasm_global.call("compile", .{standalone.handle}, webapi.Handle);
         if (p.isNull()) return error.CompileFailed;
         return .fromHandle(p);
     }
 
     /// Wraps an existing JavaScript WebAssembly.Module handle.
-    pub fn fromHandle(handle: zjb.Handle) Module {
+    pub fn fromHandle(handle: webapi.Handle) Module {
         std.debug.assert(!handle.isNull());
         std.debug.assert(@backingInt(handle) != 0);
         return .{ .handle = handle };
@@ -314,19 +314,19 @@ pub const Module = struct {
 /// Wraps a JavaScript function so calls to it from WebAssembly can suspend
 /// execution until a returned Promise settles (JSPI).
 pub const Suspending = struct {
-    handle: zjb.Handle,
+    handle: webapi.Handle,
 
     pub const @"null": Suspending = .{ .handle = .null };
 
     /// Constructs `new WebAssembly.Suspending(func)`.
-    pub fn init(func: zjb.Handle) !Suspending {
+    pub fn init(func: webapi.Handle) !Suspending {
         std.debug.assert(!func.isNull());
         std.debug.assert(@backingInt(func) != 0);
 
         const wasm_global = zjb.global("WebAssembly");
         if (wasm_global.isNull()) return error.JspiNotSupported;
 
-        const susp_cls = wasm_global.get("Suspending", zjb.Handle);
+        const susp_cls = wasm_global.get("Suspending", webapi.Handle);
         defer susp_cls.release();
         if (susp_cls.isNull()) return error.JspiNotSupported;
 
@@ -336,7 +336,7 @@ pub const Suspending = struct {
     }
 
     /// Wraps an existing JavaScript WebAssembly.Suspending handle.
-    pub fn fromHandle(handle: zjb.Handle) Suspending {
+    pub fn fromHandle(handle: webapi.Handle) Suspending {
         std.debug.assert(!handle.isNull());
         std.debug.assert(@backingInt(handle) != 0);
         return .{ .handle = handle };
@@ -360,9 +360,9 @@ pub fn isJspiSupported() bool {
     std.debug.assert(@backingInt(wasm_global) != 0);
     if (wasm_global.isNull()) return false;
 
-    const susp_h = wasm_global.get("Suspending", zjb.Handle);
+    const susp_h = wasm_global.get("Suspending", webapi.Handle);
     defer susp_h.release();
-    const prom_h = wasm_global.get("promising", zjb.Handle);
+    const prom_h = wasm_global.get("promising", webapi.Handle);
     defer prom_h.release();
     std.debug.assert(!wasm_global.isNull());
     return !susp_h.isNull() and !prom_h.isNull();
@@ -370,14 +370,14 @@ pub fn isJspiSupported() bool {
 
 /// Wraps an exported WebAssembly function with `WebAssembly.promising(func)`
 /// so calling it returns a Promise that suspends cleanly on Suspending imports.
-pub fn promising(func: zjb.Handle) !zjb.Handle {
+pub fn promising(func: webapi.Handle) !webapi.Handle {
     std.debug.assert(!func.isNull());
     std.debug.assert(@backingInt(func) != 0);
 
     if (!isJspiSupported()) return error.JspiNotSupported;
 
     const wasm_global = zjb.global("WebAssembly");
-    const wrapped = wasm_global.call("promising", .{func}, zjb.Handle);
+    const wrapped = wasm_global.call("promising", .{func}, webapi.Handle);
     if (wrapped.isNull()) return error.PromisingFailed;
     return wrapped;
 }
@@ -407,12 +407,61 @@ pub fn compile(bytes: []const u8) !webapi.Promise.Typed(Module) {
     return Module.compile(bytes);
 }
 
+/// Compiles a WebAssembly module directly from a streamed `Response` (or
+/// `Promise` resolving to a `Response`) via `WebAssembly.compileStreaming`.
+/// Caller must `.release()` the returned `Promise`.
+/// https://developer.mozilla.org/en-US/docs/WebAssembly/Reference/JavaScript_interface/compileStreaming_static
+pub fn compileStreaming(source: anytype) !webapi.Promise.Typed(Module) {
+    const src_h = extractHandle(source);
+    std.debug.assert(!src_h.isNull());
+
+    const wasm_global = zjb.global("WebAssembly");
+    if (wasm_global.isNull()) return error.CompileFailed;
+
+    const p = wasm_global.call("compileStreaming", .{src_h}, webapi.Handle);
+    if (p.isNull()) return error.CompileFailed;
+    return .fromHandle(p);
+}
+
+/// Compiles and instantiates a WebAssembly module directly from a streamed
+/// `Response` (or `Promise` resolving to a `Response`) via
+/// `WebAssembly.instantiateStreaming`. Caller must `.release()` the returned
+/// `Promise`.
+/// https://developer.mozilla.org/en-US/docs/WebAssembly/Reference/JavaScript_interface/instantiateStreaming_static
+pub fn instantiateStreaming(
+    source: anytype,
+    import_object: ?webapi.Handle,
+) !webapi.Promise.Typed(ResultObject) {
+    const src_h = extractHandle(source);
+    std.debug.assert(!src_h.isNull());
+
+    const wasm_global = zjb.global("WebAssembly");
+    if (wasm_global.isNull()) return error.InstantiateFailed;
+
+    const p = if (import_object) |imp|
+        wasm_global.call("instantiateStreaming", .{ src_h, imp }, webapi.Handle)
+    else
+        wasm_global.call("instantiateStreaming", .{src_h}, webapi.Handle);
+    if (p.isNull()) return error.InstantiateFailed;
+    return .fromHandle(p);
+}
+
+fn extractHandle(source: anytype) webapi.Handle {
+    const T = @TypeOf(source);
+    if (T == webapi.Handle) return source;
+    if (@hasField(T, "handle")) return source.handle;
+    if (@hasField(T, "promise")) return source.promise.handle;
+    @compileError(
+        "expected Response, Promise, Promise.Typed(Response), or webapi.Handle",
+    );
+}
+
 /// Compiles and instantiates a WebAssembly binary synchronously.
 /// Note: prefer `instantiateAsync` for binaries larger than 4 KiB on the
 /// browser main thread.
 pub fn instantiate(
     wasm_bytes: []const u8,
-    import_object: ?zjb.Handle,
+    import_object: ?webapi.Handle,
 ) !Instance {
     std.debug.assert(wasm_bytes.len >= 4);
     std.debug.assert(std.mem.eql(u8, wasm_bytes[0..4], "\x00asm"));
@@ -428,7 +477,7 @@ pub fn instantiate(
 /// Resolves to a `{ module, instance }` JS object.
 pub fn instantiateAsync(
     wasm_bytes: []const u8,
-    import_object: ?zjb.Handle,
+    import_object: ?webapi.Handle,
 ) !webapi.Promise.Typed(ResultObject) {
     std.debug.assert(wasm_bytes.len >= 4);
     std.debug.assert(std.mem.eql(u8, wasm_bytes[0..4], "\x00asm"));

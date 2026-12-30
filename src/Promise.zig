@@ -11,23 +11,23 @@ const zjb = webapi.zjb;
 
 // File-level struct members
 /// Underlying JavaScript `Promise` handle.
-handle: zjb.Handle,
+handle: webapi.Handle,
 pub const @"null": Promise = .{ .handle = .null };
 
 // Types
 /// Options for attaching raw JS callback handles via `Promise.then`.
 pub const ThenOptions = struct {
     /// JS function handle invoked when the promise fulfills (or `.null`).
-    on_success: zjb.Handle,
+    on_success: webapi.Handle,
     /// JS function handle invoked when the promise rejects (or `.null`).
-    on_error: zjb.Handle,
+    on_error: webapi.Handle,
     /// Optional JS `finally` handler passed as the third argument to `.then`.
-    finally: zjb.Handle,
+    finally: webapi.Handle,
 };
 
 // Public functions
 /// Wraps an existing non-null JavaScript `Promise` handle.
-pub fn fromHandle(handle: zjb.Handle) Promise {
+pub fn fromHandle(handle: webapi.Handle) Promise {
     std.debug.assert(!handle.isNull());
     std.debug.assert(@backingInt(handle) != 0);
     return .{ .handle = handle };
@@ -36,7 +36,44 @@ pub fn fromHandle(handle: zjb.Handle) Promise {
 /// Creates an already-resolved `Promise` wrapping `val`.
 /// https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise/resolve
 pub fn resolve(val: anytype) Promise {
-    const p = zjb.global("Promise").call("resolve", .{val}, zjb.Handle);
+    const p = zjb.global("Promise").call("resolve", .{val}, webapi.Handle);
+    std.debug.assert(!p.isNull());
+    std.debug.assert(@backingInt(p) != 0);
+    return fromHandle(p);
+}
+
+/// Fulfills when all promises in `promises` fulfill, or rejects as soon as any
+/// rejects (`Promise.all(promises)`). Caller must `.release()`.
+/// https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise/all
+pub fn all(promises: webapi.Array) Promise {
+    return allHandle(promises.handle);
+}
+
+/// Like `all`, accepting any JS iterable handle (`Promise.all(iterable)`).
+/// Caller must `.release()`.
+/// https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise/all
+pub fn allHandle(iterable: webapi.Handle) Promise {
+    std.debug.assert(!iterable.isNull());
+    const p = zjb.global("Promise").call("all", .{iterable}, webapi.Handle);
+    std.debug.assert(!p.isNull());
+    std.debug.assert(@backingInt(p) != 0);
+    return fromHandle(p);
+}
+
+/// Fulfills as soon as any promise in `promises` fulfills, or rejects with an
+/// `AggregateError` if all reject (`Promise.any(promises)`). Caller must
+/// `.release()`.
+/// https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise/any
+pub fn any(promises: webapi.Array) Promise {
+    return anyHandle(promises.handle);
+}
+
+/// Like `any`, accepting any JS iterable handle (`Promise.any(iterable)`).
+/// Caller must `.release()`.
+/// https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise/any
+pub fn anyHandle(iterable: webapi.Handle) Promise {
+    std.debug.assert(!iterable.isNull());
+    const p = zjb.global("Promise").call("any", .{iterable}, webapi.Handle);
     std.debug.assert(!p.isNull());
     std.debug.assert(@backingInt(p) != 0);
     return fromHandle(p);
@@ -75,18 +112,18 @@ pub inline fn thenFn(
     self: Promise,
     comptime Context: type,
     ctx: *Context,
-    comptime on_ok: ?*const fn (*Context, zjb.Handle) void,
-    comptime on_err: ?*const fn (*Context, zjb.Handle) void,
+    comptime on_ok: ?*const fn (*Context, webapi.Handle) void,
+    comptime on_err: ?*const fn (*Context, webapi.Handle) void,
 ) void {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(@intFromPtr(ctx) != 0);
 
-    const cb_ok: zjb.Handle = if (on_ok) |ono|
+    const cb_ok: webapi.Handle = if (on_ok) |ono|
         webapi.boundFunction(Context, ctx, ono)
     else
         .null;
     defer if (!cb_ok.isNull()) cb_ok.release();
-    const cb_err: zjb.Handle = if (on_err) |one|
+    const cb_err: webapi.Handle = if (on_err) |one|
         webapi.boundFunction(Context, ctx, one)
     else
         .null;
@@ -95,24 +132,24 @@ pub inline fn thenFn(
 }
 
 /// Like `thenFn`, but transfers ownership of the fulfillment/rejection
-/// `zjb.Handle` to the invoked callback, which must call `.release()`.
+/// `webapi.Handle` to the invoked callback, which must call `.release()`.
 /// https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise/then
 pub inline fn thenFnOwned(
     self: Promise,
     comptime Context: type,
     ctx: *Context,
-    comptime on_ok: ?*const fn (*Context, zjb.Handle) void,
-    comptime on_err: ?*const fn (*Context, zjb.Handle) void,
+    comptime on_ok: ?*const fn (*Context, webapi.Handle) void,
+    comptime on_err: ?*const fn (*Context, webapi.Handle) void,
 ) void {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(@intFromPtr(ctx) != 0);
 
-    const cb_ok: zjb.Handle = if (on_ok) |ono|
+    const cb_ok: webapi.Handle = if (on_ok) |ono|
         webapi.boundFunctionOwned(Context, ctx, ono)
     else
         .null;
     defer if (!cb_ok.isNull()) cb_ok.release();
-    const cb_err: zjb.Handle = if (on_err) |one|
+    const cb_err: webapi.Handle = if (on_err) |one|
         webapi.boundFunctionOwned(Context, ctx, one)
     else
         .null;
@@ -136,7 +173,7 @@ pub fn Typed(comptime T: type) type {
         }
 
         /// Wraps an existing non-null JavaScript `Promise` handle.
-        pub fn fromHandle(handle: zjb.Handle) @This() {
+        pub fn fromHandle(handle: webapi.Handle) @This() {
             std.debug.assert(!handle.isNull());
             std.debug.assert(@backingInt(handle) != 0);
             return .{ .promise = Promise.fromHandle(handle) };
@@ -169,7 +206,7 @@ pub fn Typed(comptime T: type) type {
             comptime Context: type,
             ctx: *Context,
             comptime on_ok: ?*const OkFn(Context),
-            comptime on_err: ?*const fn (*Context, zjb.Handle) void,
+            comptime on_err: ?*const fn (*Context, webapi.Handle) void,
         ) void {
             self.thenFnWithOwnership(Context, false, ctx, on_ok, on_err);
         }
@@ -184,7 +221,7 @@ pub fn Typed(comptime T: type) type {
             comptime Context: type,
             ctx: *Context,
             comptime on_ok: ?*const OkFn(Context),
-            comptime on_err: ?*const fn (*Context, zjb.Handle) void,
+            comptime on_err: ?*const fn (*Context, webapi.Handle) void,
         ) void {
             self.thenFnWithOwnership(Context, true, ctx, on_ok, on_err);
         }
@@ -195,13 +232,13 @@ pub fn Typed(comptime T: type) type {
             comptime owned: bool,
             ctx: *Context,
             comptime on_ok: ?*const OkFn(Context),
-            comptime on_err: ?*const fn (*Context, zjb.Handle) void,
+            comptime on_err: ?*const fn (*Context, webapi.Handle) void,
         ) void {
             std.debug.assert(!self.promise.isNull());
             std.debug.assert(@intFromPtr(ctx) != 0);
 
             const TypeWrapper = struct {
-                fn okWrapper(inner_ctx: *Context, handle: zjb.Handle) void {
+                fn okWrapper(inner_ctx: *Context, handle: webapi.Handle) void {
                     const okh = on_ok orelse {
                         if (owned and !handle.isNull()) handle.release();
                         return;

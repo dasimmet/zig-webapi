@@ -16,14 +16,14 @@ const Promise = webapi.Promise;
 const zjb = webapi.zjb;
 
 // File-level struct members
-handle: zjb.Handle,
+handle: webapi.Handle,
 pub const @"null": MediaDevices = .{ .handle = .null };
 
 // Public functions
 /// Returns `true` if `navigator.mediaDevices` is available
 /// (requires HTTPS or localhost).
 pub fn isSupported() bool {
-    const h = zjb.global("navigator").get("mediaDevices", zjb.Handle);
+    const h = zjb.global("navigator").get("mediaDevices", webapi.Handle);
     defer h.release();
     return !h.isNull();
 }
@@ -33,7 +33,7 @@ pub fn isGetUserMediaSupported() bool {
     const md = fromNavigator();
     if (md.isNull()) return false;
     defer md.release();
-    const fn_h = md.handle.get("getUserMedia", zjb.Handle);
+    const fn_h = md.handle.get("getUserMedia", webapi.Handle);
     defer fn_h.release();
     return !fn_h.isNull();
 }
@@ -43,7 +43,7 @@ pub fn isGetDisplayMediaSupported() bool {
     const md = fromNavigator();
     if (md.isNull()) return false;
     defer md.release();
-    const fn_h = md.handle.get("getDisplayMedia", zjb.Handle);
+    const fn_h = md.handle.get("getDisplayMedia", webapi.Handle);
     defer fn_h.release();
     return !fn_h.isNull();
 }
@@ -52,13 +52,13 @@ pub fn isGetDisplayMediaSupported() bool {
 /// `.null`. Caller must call `.release()` when non-null.
 /// https://developer.mozilla.org/en-US/docs/Web/API/Navigator/mediaDevices
 pub fn fromNavigator() MediaDevices {
-    const h = zjb.global("navigator").get("mediaDevices", zjb.Handle);
+    const h = zjb.global("navigator").get("mediaDevices", webapi.Handle);
     if (h.isNull()) return .null;
     return fromHandle(h);
 }
 
 /// Wraps a non-null JS `MediaDevices` handle.
-pub fn fromHandle(handle: zjb.Handle) MediaDevices {
+pub fn fromHandle(handle: webapi.Handle) MediaDevices {
     std.debug.assert(!handle.isNull());
     std.debug.assert(@backingInt(handle) != 0);
     return .{ .handle = handle };
@@ -84,13 +84,13 @@ pub fn getUserMedia(
 ) ?Promise.Typed(MediaStream) {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(@backingInt(self.handle) != 0);
-    const fn_h = self.handle.get("getUserMedia", zjb.Handle);
+    const fn_h = self.handle.get("getUserMedia", webapi.Handle);
     defer fn_h.release();
     if (fn_h.isNull()) return null;
 
     const c_h = constraints.toHandle();
     defer c_h.release();
-    const p_h = self.handle.call("getUserMedia", .{c_h}, zjb.Handle);
+    const p_h = self.handle.call("getUserMedia", .{c_h}, webapi.Handle);
     if (p_h.isNull()) {
         p_h.release();
         return null;
@@ -108,15 +108,15 @@ pub fn getDisplayMedia(
 ) ?Promise.Typed(MediaStream) {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(@backingInt(self.handle) != 0);
-    const fn_h = self.handle.get("getDisplayMedia", zjb.Handle);
+    const fn_h = self.handle.get("getDisplayMedia", webapi.Handle);
     defer fn_h.release();
     if (fn_h.isNull()) return null;
 
     const p_h = if (constraints) |c| blk: {
         const c_h = c.toHandle();
         defer c_h.release();
-        break :blk self.handle.call("getDisplayMedia", .{c_h}, zjb.Handle);
-    } else self.handle.call("getDisplayMedia", .{}, zjb.Handle);
+        break :blk self.handle.call("getDisplayMedia", .{c_h}, webapi.Handle);
+    } else self.handle.call("getDisplayMedia", .{}, webapi.Handle);
 
     if (p_h.isNull()) {
         p_h.release();
@@ -133,11 +133,11 @@ pub fn enumerateDevices(
 ) ?Promise.Typed(MediaDeviceInfo.List) {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(@backingInt(self.handle) != 0);
-    const fn_h = self.handle.get("enumerateDevices", zjb.Handle);
+    const fn_h = self.handle.get("enumerateDevices", webapi.Handle);
     defer fn_h.release();
     if (fn_h.isNull()) return null;
 
-    const p_h = self.handle.call("enumerateDevices", .{}, zjb.Handle);
+    const p_h = self.handle.call("enumerateDevices", .{}, webapi.Handle);
     if (p_h.isNull()) {
         p_h.release();
         return null;
@@ -209,7 +209,7 @@ pub const AudioTrackConstraints = struct {
 
     /// Converts these audio constraints into a JS `MediaTrackConstraints`
     /// handle.
-    pub fn toHandle(self: AudioTrackConstraints) zjb.Handle {
+    pub fn toHandle(self: AudioTrackConstraints) webapi.Handle {
         const obj = zjb.global("Object").new(.{});
         std.debug.assert(!obj.isNull());
         std.debug.assert(@backingInt(obj) != 0);
@@ -242,7 +242,7 @@ pub const VideoTrackConstraints = struct {
 
     /// Converts these video constraints into a JS `MediaTrackConstraints`
     /// handle.
-    pub fn toHandle(self: VideoTrackConstraints) zjb.Handle {
+    pub fn toHandle(self: VideoTrackConstraints) webapi.Handle {
         const obj = zjb.global("Object").new(.{});
         std.debug.assert(!obj.isNull());
         std.debug.assert(@backingInt(obj) != 0);
@@ -283,7 +283,7 @@ pub const Constraints = struct {
     video: VideoConstraint = .disabled,
 
     /// Converts these constraints into a JS `MediaStreamConstraints` object.
-    pub fn toHandle(self: Constraints) zjb.Handle {
+    pub fn toHandle(self: Constraints) webapi.Handle {
         const obj = zjb.global("Object").new(.{});
         std.debug.assert(!obj.isNull());
         std.debug.assert(@backingInt(obj) != 0);
@@ -317,7 +317,7 @@ pub const DisplayConstraints = struct {
     video: bool = true,
 
     /// Converts these options into a JS `DisplayMediaStreamOptions` handle.
-    pub fn toHandle(self: DisplayConstraints) zjb.Handle {
+    pub fn toHandle(self: DisplayConstraints) webapi.Handle {
         const obj = zjb.global("Object").new(.{});
         std.debug.assert(!obj.isNull());
         std.debug.assert(@backingInt(obj) != 0);

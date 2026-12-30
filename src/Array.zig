@@ -11,7 +11,7 @@ const String = webapi.String;
 const zjb = webapi.zjb;
 
 // File-level struct members
-handle: zjb.Handle,
+handle: webapi.Handle,
 pub const @"null": Array = .{ .handle = .null };
 
 // init
@@ -36,13 +36,13 @@ pub fn fromStrings(items: []const []const u8) Array {
 }
 
 /// Returns `true` if `handle` is a JavaScript `Array` (`Array.isArray`).
-pub fn isArray(handle: zjb.Handle) bool {
+pub fn isArray(handle: webapi.Handle) bool {
     if (handle.isNull()) return false;
     return zjb.global("Array").call("isArray", .{handle}, bool);
 }
 
 /// Wraps a non-null JavaScript array handle.
-pub fn fromHandle(handle: zjb.Handle) Array {
+pub fn fromHandle(handle: webapi.Handle) Array {
     std.debug.assert(!handle.isNull());
     std.debug.assert(@backingInt(handle) != 0);
     return .{ .handle = handle };
@@ -102,7 +102,7 @@ pub fn toStringsAlloc(
     }
     try out.ensureTotalCapacity(allocator, count);
     for (0..count) |i| {
-        const item = self.get(i, zjb.Handle);
+        const item = self.get(i, webapi.Handle);
         if (item.isNull()) {
             item.release();
             continue;

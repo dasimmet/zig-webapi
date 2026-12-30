@@ -12,12 +12,12 @@ const Promise = webapi.Promise;
 const zjb = webapi.zjb;
 
 // File-level struct members
-handle: zjb.Handle,
+handle: webapi.Handle,
 pub const @"null": Buffer = .{ .handle = .null };
 
 // Public functions
 /// Wraps a non-null JS `GPUBuffer` handle.
-pub fn fromHandle(handle: zjb.Handle) Buffer {
+pub fn fromHandle(handle: webapi.Handle) Buffer {
     std.debug.assert(!handle.isNull());
     std.debug.assert(@backingInt(handle) != 0);
     return .{ .handle = handle };
@@ -87,16 +87,16 @@ pub fn mapAsync(
         self.handle.call(
             "mapAsync",
             .{ types.jsNum(mode), types.jsNum(offset orelse 0), types.jsNum(sz) },
-            zjb.Handle,
+            webapi.Handle,
         )
     else if (offset) |off|
         self.handle.call(
             "mapAsync",
             .{ types.jsNum(mode), types.jsNum(off) },
-            zjb.Handle,
+            webapi.Handle,
         )
     else
-        self.handle.call("mapAsync", .{types.jsNum(mode)}, zjb.Handle);
+        self.handle.call("mapAsync", .{types.jsNum(mode)}, webapi.Handle);
     if (p.isNull()) {
         p.release();
         return .{ .promise = .null };
@@ -111,23 +111,23 @@ pub fn getMappedRange(
     self: Buffer,
     offset: ?u64,
     size_bytes: ?u64,
-) zjb.Handle {
+) webapi.Handle {
     std.debug.assert(!self.handle.isNull());
     if (size_bytes) |sz| {
         return self.handle.call(
             "getMappedRange",
             .{ types.jsNum(offset orelse 0), types.jsNum(sz) },
-            zjb.Handle,
+            webapi.Handle,
         );
     }
     if (offset) |off| {
         return self.handle.call(
             "getMappedRange",
             .{types.jsNum(off)},
-            zjb.Handle,
+            webapi.Handle,
         );
     }
-    return self.handle.call("getMappedRange", .{}, zjb.Handle);
+    return self.handle.call("getMappedRange", .{}, webapi.Handle);
 }
 
 /// Copies `data` into the currently mapped range starting at `offset`.
@@ -185,7 +185,7 @@ pub const Descriptor = struct {
     mapped_at_creation: bool = false,
 
     /// Converts this descriptor into a JS `GPUBufferDescriptor` object handle.
-    pub fn toHandle(self: Descriptor) zjb.Handle {
+    pub fn toHandle(self: Descriptor) webapi.Handle {
         std.debug.assert(self.usage != 0);
         const obj = zjb.global("Object").new(.{});
         std.debug.assert(!obj.isNull());

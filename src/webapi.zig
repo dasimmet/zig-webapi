@@ -3,7 +3,7 @@
 //! `webapi` builds on `zig-javascript-bridge` (`zjb`) to expose browser Web
 //! APIs and a pure-Zig WASI runtime to `wasm32-freestanding` and
 //! `wasm64-freestanding` cores. JavaScript objects are referenced via integer
-//! handles (`zjb.Handle` for dynamic objects released with `.release()`, and
+//! handles (`Handle` for dynamic objects released with `.release()`, and
 //! `zjb.ConstHandle` for memoized constants/globals) wrapped in type-safe Zig
 //! structs.
 //!
@@ -16,7 +16,7 @@
 //!   `console`, `download`, `js`, `testing`) and value-returning functions or
 //!   methods (`pseudoRandomNumberGenerator`, `getElementById`) use `camelCase`.
 //!   Struct fields, variables, and parameters use `snake_case`.
-//! - **Handle lifecycle**: Handle-backed wrappers expose `handle: zjb.Handle`,
+//! - **Handle lifecycle**: Handle-backed wrappers expose `handle: Handle`,
 //!   `pub const @"null"`, `fromHandle(handle)` (asserting non-null),
 //!   `isNull(self) bool`, and `release(self) void` (by value). Constructors
 //!   (`init*`, `fromBytes`, `fromText`, `fromCanvas`, `fromNavigator`) return
@@ -44,7 +44,7 @@
 //!   `readHandleWriter`, `getValueWriter`, `dataWriter`, `stringifyWriter`)
 //!   stream into any `*std.Io.Writer` (pair with `std.Io.Writer.Allocating` for
 //!   reusable growable buffers).
-//! - **`~Handle` & lengths**: `~Handle` marks raw `zjb.Handle` overloads
+//! - **`~Handle` & lengths**: `~Handle` marks raw `Handle` overloads
 //!   (`readHandle*`, `decodeHandle`, `testHandle`, `execHandle`, `sendHandle`,
 //!   `setTimeoutHandle`). Sequence and list wrappers use `len()` (`usize`),
 //!   byte-capacity and `Set`-like `.size` properties use `size()`, and UTF-16
@@ -61,12 +61,18 @@ const is_wasm = builtin.target.cpu.arch.isWasm();
 /// leak-checked mock on host test targets).
 pub const zjb = if (is_wasm) @import("zjb") else @import("testing/zjb.zig");
 
+pub const Handle = zjb.Handle;
+
 /// JavaScript `Array` wrapper.
 pub const Array = @import("Array.zig");
-/// Cross-tab / worker `BroadcastChannel` wrapper.
-pub const BroadcastChannel = @import("BroadcastChannel.zig");
+/// Re-exported `BigInt64Array` wrapper.
+pub const BigInt64Array = TypedArray.BigInt64Array;
+/// Re-exported `BigUint64Array` wrapper.
+pub const BigUint64Array = TypedArray.BigUint64Array;
 /// Binary large object (`Blob`) wrapper.
 pub const Blob = @import("Blob.zig");
+/// Cross-tab / worker `BroadcastChannel` wrapper.
+pub const BroadcastChannel = @import("BroadcastChannel.zig");
 /// HTML5 2D `<canvas>` rendering context wrapper.
 pub const CanvasRenderingContext2D = @import("CanvasRenderingContext2D.zig");
 /// Cached `TextEncoder` / `TextDecoder` helpers and multi-encoding decoder.
@@ -91,12 +97,29 @@ pub const Event = @import("Event.zig");
 pub const Fetch = @import("Fetch.zig");
 /// `File`, `File.List`, and `File.Iterator` wrappers.
 pub const File = @import("File.zig");
+/// Re-exported `Float32Array` wrapper.
+pub const Float32Array = TypedArray.Float32Array;
+/// Re-exported `Float64Array` wrapper.
+pub const Float64Array = TypedArray.Float64Array;
 /// `Image` (`HTMLImageElement`) wrapper.
 pub const Image = @import("Image.zig");
 /// Asynchronous `IndexedDB` wrapper.
 pub const IndexedDb = @import("IndexedDb.zig");
-/// Core ECMAScript coercion, cross-runtime timers, and `tryCall`/`tryConstruct`.
+/// Re-exported `Int16Array` wrapper.
+pub const Int16Array = TypedArray.Int16Array;
+/// Re-exported `Int32Array` wrapper.
+pub const Int32Array = TypedArray.Int32Array;
+/// Re-exported `Int8Array` wrapper.
+pub const Int8Array = TypedArray.Int8Array;
+/// Core ECMAScript coercion, cross-runtime timers, `atob`/`btoa`, and
+/// `tryCall`/`tryConstruct`.
 pub const js = @import("js.zig");
+/// ECMAScript `JSON` (`parse` / `stringify`) namespace.
+pub const JSON = @import("JSON.zig");
+/// JavaScript `Map` collection wrapper.
+pub const Map = @import("Map.zig");
+/// ECMAScript `Math` global namespace.
+pub const Math = @import("Math.zig");
 /// Re-exported `MediaDeviceInfo` wrapper.
 pub const MediaDeviceInfo = MediaStream.MediaDeviceInfo;
 /// Re-exported `MediaDevices` (`navigator.mediaDevices`) wrapper.
@@ -109,14 +132,26 @@ pub const MediaStreamTrack = MediaStream.MediaStreamTrack;
 pub const Object = @import("Object.zig");
 /// JavaScript `Promise` and `Promise.Typed(T)` wrappers.
 pub const Promise = @import("Promise.zig");
+/// JavaScript `Proxy` and `Proxy.revocable` wrappers.
+pub const Proxy = @import("Proxy.zig");
 /// JavaScript `RegExp` and `RegExp.Match` wrappers.
 pub const RegExp = @import("RegExp.zig");
+/// JavaScript `Set` collection wrapper.
+pub const Set = @import("Set.zig");
 /// JavaScript `String` wrapper and UTF-8 handle extraction helpers.
 pub const String = @import("String.zig");
 /// Host-side unit tests and `zjb` mock suite.
 pub const testing = @import("testing.zig");
+/// Generic and concrete JavaScript `TypedArray` wrappers.
+pub const TypedArray = @import("TypedArray.zig");
+/// Re-exported `Uint16Array` wrapper.
+pub const Uint16Array = TypedArray.Uint16Array;
+/// Re-exported `Uint32Array` wrapper.
+pub const Uint32Array = TypedArray.Uint32Array;
 /// JavaScript `Uint8Array` wrapper and `ArrayBuffer` byte-transfer helpers.
 pub const Uint8Array = @import("Uint8Array.zig");
+/// Re-exported `Uint8ClampedArray` wrapper.
+pub const Uint8ClampedArray = TypedArray.Uint8ClampedArray;
 /// `URL` and `URLSearchParams` wrappers.
 pub const URL = @import("URL.zig");
 /// Pure-Zig WASI Snapshot Preview 1 runtime.
@@ -150,6 +185,10 @@ pub const clearTimeout = js.clearTimeout;
 pub const setInterval = js.setInterval;
 /// Convenience alias for `js.clearInterval`.
 pub const clearInterval = js.clearInterval;
+/// Convenience alias for `js.atob`.
+pub const atob = js.atob;
+/// Convenience alias for `js.btoa`.
+pub const btoa = js.btoa;
 
 // Public functions
 
@@ -197,10 +236,10 @@ pub fn constTagName(arg: anytype) zjb.ConstHandle {
 /// Retrieves the current `window.location.href` into a newly allocated UTF-8
 /// slice owned by the caller.
 pub fn getUri(allocator: std.mem.Allocator) ![]u8 {
-    const location = zjb.global("window").get("location", zjb.Handle);
+    const location = zjb.global("window").get("location", Handle);
     defer location.release();
 
-    const href = location.get("href", zjb.Handle);
+    const href = location.get("href", Handle);
     defer href.release();
 
     return try String.readHandleAlloc(allocator, href);
@@ -213,18 +252,18 @@ pub fn getUri(allocator: std.mem.Allocator) ![]u8 {
 pub fn boundFunction(
     comptime Context: type,
     ctx: *Context,
-    comptime f: *const fn (*Context, zjb.Handle) void,
-) zjb.Handle {
+    comptime f: *const fn (*Context, Handle) void,
+) Handle {
     return callback.bindCallback(Context, false, ctx, f);
 }
 
-/// Like `boundFunction`, but transfers ownership of the `zjb.Handle` payload to
+/// Like `boundFunction`, but transfers ownership of the `Handle` payload to
 /// `f`, which must call `.release()` on it when no longer needed.
 pub fn boundFunctionOwned(
     comptime Context: type,
     ctx: *Context,
-    comptime f: *const fn (*Context, zjb.Handle) void,
-) zjb.Handle {
+    comptime f: *const fn (*Context, Handle) void,
+) Handle {
     return callback.bindCallback(Context, true, ctx, f);
 }
 
@@ -235,7 +274,7 @@ pub fn boundEventListener(
     comptime Context: type,
     comptime event_name: []const u8,
     h: anytype,
-    comptime f: *const fn (*Context, zjb.Handle) void,
+    comptime f: *const fn (*Context, Handle) void,
     ctx: *Context,
 ) void {
     callback.attachBoundListener(Context, false, event_name, h, f, ctx);
@@ -263,13 +302,13 @@ pub fn boundEventListenerTyped(
     );
 }
 
-/// Like `boundEventListener`, but transfers ownership of the `zjb.Handle`
+/// Like `boundEventListener`, but transfers ownership of the `Handle`
 /// event argument to `f`, which must call `.release()` when done.
 pub fn boundEventListenerOwned(
     comptime Context: type,
     comptime event_name: []const u8,
     h: anytype,
-    comptime f: *const fn (*Context, zjb.Handle) void,
+    comptime f: *const fn (*Context, Handle) void,
     ctx: *Context,
 ) void {
     callback.attachBoundListener(Context, true, event_name, h, f, ctx);
@@ -294,6 +333,98 @@ pub fn boundEventListenerTypedOwned(
         f,
         ctx,
     );
+}
+
+/// Like `boundEventListener`, returning the owned JS listener handle for later
+/// removal with `removeEventListener`. Caller must `.release()` it when done.
+pub fn boundEventListenerHandle(
+    comptime Context: type,
+    comptime event_name: []const u8,
+    h: anytype,
+    comptime f: *const fn (*Context, zjb.Handle) void,
+    ctx: *Context,
+) zjb.Handle {
+    return callback.attachBoundListenerHandle(
+        Context,
+        false,
+        event_name,
+        h,
+        f,
+        ctx,
+    );
+}
+
+/// Like `boundEventListenerOwned`, returning the owned JS listener handle for
+/// later removal with `removeEventListener`. Caller must `.release()` it.
+pub fn boundEventListenerOwnedHandle(
+    comptime Context: type,
+    comptime event_name: []const u8,
+    h: anytype,
+    comptime f: *const fn (*Context, zjb.Handle) void,
+    ctx: *Context,
+) zjb.Handle {
+    return callback.attachBoundListenerHandle(
+        Context,
+        true,
+        event_name,
+        h,
+        f,
+        ctx,
+    );
+}
+
+/// Like `boundEventListenerTyped`, returning the owned JS listener handle for
+/// later removal with `removeEventListener`. Caller must `.release()` it.
+pub fn boundEventListenerTypedHandle(
+    comptime Context: type,
+    comptime ReturnType: type,
+    comptime event_name: []const u8,
+    h: anytype,
+    comptime f: *const fn (*Context, ReturnType) void,
+    ctx: *Context,
+) zjb.Handle {
+    return callback.attachTypedListenerHandle(
+        Context,
+        ReturnType,
+        false,
+        event_name,
+        h,
+        f,
+        ctx,
+    );
+}
+
+/// Like `boundEventListenerTypedOwned`, returning the owned JS listener handle
+/// for later removal with `removeEventListener`. Caller must `.release()` it.
+pub fn boundEventListenerTypedOwnedHandle(
+    comptime Context: type,
+    comptime ReturnType: type,
+    comptime event_name: []const u8,
+    h: anytype,
+    comptime f: *const fn (*Context, ReturnType) void,
+    ctx: *Context,
+) zjb.Handle {
+    return callback.attachTypedListenerHandle(
+        Context,
+        ReturnType,
+        true,
+        event_name,
+        h,
+        f,
+        ctx,
+    );
+}
+
+/// Unregisters a listener handle previously attached to `h` via
+/// `addEventListener*Removable` or `boundEventListener*Handle`.
+/// Does not release `listener_h`.
+/// https://developer.mozilla.org/en-US/docs/Web/API/EventTarget/removeEventListener
+pub fn removeEventListener(
+    comptime event_name: []const u8,
+    h: anytype,
+    listener_h: zjb.Handle,
+) void {
+    callback.detachListener(event_name, h, listener_h);
 }
 
 test {

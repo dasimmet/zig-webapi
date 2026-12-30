@@ -16,7 +16,7 @@ pub const MessageEvent = webapi.Event.MessageEvent;
 pub const CloseEvent = webapi.Event.CloseEvent;
 
 // File-level struct members
-handle: zjb.Handle,
+handle: webapi.Handle,
 
 pub const @"null": WebSocket = .{ .handle = .null };
 
@@ -77,7 +77,7 @@ pub const CloseOptions = struct {
 /// Returns `true` if the `WebSocket` constructor is available in the current
 /// global scope.
 pub fn isSupported() bool {
-    const cls = zjb.ConstHandle.global.get("WebSocket", zjb.Handle);
+    const cls = zjb.ConstHandle.global.get("WebSocket", webapi.Handle);
     defer cls.release();
     return !cls.isNull();
 }
@@ -175,7 +175,7 @@ pub fn tryInitWithOptions(ws_url: []const u8, options: Options) ?WebSocket {
 }
 
 /// Wraps a non-null JS `WebSocket` handle.
-pub fn fromHandle(handle: zjb.Handle) WebSocket {
+pub fn fromHandle(handle: webapi.Handle) WebSocket {
     std.debug.assert(!handle.isNull());
     std.debug.assert(@backingInt(handle) != 0);
     return .{ .handle = handle };
@@ -311,7 +311,7 @@ pub fn sendBlob(self: WebSocket, blob: Blob) void {
 /// Enqueues a raw JS payload handle
 /// (`ArrayBuffer`, `ArrayBufferView`, `Blob`, or `string`).
 /// https://developer.mozilla.org/en-US/docs/Web/API/WebSocket/send
-pub fn sendHandle(self: WebSocket, payload: zjb.Handle) void {
+pub fn sendHandle(self: WebSocket, payload: webapi.Handle) void {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(!payload.isNull());
     self.handle.call("send", .{payload}, void);
@@ -319,7 +319,7 @@ pub fn sendHandle(self: WebSocket, payload: zjb.Handle) void {
 
 /// Enqueues a JS `ArrayBuffer` or `ArrayBufferView` handle to be transmitted.
 /// https://developer.mozilla.org/en-US/docs/Web/API/WebSocket/send
-pub fn sendArrayBuffer(self: WebSocket, buffer: zjb.Handle) void {
+pub fn sendArrayBuffer(self: WebSocket, buffer: webapi.Handle) void {
     self.sendHandle(buffer);
 }
 
@@ -409,22 +409,22 @@ pub fn addEventListenerOwned(
 }
 
 // Private helpers
-fn readStringProp(h: zjb.Handle, comptime prop: []const u8, buf: []u8) []u8 {
+fn readStringProp(h: webapi.Handle, comptime prop: []const u8, buf: []u8) []u8 {
     std.debug.assert(!h.isNull());
     std.debug.assert(buf.len > 0);
-    const val_h = h.get(prop, zjb.Handle);
+    const val_h = h.get(prop, webapi.Handle);
     defer val_h.release();
     if (val_h.isNull()) return "";
     return webapi.String.readHandle(val_h, buf);
 }
 
 fn readStringPropAlloc(
-    h: zjb.Handle,
+    h: webapi.Handle,
     comptime prop: []const u8,
     allocator: std.mem.Allocator,
 ) ![]u8 {
     std.debug.assert(!h.isNull());
-    const val_h = h.get(prop, zjb.Handle);
+    const val_h = h.get(prop, webapi.Handle);
     defer val_h.release();
     if (val_h.isNull()) return "";
     return try webapi.String.readHandleAlloc(allocator, val_h);

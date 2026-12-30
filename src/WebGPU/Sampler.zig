@@ -11,12 +11,12 @@ const Sampler = @This();
 const zjb = webapi.zjb;
 
 // File-level struct members
-handle: zjb.Handle,
+handle: webapi.Handle,
 pub const @"null": Sampler = .{ .handle = .null };
 
 // Public functions
 /// Wraps a non-null JS `GPUSampler` handle.
-pub fn fromHandle(handle: zjb.Handle) Sampler {
+pub fn fromHandle(handle: webapi.Handle) Sampler {
     std.debug.assert(!handle.isNull());
     std.debug.assert(@backingInt(handle) != 0);
     return .{ .handle = handle };
@@ -62,7 +62,7 @@ pub const Descriptor = struct {
     max_anisotropy: u16 = 1,
 
     /// Converts this descriptor into a JS `GPUSamplerDescriptor` handle.
-    pub fn toHandle(self: Descriptor) zjb.Handle {
+    pub fn toHandle(self: Descriptor) webapi.Handle {
         std.debug.assert(self.max_anisotropy >= 1);
         const obj = zjb.global("Object").new(.{});
         std.debug.assert(!obj.isNull());

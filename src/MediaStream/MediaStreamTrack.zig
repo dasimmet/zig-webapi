@@ -12,12 +12,12 @@ const Event = webapi.Event;
 const zjb = webapi.zjb;
 
 // File-level struct members
-handle: zjb.Handle,
+handle: webapi.Handle,
 pub const @"null": MediaStreamTrack = .{ .handle = .null };
 
 // Public functions
 /// Wraps a non-null JS `MediaStreamTrack` handle.
-pub fn fromHandle(handle: zjb.Handle) MediaStreamTrack {
+pub fn fromHandle(handle: webapi.Handle) MediaStreamTrack {
     std.debug.assert(!handle.isNull());
     std.debug.assert(@backingInt(handle) != 0);
     return .{ .handle = handle };
@@ -105,7 +105,7 @@ pub fn stop(self: MediaStreamTrack) void {
 pub fn clone(self: MediaStreamTrack) MediaStreamTrack {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(@backingInt(self.handle) != 0);
-    return fromHandle(self.handle.call("clone", .{}, zjb.Handle));
+    return fromHandle(self.handle.call("clone", .{}, webapi.Handle));
 }
 
 /// Extracts a snapshot of the track's active `MediaTrackSettings`.
@@ -113,7 +113,7 @@ pub fn clone(self: MediaStreamTrack) MediaStreamTrack {
 pub fn getSettings(self: MediaStreamTrack) Settings {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(@backingInt(self.handle) != 0);
-    const h = self.handle.call("getSettings", .{}, zjb.Handle);
+    const h = self.handle.call("getSettings", .{}, webapi.Handle);
     defer h.release();
     return Settings.fromHandle(h);
 }
@@ -205,7 +205,7 @@ pub const Settings = struct {
     auto_gain_control: ?bool = null,
 
     /// Extracts settings properties from a JS `MediaTrackSettings` handle.
-    pub fn fromHandle(handle: zjb.Handle) Settings {
+    pub fn fromHandle(handle: webapi.Handle) Settings {
         if (handle.isNull()) return .{};
         return .{
             .width = readOptionalU32(handle, "width"),
@@ -225,13 +225,13 @@ pub const Settings = struct {
 /// Typed view/iterator over a JS `Array<MediaStreamTrack>` returned by
 /// `MediaStream.getTracks()`, `getAudioTracks()`, or `getVideoTracks()`.
 pub const List = struct {
-    handle: zjb.Handle,
+    handle: webapi.Handle,
     pos: usize = 0,
 
     pub const @"null": List = .{ .handle = .null };
 
     /// Wraps a non-null JS `Array<MediaStreamTrack>` handle.
-    pub fn fromHandle(handle: zjb.Handle) List {
+    pub fn fromHandle(handle: webapi.Handle) List {
         std.debug.assert(!handle.isNull());
         std.debug.assert(@backingInt(handle) != 0);
         return .{ .handle = handle };
@@ -257,7 +257,7 @@ pub const List = struct {
     /// Returns an owned `MediaStreamTrack` at `idx`, or `null` if out of bounds.
     pub fn get(self: List, idx: usize) ?MediaStreamTrack {
         if (idx >= self.len()) return null;
-        const item = self.handle.indexGet(@as(i32, @intCast(idx)), zjb.Handle);
+        const item = self.handle.indexGet(@as(i32, @intCast(idx)), webapi.Handle);
         if (item.isNull()) {
             item.release();
             return null;
@@ -275,30 +275,30 @@ pub const List = struct {
 };
 
 // Private declarations
-fn readStringProp(h: zjb.Handle, comptime prop: []const u8, buf: []u8) []u8 {
+fn readStringProp(h: webapi.Handle, comptime prop: []const u8, buf: []u8) []u8 {
     std.debug.assert(!h.isNull());
     std.debug.assert(buf.len > 0);
-    const val_h = h.get(prop, zjb.Handle);
+    const val_h = h.get(prop, webapi.Handle);
     defer val_h.release();
     if (val_h.isNull()) return "";
     return webapi.String.readHandle(val_h, buf);
 }
 
-fn readOptionalF64(h: zjb.Handle, comptime prop: []const u8) ?f64 {
-    const val_h = h.get(prop, zjb.Handle);
+fn readOptionalF64(h: webapi.Handle, comptime prop: []const u8) ?f64 {
+    const val_h = h.get(prop, webapi.Handle);
     defer val_h.release();
     if (val_h.isNull()) return null;
     return webapi.js.toNumber(f64, val_h);
 }
 
-fn readOptionalU32(h: zjb.Handle, comptime prop: []const u8) ?u32 {
+fn readOptionalU32(h: webapi.Handle, comptime prop: []const u8) ?u32 {
     const v = readOptionalF64(h, prop) orelse return null;
     if (!std.math.isFinite(v) or v < 0.0) return null;
     return @intFromFloat(v);
 }
 
-fn readOptionalBool(h: zjb.Handle, comptime prop: []const u8) ?bool {
-    const val_h = h.get(prop, zjb.Handle);
+fn readOptionalBool(h: webapi.Handle, comptime prop: []const u8) ?bool {
+    const val_h = h.get(prop, webapi.Handle);
     defer val_h.release();
     if (val_h.isNull()) return null;
     return webapi.js.toBool(val_h);

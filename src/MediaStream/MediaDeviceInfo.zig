@@ -11,12 +11,12 @@ const MediaDeviceInfo = @This();
 const zjb = webapi.zjb;
 
 // File-level struct members
-handle: zjb.Handle,
+handle: webapi.Handle,
 pub const @"null": MediaDeviceInfo = .{ .handle = .null };
 
 // Public functions
 /// Wraps a non-null JS `MediaDeviceInfo` handle.
-pub fn fromHandle(handle: zjb.Handle) MediaDeviceInfo {
+pub fn fromHandle(handle: webapi.Handle) MediaDeviceInfo {
     std.debug.assert(!handle.isNull());
     std.debug.assert(@backingInt(handle) != 0);
     return .{ .handle = handle };
@@ -83,13 +83,13 @@ pub const Kind = enum {
 /// Typed view/iterator over `Array<MediaDeviceInfo>` resolved by
 /// `MediaDevices.enumerateDevices()`.
 pub const List = struct {
-    handle: zjb.Handle,
+    handle: webapi.Handle,
     pos: usize = 0,
 
     pub const @"null": List = .{ .handle = .null };
 
     /// Wraps a non-null JS `Array<MediaDeviceInfo>` handle.
-    pub fn fromHandle(handle: zjb.Handle) List {
+    pub fn fromHandle(handle: webapi.Handle) List {
         std.debug.assert(!handle.isNull());
         std.debug.assert(@backingInt(handle) != 0);
         return .{ .handle = handle };
@@ -115,7 +115,7 @@ pub const List = struct {
     /// Returns an owned `MediaDeviceInfo` at `idx`, or `null` if out of bounds.
     pub fn get(self: List, idx: usize) ?MediaDeviceInfo {
         if (idx >= self.len()) return null;
-        const item = self.handle.indexGet(@as(i32, @intCast(idx)), zjb.Handle);
+        const item = self.handle.indexGet(@as(i32, @intCast(idx)), webapi.Handle);
         if (item.isNull()) {
             item.release();
             return null;
@@ -133,10 +133,10 @@ pub const List = struct {
 };
 
 // Private declarations
-fn readStringProp(h: zjb.Handle, comptime prop: []const u8, buf: []u8) []u8 {
+fn readStringProp(h: webapi.Handle, comptime prop: []const u8, buf: []u8) []u8 {
     std.debug.assert(!h.isNull());
     std.debug.assert(buf.len > 0);
-    const val_h = h.get(prop, zjb.Handle);
+    const val_h = h.get(prop, webapi.Handle);
     defer val_h.release();
     if (val_h.isNull()) return "";
     return webapi.String.readHandle(val_h, buf);

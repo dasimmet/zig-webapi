@@ -13,7 +13,7 @@ const MessageEvent = @This();
 const zjb = webapi.zjb;
 
 // File-level struct members
-handle: zjb.Handle,
+handle: webapi.Handle,
 pub const @"null": MessageEvent = .{ .handle = .null };
 
 // Types
@@ -27,7 +27,7 @@ pub const DataKind = enum {
 
 // Public functions
 /// Wraps a non-null JS MessageEvent handle.
-pub fn fromHandle(handle: zjb.Handle) MessageEvent {
+pub fn fromHandle(handle: webapi.Handle) MessageEvent {
     std.debug.assert(!handle.isNull());
     std.debug.assert(@backingInt(handle) != 0);
     return .{ .handle = handle };
@@ -69,10 +69,10 @@ pub fn stopPropagation(self: MessageEvent) void {
 
 /// Returns an owned JS handle to the data sent by the message emitter.
 /// https://developer.mozilla.org/en-US/docs/Web/API/MessageEvent/data
-pub fn data(self: MessageEvent) zjb.Handle {
+pub fn data(self: MessageEvent) webapi.Handle {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(@backingInt(self.handle) != 0);
-    return self.handle.get("data", zjb.Handle);
+    return self.handle.get("data", webapi.Handle);
 }
 
 /// Inspects the runtime JavaScript type of `event.data` via
@@ -82,11 +82,11 @@ pub fn dataKind(self: MessageEvent) DataKind {
     if (data_h.isNull()) return .unknown;
     defer data_h.release();
 
-    const obj_proto = zjb.global("Object").get("prototype", zjb.Handle);
+    const obj_proto = zjb.global("Object").get("prototype", webapi.Handle);
     defer obj_proto.release();
-    const to_str = obj_proto.get("toString", zjb.Handle);
+    const to_str = obj_proto.get("toString", webapi.Handle);
     defer to_str.release();
-    const tag_h = to_str.call("call", .{data_h}, zjb.Handle);
+    const tag_h = to_str.call("call", .{data_h}, webapi.Handle);
     defer tag_h.release();
 
     var tag_buf: [32]u8 = undefined;
@@ -157,7 +157,7 @@ pub fn dataBlob(self: MessageEvent) webapi.Blob {
 pub fn origin(self: MessageEvent, buf: []u8) []u8 {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(buf.len > 0);
-    const origin_h = self.handle.get("origin", zjb.Handle);
+    const origin_h = self.handle.get("origin", webapi.Handle);
     defer origin_h.release();
     return webapi.String.readHandle(origin_h, buf);
 }
@@ -167,7 +167,7 @@ pub fn origin(self: MessageEvent, buf: []u8) []u8 {
 pub fn lastEventId(self: MessageEvent, buf: []u8) []u8 {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(buf.len > 0);
-    const id_h = self.handle.get("lastEventId", zjb.Handle);
+    const id_h = self.handle.get("lastEventId", webapi.Handle);
     defer id_h.release();
     return webapi.String.readHandle(id_h, buf);
 }
@@ -175,19 +175,19 @@ pub fn lastEventId(self: MessageEvent, buf: []u8) []u8 {
 /// Returns an owned JS handle to the `MessageEventSource` that sent the
 /// message.
 /// https://developer.mozilla.org/en-US/docs/Web/API/MessageEvent/source
-pub fn source(self: MessageEvent) zjb.Handle {
+pub fn source(self: MessageEvent) webapi.Handle {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(@backingInt(self.handle) != 0);
-    return self.handle.get("source", zjb.Handle);
+    return self.handle.get("source", webapi.Handle);
 }
 
 /// Returns an owned JS handle to the array of transferred `MessagePort`
 /// objects.
 /// https://developer.mozilla.org/en-US/docs/Web/API/MessageEvent/ports
-pub fn ports(self: MessageEvent) zjb.Handle {
+pub fn ports(self: MessageEvent) webapi.Handle {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(@backingInt(self.handle) != 0);
-    return self.handle.get("ports", zjb.Handle);
+    return self.handle.get("ports", webapi.Handle);
 }
 
 /// Returns the `MessagePort` at `idx` in `event.ports`, or `null` if out of
@@ -202,7 +202,7 @@ pub fn portAt(self: MessageEvent, idx: usize) ?webapi.Worker.MessagePort {
     const raw_len = ports_h.get("length", i32);
     if (raw_len <= 0 or idx >= @as(usize, @intCast(raw_len))) return null;
 
-    const port_h = ports_h.indexGet(@as(i32, @intCast(idx)), zjb.Handle);
+    const port_h = ports_h.indexGet(@as(i32, @intCast(idx)), webapi.Handle);
     if (port_h.isNull()) {
         port_h.release();
         return null;

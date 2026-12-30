@@ -52,7 +52,7 @@ fn onWasiResponse(self: *WasiDemo, resp: Fetch.Response) void {
     ab_p.thenFn(WasiDemo, self, onWasiBytes, onWasiError);
 }
 
-fn onWasiBytes(self: *WasiDemo, buf_h: zjb.Handle) void {
+fn onWasiBytes(self: *WasiDemo, buf_h: webapi.Handle) void {
     const wasm_bytes = webapi.Uint8Array.bytesFromHandleAlloc(self.allocator, buf_h) catch {
         dom.document().setElemText("wasi-output", "Failed to read WASM bytes.");
         return;
@@ -101,7 +101,7 @@ fn onWasiDone(self: *WasiDemo, exit_code: i32) void {
     dom.document().setElemText("wasi-output", msg);
 }
 
-fn onWasiError(self: *WasiDemo, err_h: zjb.Handle) void {
+fn onWasiError(self: *WasiDemo, err_h: webapi.Handle) void {
     if (self.wasi) |w| {
         w.deinit();
         self.wasi = null;

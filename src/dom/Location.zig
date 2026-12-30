@@ -10,12 +10,12 @@ const Location = @This();
 const zjb = webapi.zjb;
 
 // File-level struct members
-handle: zjb.Handle,
+handle: webapi.Handle,
 pub const @"null": Location = .{ .handle = .null };
 
 // Public functions
 /// Wraps a non-null JS `Location` handle.
-pub fn fromHandle(handle: zjb.Handle) Location {
+pub fn fromHandle(handle: webapi.Handle) Location {
     std.debug.assert(!handle.isNull());
     std.debug.assert(@backingInt(handle) != 0);
     return .{ .handle = handle };
@@ -86,7 +86,7 @@ pub fn reload(self: Location) void {
 fn readStringProp(self: Location, comptime prop: []const u8, buf: []u8) []u8 {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(buf.len > 0);
-    const h = self.handle.get(prop, zjb.Handle);
+    const h = self.handle.get(prop, webapi.Handle);
     if (h.isNull()) return "";
     defer h.release();
     return webapi.String.readHandle(h, buf);

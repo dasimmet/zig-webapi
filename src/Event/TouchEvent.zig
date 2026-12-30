@@ -12,12 +12,12 @@ const TouchEvent = @This();
 const zjb = webapi.zjb;
 
 // File-level struct members
-handle: zjb.Handle,
+handle: webapi.Handle,
 pub const @"null": TouchEvent = .{ .handle = .null };
 
 // Public functions
 /// Wraps a non-null JS TouchEvent handle.
-pub fn fromHandle(handle: zjb.Handle) TouchEvent {
+pub fn fromHandle(handle: webapi.Handle) TouchEvent {
     std.debug.assert(!handle.isNull());
     std.debug.assert(@backingInt(handle) != 0);
     return .{ .handle = handle };
@@ -59,26 +59,26 @@ pub fn stopPropagation(self: TouchEvent) void {
 
 /// Returns a TouchList of all current touch points on the surface.
 /// https://developer.mozilla.org/en-US/docs/Web/API/TouchEvent/touches
-pub fn touches(self: TouchEvent) zjb.Handle {
+pub fn touches(self: TouchEvent) webapi.Handle {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(@backingInt(self.handle) != 0);
-    return self.handle.get("touches", zjb.Handle);
+    return self.handle.get("touches", webapi.Handle);
 }
 
 /// Returns a TouchList of touch points started on the target element.
 /// https://developer.mozilla.org/en-US/docs/Web/API/TouchEvent/targetTouches
-pub fn targetTouches(self: TouchEvent) zjb.Handle {
+pub fn targetTouches(self: TouchEvent) webapi.Handle {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(@backingInt(self.handle) != 0);
-    return self.handle.get("targetTouches", zjb.Handle);
+    return self.handle.get("targetTouches", webapi.Handle);
 }
 
 /// Returns a TouchList of touch points that changed in this event.
 /// https://developer.mozilla.org/en-US/docs/Web/API/TouchEvent/changedTouches
-pub fn changedTouches(self: TouchEvent) zjb.Handle {
+pub fn changedTouches(self: TouchEvent) webapi.Handle {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(@backingInt(self.handle) != 0);
-    return self.handle.get("changedTouches", zjb.Handle);
+    return self.handle.get("changedTouches", webapi.Handle);
 }
 
 /// Returns true if the Control key was active during the touch event.

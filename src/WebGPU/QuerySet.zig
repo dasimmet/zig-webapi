@@ -11,12 +11,12 @@ const QuerySet = @This();
 const zjb = webapi.zjb;
 
 // File-level struct members
-handle: zjb.Handle,
+handle: webapi.Handle,
 pub const @"null": QuerySet = .{ .handle = .null };
 
 // Public functions
 /// Wraps a non-null JS `GPUQuerySet` handle.
-pub fn fromHandle(handle: zjb.Handle) QuerySet {
+pub fn fromHandle(handle: webapi.Handle) QuerySet {
     std.debug.assert(!handle.isNull());
     std.debug.assert(@backingInt(handle) != 0);
     return .{ .handle = handle };
@@ -77,7 +77,7 @@ pub const Descriptor = struct {
     count: u32,
 
     /// Converts this descriptor into a JS `GPUQuerySetDescriptor` handle.
-    pub fn toHandle(self: Descriptor) zjb.Handle {
+    pub fn toHandle(self: Descriptor) webapi.Handle {
         std.debug.assert(self.count > 0);
         const obj = zjb.global("Object").new(.{});
         std.debug.assert(!obj.isNull());

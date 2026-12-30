@@ -11,12 +11,12 @@ const MessagePort = @This();
 const zjb = webapi.zjb;
 
 // File-level struct members
-handle: zjb.Handle,
+handle: webapi.Handle,
 pub const @"null": MessagePort = .{ .handle = .null };
 
 // Public functions
 /// Wraps a non-null JS MessagePort handle.
-pub fn fromHandle(handle: zjb.Handle) MessagePort {
+pub fn fromHandle(handle: webapi.Handle) MessagePort {
     std.debug.assert(!handle.isNull());
     std.debug.assert(@backingInt(handle) != 0);
     return .{ .handle = handle };
@@ -34,7 +34,7 @@ pub fn release(self: MessagePort) void {
 
 /// Sends a structured message handle through the port.
 /// https://developer.mozilla.org/en-US/docs/Web/API/MessagePort/postMessage
-pub fn postMessage(self: MessagePort, message: zjb.Handle) void {
+pub fn postMessage(self: MessagePort, message: webapi.Handle) void {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(!message.isNull());
     self.handle.call("postMessage", .{message}, void);
@@ -44,8 +44,8 @@ pub fn postMessage(self: MessagePort, message: zjb.Handle) void {
 /// https://developer.mozilla.org/en-US/docs/Web/API/MessagePort/postMessage
 pub fn postMessageWithTransfer(
     self: MessagePort,
-    message: zjb.Handle,
-    transfer: zjb.Handle,
+    message: webapi.Handle,
+    transfer: webapi.Handle,
 ) void {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(!message.isNull());

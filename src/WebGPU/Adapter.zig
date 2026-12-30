@@ -14,12 +14,12 @@ const Promise = webapi.Promise;
 const zjb = webapi.zjb;
 
 // File-level struct members
-handle: zjb.Handle,
+handle: webapi.Handle,
 pub const @"null": Adapter = .{ .handle = .null };
 
 // Public functions
 /// Wraps a non-null JS `GPUAdapter` handle.
-pub fn fromHandle(handle: zjb.Handle) Adapter {
+pub fn fromHandle(handle: webapi.Handle) Adapter {
     std.debug.assert(!handle.isNull());
     std.debug.assert(@backingInt(handle) != 0);
     return .{ .handle = handle };
@@ -40,7 +40,7 @@ pub fn release(self: Adapter) void {
 /// https://developer.mozilla.org/en-US/docs/Web/API/GPUAdapter/features
 pub fn features(self: Adapter) SupportedFeatures {
     std.debug.assert(!self.handle.isNull());
-    const h = self.handle.get("features", zjb.Handle);
+    const h = self.handle.get("features", webapi.Handle);
     if (h.isNull()) {
         h.release();
         return .null;
@@ -53,7 +53,7 @@ pub fn features(self: Adapter) SupportedFeatures {
 /// https://developer.mozilla.org/en-US/docs/Web/API/GPUAdapter/limits
 pub fn limits(self: Adapter) SupportedLimits {
     std.debug.assert(!self.handle.isNull());
-    const h = self.handle.get("limits", zjb.Handle);
+    const h = self.handle.get("limits", webapi.Handle);
     if (h.isNull()) {
         h.release();
         return .null;
@@ -66,7 +66,7 @@ pub fn limits(self: Adapter) SupportedLimits {
 /// https://developer.mozilla.org/en-US/docs/Web/API/GPUAdapter/info
 pub fn info(self: Adapter) AdapterInfo {
     std.debug.assert(!self.handle.isNull());
-    const h = self.handle.get("info", zjb.Handle);
+    const h = self.handle.get("info", webapi.Handle);
     if (h.isNull()) {
         h.release();
         return .null;
@@ -93,8 +93,8 @@ pub fn requestDevice(
     const p = if (descriptor) |desc| blk: {
         const desc_h = desc.toHandle();
         defer desc_h.release();
-        break :blk self.handle.call("requestDevice", .{desc_h}, zjb.Handle);
-    } else self.handle.call("requestDevice", .{}, zjb.Handle);
+        break :blk self.handle.call("requestDevice", .{desc_h}, webapi.Handle);
+    } else self.handle.call("requestDevice", .{}, webapi.Handle);
     if (p.isNull()) {
         p.release();
         return .{ .promise = .null };
@@ -118,7 +118,7 @@ pub const DeviceDescriptor = struct {
     default_queue_label: ?[]const u8 = null,
 
     /// Converts this descriptor into a JS `GPUDeviceDescriptor` handle.
-    pub fn toHandle(self: DeviceDescriptor) zjb.Handle {
+    pub fn toHandle(self: DeviceDescriptor) webapi.Handle {
         const obj = zjb.global("Object").new(.{});
         std.debug.assert(!obj.isNull());
         std.debug.assert(@backingInt(obj) != 0);
@@ -157,11 +157,11 @@ pub const DeviceDescriptor = struct {
 /// Identifying metadata for an adapter (`GPUAdapterInfo`).
 /// https://developer.mozilla.org/en-US/docs/Web/API/GPUAdapterInfo
 pub const AdapterInfo = struct {
-    handle: zjb.Handle,
+    handle: webapi.Handle,
     pub const @"null": AdapterInfo = .{ .handle = .null };
 
     /// Wraps a non-null JS `GPUAdapterInfo` handle.
-    pub fn fromHandle(handle: zjb.Handle) AdapterInfo {
+    pub fn fromHandle(handle: webapi.Handle) AdapterInfo {
         std.debug.assert(!handle.isNull());
         std.debug.assert(@backingInt(handle) != 0);
         return .{ .handle = handle };
@@ -217,11 +217,11 @@ pub const AdapterInfo = struct {
 /// Readonly feature set (`GPUSupportedFeatures` / `WGSLLanguageFeatures`).
 /// https://developer.mozilla.org/en-US/docs/Web/API/GPUSupportedFeatures
 pub const SupportedFeatures = struct {
-    handle: zjb.Handle,
+    handle: webapi.Handle,
     pub const @"null": SupportedFeatures = .{ .handle = .null };
 
     /// Wraps a non-null JS `GPUSupportedFeatures` handle.
-    pub fn fromHandle(handle: zjb.Handle) SupportedFeatures {
+    pub fn fromHandle(handle: webapi.Handle) SupportedFeatures {
         std.debug.assert(!handle.isNull());
         std.debug.assert(@backingInt(handle) != 0);
         return .{ .handle = handle };
@@ -256,11 +256,11 @@ pub const SupportedFeatures = struct {
 /// Hardware limits exposed by an adapter or device (`GPUSupportedLimits`).
 /// https://developer.mozilla.org/en-US/docs/Web/API/GPUSupportedLimits
 pub const SupportedLimits = struct {
-    handle: zjb.Handle,
+    handle: webapi.Handle,
     pub const @"null": SupportedLimits = .{ .handle = .null };
 
     /// Wraps a non-null JS `GPUSupportedLimits` handle.
-    pub fn fromHandle(handle: zjb.Handle) SupportedLimits {
+    pub fn fromHandle(handle: webapi.Handle) SupportedLimits {
         std.debug.assert(!handle.isNull());
         std.debug.assert(@backingInt(handle) != 0);
         return .{ .handle = handle };

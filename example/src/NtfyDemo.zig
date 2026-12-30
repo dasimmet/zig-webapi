@@ -209,7 +209,7 @@ fn onPublishResponse(self: *NtfyDemo, resp: Fetch.Response) void {
     self.appendLog(line);
 }
 
-fn onPublishError(self: *NtfyDemo, err_h: zjb.Handle) void {
+fn onPublishError(self: *NtfyDemo, err_h: webapi.Handle) void {
     webapi.console.@"error"("ntfy publish failed:", .{err_h});
     self.appendLog("Publish failed (see browser console).");
 }
@@ -234,7 +234,7 @@ fn readTopic(buf: []u8) ?[]const u8 {
     };
     defer input_el.release();
 
-    const raw_h = input_el.handle.get("value", zjb.Handle);
+    const raw_h = input_el.handle.get("value", webapi.Handle);
     defer raw_h.release();
     const val = webapi.String.readHandle(raw_h, buf);
     const trimmed = std.mem.trim(u8, val, " \t\r\n");

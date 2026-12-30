@@ -13,7 +13,7 @@ const File = webapi.File;
 const zjb = webapi.zjb;
 
 // File-level struct members
-handle: zjb.Handle,
+handle: webapi.Handle,
 pub const @"null": DataTransfer = .{ .handle = .null };
 
 // Types
@@ -50,11 +50,11 @@ pub const ItemKind = enum {
 /// Type-safe wrapper for a single `DataTransferItem` entry.
 /// https://developer.mozilla.org/en-US/docs/Web/API/DataTransferItem
 pub const Item = struct {
-    handle: zjb.Handle,
+    handle: webapi.Handle,
     pub const @"null": Item = .{ .handle = .null };
 
     /// Wraps a non-null JS `DataTransferItem` handle.
-    pub fn fromHandle(handle: zjb.Handle) Item {
+    pub fn fromHandle(handle: webapi.Handle) Item {
         std.debug.assert(!handle.isNull());
         std.debug.assert(@backingInt(handle) != 0);
         return .{ .handle = handle };
@@ -91,7 +91,7 @@ pub const Item = struct {
     pub fn getAsFile(self: Item) ?File {
         std.debug.assert(!self.handle.isNull());
         std.debug.assert(@backingInt(self.handle) != 0);
-        const f_h = self.handle.call("getAsFile", .{}, zjb.Handle);
+        const f_h = self.handle.call("getAsFile", .{}, webapi.Handle);
         if (f_h.isNull()) {
             f_h.release();
             return null;
@@ -106,7 +106,7 @@ pub const Item = struct {
         self: Item,
         comptime Context: type,
         ctx: *Context,
-        comptime on_string: *const fn (*Context, zjb.Handle) void,
+        comptime on_string: *const fn (*Context, webapi.Handle) void,
     ) void {
         std.debug.assert(!self.handle.isNull());
         std.debug.assert(@backingInt(self.handle) != 0);
@@ -115,14 +115,14 @@ pub const Item = struct {
         self.handle.call("getAsString", .{cb}, void);
     }
 
-    /// Like `getAsString`, but transfers ownership of the `zjb.Handle` string
+    /// Like `getAsString`, but transfers ownership of the `webapi.Handle` string
     /// argument to `on_string`, which must call `.release()` when done.
     /// https://developer.mozilla.org/en-US/docs/Web/API/DataTransferItem/getAsString
     pub fn getAsStringOwned(
         self: Item,
         comptime Context: type,
         ctx: *Context,
-        comptime on_string: *const fn (*Context, zjb.Handle) void,
+        comptime on_string: *const fn (*Context, webapi.Handle) void,
     ) void {
         std.debug.assert(!self.handle.isNull());
         std.debug.assert(@backingInt(self.handle) != 0);
@@ -135,12 +135,12 @@ pub const Item = struct {
 /// Typed view/iterator over `DataTransferItemList` (`dataTransfer.items`).
 /// https://developer.mozilla.org/en-US/docs/Web/API/DataTransferItemList
 pub const ItemList = struct {
-    handle: zjb.Handle,
+    handle: webapi.Handle,
     pos: usize = 0,
     pub const @"null": ItemList = .{ .handle = .null };
 
     /// Wraps a non-null JS `DataTransferItemList` handle.
-    pub fn fromHandle(handle: zjb.Handle) ItemList {
+    pub fn fromHandle(handle: webapi.Handle) ItemList {
         std.debug.assert(!handle.isNull());
         std.debug.assert(@backingInt(handle) != 0);
         return .{ .handle = handle };
@@ -168,7 +168,7 @@ pub const ItemList = struct {
         if (idx >= self.len()) return null;
         const item_h = self.handle.indexGet(
             @as(i32, @intCast(idx)),
-            zjb.Handle,
+            webapi.Handle,
         );
         if (item_h.isNull()) {
             item_h.release();
@@ -191,7 +191,7 @@ pub const ItemList = struct {
     pub fn addFile(self: ItemList, file: File) ?Item {
         std.debug.assert(!self.handle.isNull());
         std.debug.assert(!file.isNull());
-        const item_h = self.handle.call("add", .{file.handle}, zjb.Handle);
+        const item_h = self.handle.call("add", .{file.handle}, webapi.Handle);
         if (item_h.isNull()) {
             item_h.release();
             return null;
@@ -216,7 +216,7 @@ pub const ItemList = struct {
         const item_h = self.handle.call(
             "add",
             .{ data_s, type_s },
-            zjb.Handle,
+            webapi.Handle,
         );
         if (item_h.isNull()) {
             item_h.release();
@@ -244,7 +244,7 @@ pub const ItemList = struct {
 /// Returns `true` if the `DataTransfer` constructor is available in the global
 /// scope.
 pub fn isSupported() bool {
-    const cls = zjb.ConstHandle.global.get("DataTransfer", zjb.Handle);
+    const cls = zjb.ConstHandle.global.get("DataTransfer", webapi.Handle);
     defer cls.release();
     return !cls.isNull();
 }
@@ -257,7 +257,7 @@ pub fn init() DataTransfer {
 }
 
 /// Wraps a non-null JS `DataTransfer` handle.
-pub fn fromHandle(handle: zjb.Handle) DataTransfer {
+pub fn fromHandle(handle: webapi.Handle) DataTransfer {
     std.debug.assert(!handle.isNull());
     std.debug.assert(@backingInt(handle) != 0);
     return .{ .handle = handle };
@@ -278,7 +278,7 @@ pub fn release(self: DataTransfer) void {
 pub fn files(self: DataTransfer) File.List {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(@backingInt(self.handle) != 0);
-    const list_h = self.handle.get("files", zjb.Handle);
+    const list_h = self.handle.get("files", webapi.Handle);
     if (list_h.isNull()) {
         list_h.release();
         return .null;
@@ -292,7 +292,7 @@ pub fn files(self: DataTransfer) File.List {
 pub fn items(self: DataTransfer) ItemList {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(@backingInt(self.handle) != 0);
-    const list_h = self.handle.get("items", zjb.Handle);
+    const list_h = self.handle.get("items", webapi.Handle);
     if (list_h.isNull()) {
         list_h.release();
         return .null;
@@ -352,7 +352,7 @@ pub fn getDataAlloc(
     std.debug.assert(format.len > 0);
     const fmt_h = zjb.string(format);
     defer fmt_h.release();
-    const text_h = self.handle.call("getData", .{fmt_h}, zjb.Handle);
+    const text_h = self.handle.call("getData", .{fmt_h}, webapi.Handle);
     if (text_h.isNull()) {
         text_h.release();
         return null;
@@ -392,16 +392,16 @@ pub fn clearData(self: DataTransfer, format: ?[]const u8) void {
 
 /// Returns an owned JS handle to `dataTransfer.types` (`ReadonlyArray<string>`).
 /// https://developer.mozilla.org/en-US/docs/Web/API/DataTransfer/types
-pub fn types(self: DataTransfer) zjb.Handle {
+pub fn types(self: DataTransfer) webapi.Handle {
     std.debug.assert(!self.handle.isNull());
-    return self.handle.get("types", zjb.Handle);
+    return self.handle.get("types", webapi.Handle);
 }
 
 // Private helpers
-fn readStringProp(h: zjb.Handle, comptime prop: []const u8, buf: []u8) []u8 {
+fn readStringProp(h: webapi.Handle, comptime prop: []const u8, buf: []u8) []u8 {
     std.debug.assert(!h.isNull());
     std.debug.assert(buf.len > 0);
-    const val_h = h.get(prop, zjb.Handle);
+    const val_h = h.get(prop, webapi.Handle);
     defer val_h.release();
     if (val_h.isNull()) return "";
     return webapi.String.readHandle(val_h, buf);

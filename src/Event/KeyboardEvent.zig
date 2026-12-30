@@ -13,12 +13,12 @@ const KeyboardEvent = @This();
 const zjb = webapi.zjb;
 
 // File-level struct members
-handle: zjb.Handle,
+handle: webapi.Handle,
 pub const @"null": KeyboardEvent = .{ .handle = .null };
 
 // Public functions
 /// Wraps a non-null JS KeyboardEvent handle.
-pub fn fromHandle(handle: zjb.Handle) KeyboardEvent {
+pub fn fromHandle(handle: webapi.Handle) KeyboardEvent {
     std.debug.assert(!handle.isNull());
     std.debug.assert(@backingInt(handle) != 0);
     return .{ .handle = handle };
@@ -63,7 +63,7 @@ pub fn stopPropagation(self: KeyboardEvent) void {
 pub fn key(self: KeyboardEvent, buf: []u8) []u8 {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(buf.len > 0);
-    const key_h = self.handle.get("key", zjb.Handle);
+    const key_h = self.handle.get("key", webapi.Handle);
     defer key_h.release();
     return webapi.String.readHandle(key_h, buf);
 }
@@ -73,7 +73,7 @@ pub fn key(self: KeyboardEvent, buf: []u8) []u8 {
 pub fn code(self: KeyboardEvent, buf: []u8) []u8 {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(buf.len > 0);
-    const code_h = self.handle.get("code", zjb.Handle);
+    const code_h = self.handle.get("code", webapi.Handle);
     defer code_h.release();
     return webapi.String.readHandle(code_h, buf);
 }

@@ -14,12 +14,12 @@ const ClipboardEvent = @This();
 const zjb = webapi.zjb;
 
 // File-level struct members
-handle: zjb.Handle,
+handle: webapi.Handle,
 pub const @"null": ClipboardEvent = .{ .handle = .null };
 
 // Public functions
 /// Wraps a non-null JS ClipboardEvent handle.
-pub fn fromHandle(handle: zjb.Handle) ClipboardEvent {
+pub fn fromHandle(handle: webapi.Handle) ClipboardEvent {
     std.debug.assert(!handle.isNull());
     std.debug.assert(@backingInt(handle) != 0);
     return .{ .handle = handle };
@@ -64,7 +64,7 @@ pub fn stopPropagation(self: ClipboardEvent) void {
 pub fn clipboardData(self: ClipboardEvent) DataTransfer {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(@backingInt(self.handle) != 0);
-    const data_h = self.handle.get("clipboardData", zjb.Handle);
+    const data_h = self.handle.get("clipboardData", webapi.Handle);
     if (data_h.isNull()) {
         data_h.release();
         return .null;

@@ -13,12 +13,12 @@ const Event = webapi.Event;
 const zjb = webapi.zjb;
 
 // File-level struct members
-handle: zjb.Handle,
+handle: webapi.Handle,
 pub const @"null": AudioBufferSourceNode = .{ .handle = .null };
 
 // Public functions
 /// Wraps a non-null JS `AudioBufferSourceNode` handle.
-pub fn fromHandle(handle: zjb.Handle) AudioBufferSourceNode {
+pub fn fromHandle(handle: webapi.Handle) AudioBufferSourceNode {
     std.debug.assert(!handle.isNull());
     std.debug.assert(@backingInt(handle) != 0);
     return .{ .handle = handle };

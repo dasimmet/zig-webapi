@@ -11,13 +11,13 @@ const MessageChannel = @This();
 const zjb = webapi.zjb;
 
 // File-level struct members
-handle: zjb.Handle,
+handle: webapi.Handle,
 pub const @"null": MessageChannel = .{ .handle = .null };
 
 // Public functions
 /// Returns true if `MessageChannel` is available in the current global scope.
 pub fn isSupported() bool {
-    const cls = zjb.ConstHandle.global.get("MessageChannel", zjb.Handle);
+    const cls = zjb.ConstHandle.global.get("MessageChannel", webapi.Handle);
     defer cls.release();
     return !cls.isNull();
 }
@@ -30,7 +30,7 @@ pub fn init() MessageChannel {
 }
 
 /// Wraps a non-null JS MessageChannel handle.
-pub fn fromHandle(handle: zjb.Handle) MessageChannel {
+pub fn fromHandle(handle: webapi.Handle) MessageChannel {
     std.debug.assert(!handle.isNull());
     std.debug.assert(@backingInt(handle) != 0);
     return .{ .handle = handle };
@@ -51,7 +51,7 @@ pub fn release(self: MessageChannel) void {
 pub fn port1(self: MessageChannel) MessagePort {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(@backingInt(self.handle) != 0);
-    return MessagePort.fromHandle(self.handle.get("port1", zjb.Handle));
+    return MessagePort.fromHandle(self.handle.get("port1", webapi.Handle));
 }
 
 /// Returns an owned handle to the second `MessagePort` of the channel.
@@ -59,5 +59,5 @@ pub fn port1(self: MessageChannel) MessagePort {
 pub fn port2(self: MessageChannel) MessagePort {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(@backingInt(self.handle) != 0);
-    return MessagePort.fromHandle(self.handle.get("port2", zjb.Handle));
+    return MessagePort.fromHandle(self.handle.get("port2", webapi.Handle));
 }

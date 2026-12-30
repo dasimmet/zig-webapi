@@ -1,133 +1,148 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="color-scheme" content="dark light">
-  <meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)">
-  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
-  <meta name="robots" content="index, follow">
-  <meta name="author" content="Tobias Simetsreiter">
-  <meta name="description" content="zig-webapi (webapi) provides type-safe handle-based access to JavaScript from Zig WebAssembly cores, covering DOM, WebGL2, WebRTC, Fetch, IndexedDB, Web Workers, Web Audio, and WASI Snapshot Preview 1.">
-  <meta name="keywords" content="zig webapi, zig-webapi, Zig WebAssembly, type-safe handle-based JavaScript access, Zig DOM bindings, Zig WebGL, Zig WebRTC, Zig WASI, wasm32-freestanding, wasm64-freestanding, zig-javascript-bridge">
-  <title>zig-webapi (webapi) — Type-Safe Handle-Based JavaScript Access for Zig WebAssembly Cores</title>
-  <link rel="canonical" href="https://dasimmet.github.io/zig-webapi/">
-  <link rel="icon" type="image/svg+xml" href="favicon.svg">
-  <meta property="og:type" content="website">
-  <meta property="og:site_name" content="zig-webapi">
-  <meta property="og:locale" content="en_US">
-  <meta property="og:url" content="https://dasimmet.github.io/zig-webapi/">
-  <meta property="og:title" content="zig-webapi — Type-Safe Handle-Based JavaScript Access for Zig WebAssembly Cores">
-  <meta property="og:description" content="Type-safe handle-based access to JavaScript from Zig WebAssembly cores: wrappers for DOM, WebGL2, WebRTC, Fetch, IndexedDB, Workers, Audio, and WASI Preview 1 with zero-global callbacks and host leak-checked mocks.">
-  <meta property="og:image" content="https://dasimmet.github.io/zig-webapi/og-image.png">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="zig-webapi — Type-safe handle-based JavaScript access for Zig WebAssembly cores">
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="zig-webapi — Type-Safe Handle-Based JavaScript Access for Zig WebAssembly Cores">
-  <meta name="twitter:description" content="Type-safe handle-based access to JavaScript from Zig 0.17.1 WebAssembly cores: DOM, WebGL2, WebRTC, IndexedDB, Fetch, Workers, and WASI with host unit-test mocks.">
-  <meta name="twitter:image" content="https://dasimmet.github.io/zig-webapi/og-image.png">
-  <link rel="stylesheet" href="style.css">
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "SoftwareSourceCode",
-    "name": "zig-webapi",
-    "alternateName": "webapi",
-    "url": "https://dasimmet.github.io/zig-webapi/",
-    "codeRepository": "https://github.com/dasimmet/zig-webapi",
-    "programmingLanguage": "Zig",
-    "runtimePlatform": "WebAssembly (wasm32-freestanding, wasm64-freestanding)",
-    "license": "https://opensource.org/licenses/MIT",
-    "author": {
-      "@type": "Person",
-      "name": "Tobias Simetsreiter"
-    },
-    "description": "Type-safe handle-based access to JavaScript from Zig WebAssembly cores: browser and WASI API wrappers around zig-javascript-bridge (zjb) with zero-global context-bound callbacks and host-side leak-checked mocks."
-  }
-  </script>
-</head>
-<body>
-  <header class="hero">
-    <div class="container">
-      <p class="eyebrow">Zig 0.17.1 &middot; WebAssembly &middot; WASI</p>
-      <h1>webapi</h1>
-      <p class="lead">
-        Type-safe handle-based access to JavaScript from Zig WebAssembly cores. Built on
-        <a href="https://github.com/scottredig/zig-javascript-bridge" rel="noopener noreferrer">zig-javascript-bridge</a>
-        (<code>zjb</code>), <code>webapi</code> maps JS objects to integer handles and wraps them in
-        browser and WASI APIs with zero-global callbacks and host-side leak-checked mocks.
-      </p>
-      <nav class="actions" aria-label="Primary actions">
-        <a class="btn primary" href="./docs/">API Documentation</a>
-        <a class="btn secondary" href="./example/">Live Interactive Example</a>
-        <a class="btn secondary" href="https://github.com/dasimmet/zig-webapi" rel="noopener noreferrer">GitHub Repository</a>
-      </nav>
-    </div>
-  </header>
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1.0">
+		<meta name="color-scheme" content="dark light">
+		<meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)">
+		<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+		<meta name="robots" content="index, follow">
+		<meta name="author" content="Tobias Simetsreiter">
+		<meta name="description" content="zig-webapi (webapi) provides type-safe handle-based access to JavaScript from Zig WebAssembly cores, covering DOM, WebGL2, WebRTC, Fetch, IndexedDB, Web Workers, Web Audio, and WASI Snapshot Preview 1.">
+		<meta name="keywords" content="zig webapi, zig-webapi, Zig WebAssembly, type-safe handle-based JavaScript access, Zig DOM bindings, Zig WebGL, Zig WebRTC, Zig WASI, wasm32-freestanding, wasm64-freestanding, zig-javascript-bridge">
+		<title>zig-webapi (webapi) — Type-Safe Handle-Based JavaScript Access for Zig WebAssembly Cores</title>
+		<link rel="canonical" href="https://dasimmet.github.io/zig-webapi/">
+		<link rel="icon" type="image/svg+xml" href="favicon.svg">
+		<meta property="og:type" content="website">
+		<meta property="og:site_name" content="zig-webapi">
+		<meta property="og:locale" content="en_US">
+		<meta property="og:url" content="https://dasimmet.github.io/zig-webapi/">
+		<meta property="og:title" content="zig-webapi — Type-Safe Handle-Based JavaScript Access for Zig WebAssembly Cores">
+		<meta property="og:description" content="Type-safe handle-based access to JavaScript from Zig WebAssembly cores: wrappers for DOM, WebGL2, WebRTC, Fetch, IndexedDB, Workers, Audio, and WASI Preview 1 with zero-global callbacks and host leak-checked mocks.">
+		<meta property="og:image" content="https://dasimmet.github.io/zig-webapi/og-image.png">
+		<meta property="og:image:width" content="1200">
+		<meta property="og:image:height" content="630">
+		<meta property="og:image:alt" content="zig-webapi — Type-safe handle-based JavaScript access for Zig WebAssembly cores">
+		<meta name="twitter:card" content="summary_large_image">
+		<meta name="twitter:title" content="zig-webapi — Type-Safe Handle-Based JavaScript Access for Zig WebAssembly Cores">
+		<meta name="twitter:description" content="Type-safe handle-based access to JavaScript from Zig 0.17.1 WebAssembly cores: DOM, WebGL2, WebRTC, IndexedDB, Fetch, Workers, and WASI with host unit-test mocks.">
+		<meta name="twitter:image" content="https://dasimmet.github.io/zig-webapi/og-image.png">
+		<link rel="stylesheet" href="style.css">
+		<script type="application/ld+json">
+			{
+				"@context": "https://schema.org",
+				"@type": "SoftwareSourceCode",
+				"name": "zig-webapi",
+				"alternateName": "webapi",
+				"url": "https://dasimmet.github.io/zig-webapi/",
+				"codeRepository": "https://github.com/dasimmet/zig-webapi",
+				"programmingLanguage": "Zig",
+				"runtimePlatform": "WebAssembly (wasm32-freestanding, wasm64-freestanding)",
+				"license": "https://opensource.org/licenses/MIT",
+				"author": {
+					"@type": "Person",
+					"name": "Tobias Simetsreiter"
+				},
+				"description": "Type-safe handle-based access to JavaScript from Zig WebAssembly cores: browser and WASI API wrappers around zig-javascript-bridge (zjb) with zero-global context-bound callbacks and host-side leak-checked mocks."
+			}
+		</script>
+	</head>
+	<body>
+		<header class="hero">
+			<div class="container">
+				<p class="eyebrow">Zig 0.17.1 &middot; WebAssembly &middot; WASI</p>
+				<h1>webapi</h1>
+				<p class="lead">
+					Type-safe handle-based access to JavaScript from Zig WebAssembly cores. Built on
+					<a href="https://github.com/scottredig/zig-javascript-bridge" rel="noopener noreferrer">zig-javascript-bridge</a>
+					(<code>zjb</code>), <code>webapi</code>
+					maps JS objects to integer handles and wraps them in
+					browser and WASI APIs with zero-global callbacks and host-side leak-checked mocks.
+				</p>
+				<nav class="actions" aria-label="Primary actions">
+					<a class="btn primary" href="./docs/">API Documentation</a>
+					<a class="btn secondary" href="./example/">Live Interactive Example</a>
+					<a class="btn secondary" href="https://github.com/dasimmet/zig-webapi" rel="noopener noreferrer">GitHub Repository</a>
+				</nav>
+			</div>
+		</header>
 
-  <main class="container">
-    <section class="panel" aria-label="Type-safe handle-based JavaScript access">
-      <h2>Type-Safe Handle-Based JavaScript Access</h2>
-      <p>
-        Zig WebAssembly cores cannot store JavaScript object references directly in linear memory.
-        Instead, JavaScript values live in JS-side handle tables managed by the generated <code>Zjb</code> bridge,
-        and Zig code operates on them through lightweight integer handles:
-      </p>
-      <ul class="bullet-list">
-        <li>
-          <strong>Dynamic handles (<code>zjb.Handle</code>)</strong>: Positive integer IDs stored in <code>Zjb._handles</code> for objects returned by constructors, DOM queries, promises, and API calls. Release them with <code>.release()</code> when finished so IDs are recycled in O(1) without leaking JS references.
-        </li>
-        <li>
-          <strong>Constant handles (<code>zjb.ConstHandle</code>)</strong>: Negative integer IDs stored in <code>Zjb._consthandles</code> for memoized globals (<code>window</code>, <code>document</code>), interned property names (<code>zjb.constString</code>), and callback dispatchers—never needing release.
-        </li>
-        <li>
-          <strong>Typed Zig wrappers &amp; leak-checked mocks</strong>: Wrapper structs (<code>dom.Element</code>, <code>Promise.Typed(T)</code>, <code>WebGL</code>, etc.) enforce types at compile time over <code>zjb.Handle</code>, and <code>zig build test</code> verifies handle lifecycles on the host using an in-memory <code>zjb</code> mock.
-        </li>
-      </ul>
-    </section>
+		<main class="container">
+			<section class="panel" aria-label="Type-safe handle-based JavaScript access">
+				<h2>Type-Safe Handle-Based JavaScript Access</h2>
+				<p>
+					Zig WebAssembly cores cannot store JavaScript object references directly in linear memory.
+					Instead, JavaScript values live in JS-side handle tables managed by the generated <code>Zjb</code>
+					bridge,
+					and Zig code operates on them through lightweight integer handles:
+				</p>
+				<ul class="bullet-list">
+					<li>
+						<strong>Dynamic handles (<code>webapi.Handle</code>)</strong>: Positive integer IDs stored in <code>Zjb._handles</code>
+						for objects returned by constructors, DOM queries, promises, and API calls. Release them with <code>.release()</code>
+						when finished so IDs are recycled in O(1) without leaking JS references.
+					</li>
+					<li>
+						<strong>Constant handles (<code>zjb.ConstHandle</code>)</strong>: Negative integer IDs stored in <code>Zjb._consthandles</code>
+						for memoized globals (<code>window</code>, <code>document</code>), interned property names (<code>zjb.constString</code>), and callback dispatchers—never needing release.
+					</li>
+					<li>
+						<strong>Typed Zig wrappers &amp; leak-checked mocks</strong>: Wrapper structs (<code>dom.Element</code>, <code>Promise.Typed(T)</code>, <code>WebGL</code>, etc.) enforce types at compile time over <code>webapi.Handle</code>, and <code>zig build test</code>
+						verifies handle lifecycles on the host using an in-memory <code>zjb</code>
+						mock.
+					</li>
+				</ul>
+			</section>
 
-    <section class="grid" aria-label="Core capabilities">
-      <article class="card">
-        <h2>DOM &amp; Typed Events</h2>
-        <p>
-          Safe wrappers for <code>Document</code>, <code>Window</code>, <code>Element</code>,
-          <code>CSSStyleDeclaration</code>, <code>Location</code>, <code>History</code>,
-          <code>Clipboard</code>, and compile-time typed events via
-          <code>Event.EventFor(name)</code>.
-        </p>
-      </article>
-      <article class="card">
-        <h2>Zero-Global Callbacks</h2>
-        <p>
-          Bind DOM listeners, animation frames, timers, and <code>Promise</code>
-          continuations directly to Zig struct pointers via <code>boundFunction</code>
-          and <code>boundEventListenerTyped</code> without global singletons.
-        </p>
-      </article>
-      <article class="card">
-        <h2>Graphics, Fetch &amp; Storage</h2>
-        <p>
-          Includes typed <code>WebGL</code> / WebGL2 &amp; <code>WebGPU</code> bindings, <code>Fetch</code> &amp;
-          <code>Promise.Typed(T)</code>, browser file downloads (<code>download.bytes</code>),
-          and WASM-heap-safe <code>IndexedDb</code> wrappers.
-        </p>
-      </article>
-      <article class="card">
-        <h2>Networking &amp; WASI</h2>
-        <p>
-          Provides <code>WebRTC</code>, <code>WebSocket</code>, <code>BroadcastChannel</code>,
-          <code>WebAssembly</code> / JSPI helpers, and a pure-Zig WASI Snapshot Preview 1
-          runtime with in-memory, tar, and IndexedDB filesystems.
-        </p>
-      </article>
-    </section>
+			<section class="grid" aria-label="Core capabilities">
+				<article class="card">
+					<h2>DOM &amp; Typed Events</h2>
+					<p>
+						Safe wrappers for <code>Document</code>, <code>Window</code>, <code>Element</code>,
+						<code>CSSStyleDeclaration</code>, <code>Location</code>, <code>History</code>,
+						<code>Clipboard</code>, and compile-time typed events via
+						<code>Event.EventFor(name)</code>.
+					</p>
+				</article>
+				<article class="card">
+					<h2>Zero-Global Callbacks</h2>
+					<p>
+						Bind DOM listeners, animation frames, timers, and <code>Promise</code>
+						continuations directly to Zig struct pointers via <code>boundFunction</code>
+						and <code>boundEventListenerTyped</code>
+						without global singletons.
+					</p>
+				</article>
+				<article class="card">
+					<h2>Graphics, Fetch &amp; Storage</h2>
+					<p>
+						Includes typed <code>WebGL</code>
+						/ WebGL2 &amp; <code>WebGPU</code>
+						bindings, <code>Fetch</code>&amp;
+						<code>Promise.Typed(T)</code>, browser file downloads (<code>download.bytes</code>),
+						and WASM-heap-safe <code>IndexedDb</code>
+						wrappers.
+					</p>
+				</article>
+				<article class="card">
+					<h2>Networking &amp; WASI</h2>
+					<p>
+						Provides <code>WebRTC</code>, <code>WebSocket</code>, <code>BroadcastChannel</code>,
+						<code>WebAssembly</code>
+						/ JSPI helpers, and a pure-Zig WASI Snapshot Preview 1
+						runtime with in-memory, tar, and IndexedDB filesystems.
+					</p>
+				</article>
+			</section>
 
-    <div class="panels-grid">
-      <section class="panel">
-        <h2>Quick Start</h2>
-        <p>Add <code>webapi</code> to your <code>build.zig.zon</code>, wire the module and <code>bindgen</code> in <code>build.zig</code>, and build for <code>wasm32-freestanding</code> or <code>wasm64-freestanding</code>:</p>
-<pre><code>const webapi_pkg = @import("webapi");
+			<div class="panels-grid">
+				<section class="panel">
+					<h2>Quick Start</h2>
+					<p>Add <code>webapi</code>
+						to your <code>build.zig.zon</code>, wire the module and <code>bindgen</code>
+						in <code>build.zig</code>, and build for <code>wasm32-freestanding</code>
+						or <code>wasm64-freestanding</code>:</p>
+					<pre><code>const webapi_pkg = @import("webapi");
 
 const webapi_mod = b.dependency("webapi", .{}).module("webapi");
 exe.root_module.addImport("webapi", webapi_mod);
@@ -139,11 +154,11 @@ const zjb_bindings = webapi_pkg.bindgen(b, .{
     .module_style = .es6,
     .minify = optimize != .debug,
 });</code></pre>
-      </section>
+				</section>
 
-      <section class="panel">
-        <h2>Local Commands</h2>
-<pre><code># Run host-side unit tests (with handle-leak detection)
+				<section class="panel">
+					<h2>Local Commands</h2>
+					<pre><code># Run host-side unit tests (with handle-leak detection)
 zig build test
 
 # Check Zig source formatting
@@ -151,35 +166,37 @@ zig build fmt -Dfmtcheck=true
 
 # Emit API documentation, landing page, and example into zig-out/www/
 zig build docs</code></pre>
-      </section>
-    </div>
+				</section>
+			</div>
 
-    <section class="panel" aria-label="Supported Web APIs and Showcase">
-      <h2>Supported Web &amp; WASI Modules</h2>
-      <p>
-        Explore full signatures in the <a href="./docs/">generated API reference</a> or try live bindings in the
-        <a href="./example/">interactive demo</a>: <code>dom</code>, <code>Event</code>, <code>Promise</code>,
-        <code>Array</code>, <code>Object</code>, <code>String</code>, <code>RegExp</code>, <code>Uint8Array</code>,
-        <code>Date</code>, <code>js</code>, <code>codec</code>, <code>WebGL</code>, <code>WebGPU</code>,
-        <code>CanvasRenderingContext2D</code>, <code>Fetch</code>, <code>WebDAV</code>,
-        <code>IndexedDb</code>, <code>WebRTC</code>, <code>WebSocket</code>, <code>BroadcastChannel</code>,
-        <code>Crypto</code>, <code>Blob</code>, <code>File</code>, <code>Image</code>,
-        <code>MediaStream</code>, <code>URL</code>, <code>WebAudio</code>, <code>Worker</code>,
-        <code>CompressionStream</code>, <code>DecompressionStream</code>, <code>WebAssembly</code>, and <code>Wasi</code>.
-        Built with <code>zig-webapi</code>: <a href="https://dasimmet.codeberg.page/tabletop/" rel="noopener noreferrer">Tabletop 3D Virtual Physics Sandbox</a>.
-      </p>
-    </section>
-  </main>
+			<section class="panel" aria-label="Supported Web APIs and Showcase">
+				<h2>Supported Web &amp; WASI Modules</h2>
+				<p>
+					Explore full signatures in the <a href="./docs/">generated API reference</a>
+					or try live bindings in the
+					<a href="./example/">interactive demo</a>: <code>dom</code>, <code>Event</code>, <code>Promise</code>,
+					<code>Array</code>, <code>Object</code>, <code>String</code>, <code>RegExp</code>, <code>JSON</code>,
+					<code>Map</code>, <code>Set</code>, <code>Math</code>, <code>Proxy</code>, <code>TypedArray</code>,
+					<code>Uint8Array</code>, <code>Date</code>, <code>js</code>, <code>codec</code>, <code>WebGL</code>,
+					<code>WebGPU</code>, <code>CanvasRenderingContext2D</code>, <code>Fetch</code>, <code>WebDAV</code>,
+					<code>IndexedDb</code>, <code>WebRTC</code>, <code>WebSocket</code>, <code>BroadcastChannel</code>,
+					<code>Crypto</code>, <code>Blob</code>, <code>File</code>, <code>Image</code>,
+					<code>MediaStream</code>, <code>URL</code>, <code>WebAudio</code>, <code>Worker</code>,
+					<code>CompressionStream</code>, <code>DecompressionStream</code>, <code>WebAssembly</code>, and <code>Wasi</code>.
+					Built with <code>zig-webapi</code>: <a href="https://dasimmet.codeberg.page/tabletop/" rel="noopener noreferrer">Tabletop 3D Virtual Physics Sandbox</a>.
+				</p>
+			</section>
+		</main>
 
-  <footer class="footer container">
-    <p>
-      Built with Zig 0.17.1 &middot;
-      <a href="https://github.com/dasimmet/zig-webapi" rel="noopener noreferrer">GitHub</a> &middot;
-      <a href="./docs/">API Docs</a> &middot;
-      <a href="./example/">Live Example</a> &middot;
-      <a href="https://dasimmet.codeberg.page/tabletop/" rel="noopener noreferrer">Tabletop 3D</a> &middot;
-      <a href="https://github.com/scottredig/zig-javascript-bridge" rel="noopener noreferrer">zig-javascript-bridge</a>
-    </p>
-  </footer>
-</body>
+		<footer class="footer container">
+			<p>
+				Built with Zig 0.17.1 &middot;
+				<a href="https://github.com/dasimmet/zig-webapi" rel="noopener noreferrer">GitHub</a>&middot;
+				<a href="./docs/">API Docs</a>&middot;
+				<a href="./example/">Live Example</a>&middot;
+				<a href="https://dasimmet.codeberg.page/tabletop/" rel="noopener noreferrer">Tabletop 3D</a>&middot;
+				<a href="https://github.com/scottredig/zig-javascript-bridge" rel="noopener noreferrer">zig-javascript-bridge</a>
+			</p>
+		</footer>
+	</body>
 </html>

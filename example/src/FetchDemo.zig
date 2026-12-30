@@ -54,13 +54,13 @@ fn onFetchResponse(self: *FetchDemo, resp: Fetch.Response) void {
     text_p.thenFn(FetchDemo, self, onFetchText, onFetchError);
 }
 
-fn onFetchText(_: *FetchDemo, text_h: zjb.Handle) void {
+fn onFetchText(_: *FetchDemo, text_h: webapi.Handle) void {
     var buf: [4096]u8 = undefined;
     const body = webapi.String.readHandle(text_h, &buf);
     dom.document().setElemText("fetch-output", body);
 }
 
-fn onFetchError(_: *FetchDemo, err_h: zjb.Handle) void {
+fn onFetchError(_: *FetchDemo, err_h: webapi.Handle) void {
     webapi.console.@"error"("Fetch failed:", .{err_h});
     dom.document().setElemText("fetch-output", "Fetch failed (see console).");
 }

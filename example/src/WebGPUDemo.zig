@@ -27,7 +27,7 @@ vertex_buf: WebGPU.Buffer = .null,
 uniform_buf: WebGPU.Buffer = .null,
 compute_pipeline: WebGPU.ComputePipeline = .null,
 staging_buf: WebGPU.Buffer = .null,
-frame_cb: zjb.Handle = .null,
+frame_cb: webapi.Handle = .null,
 preferred_format: WebGPU.TextureFormat = .bgra8unorm,
 ready: bool = false,
 animating: bool = false,
@@ -246,7 +246,7 @@ fn initComputePipeline(self: *WebGPUDemo) void {
     });
 }
 
-fn onFrame(self: *WebGPUDemo, _: zjb.Handle) void {
+fn onFrame(self: *WebGPUDemo, _: webapi.Handle) void {
     if (!self.ready) return;
 
     const perf = dom.window().performance();
@@ -405,7 +405,7 @@ fn onUncapturedError(_: *WebGPUDemo, ev: Event.GPUUncapturedErrorEvent) void {
     dom.document().setElemText("webgpu-output", full);
 }
 
-fn onError(self: *WebGPUDemo, err_h: zjb.Handle) void {
+fn onError(self: *WebGPUDemo, err_h: webapi.Handle) void {
     self.compute_pending = false;
     if (!self.staging_buf.isNull()) {
         self.staging_buf.destroy();
@@ -413,7 +413,7 @@ fn onError(self: *WebGPUDemo, err_h: zjb.Handle) void {
         self.staging_buf = .null;
     }
     var buf: [256]u8 = undefined;
-    const msg_h = err_h.get("message", zjb.Handle);
+    const msg_h = err_h.get("message", webapi.Handle);
     defer msg_h.release();
     const err_msg = if (!msg_h.isNull())
         webapi.String.readHandle(msg_h, &buf)

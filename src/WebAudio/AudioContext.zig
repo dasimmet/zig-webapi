@@ -19,7 +19,7 @@ const Promise = webapi.Promise;
 const zjb = webapi.zjb;
 
 // File-level struct members
-handle: zjb.Handle,
+handle: webapi.Handle,
 pub const @"null": AudioContext = .{ .handle = .null };
 
 // init
@@ -33,13 +33,13 @@ pub fn init() AudioContext {
 // Public functions
 /// Returns `true` if `AudioContext` is available in the current global scope.
 pub fn isSupported() bool {
-    const cls = zjb.ConstHandle.global.get("AudioContext", zjb.Handle);
+    const cls = zjb.ConstHandle.global.get("AudioContext", webapi.Handle);
     defer cls.release();
     return !cls.isNull();
 }
 
 /// Wraps a non-null JS `AudioContext` handle.
-pub fn fromHandle(handle: zjb.Handle) AudioContext {
+pub fn fromHandle(handle: webapi.Handle) AudioContext {
     std.debug.assert(!handle.isNull());
     std.debug.assert(@backingInt(handle) != 0);
     return .{ .handle = handle };
@@ -59,7 +59,7 @@ pub fn release(self: AudioContext) void {
 /// https://developer.mozilla.org/en-US/docs/Web/API/BaseAudioContext/state
 pub fn state(self: AudioContext) ContextState {
     std.debug.assert(!self.handle.isNull());
-    const s_h = self.handle.get("state", zjb.Handle);
+    const s_h = self.handle.get("state", webapi.Handle);
     defer s_h.release();
     var buf: [32]u8 = undefined;
     return std.meta.stringToEnum(
@@ -73,7 +73,7 @@ pub fn state(self: AudioContext) ContextState {
 /// https://developer.mozilla.org/en-US/docs/Web/API/AudioContext/resume
 pub fn @"resume"(self: AudioContext) Promise.Typed(void) {
     std.debug.assert(!self.handle.isNull());
-    return .fromHandle(self.handle.call("resume", .{}, zjb.Handle));
+    return .fromHandle(self.handle.call("resume", .{}, webapi.Handle));
 }
 
 /// Suspends progression of time in the `AudioContext`, releasing audio hardware access.
@@ -81,7 +81,7 @@ pub fn @"resume"(self: AudioContext) Promise.Typed(void) {
 /// https://developer.mozilla.org/en-US/docs/Web/API/AudioContext/suspend
 pub fn @"suspend"(self: AudioContext) Promise.Typed(void) {
     std.debug.assert(!self.handle.isNull());
-    return .fromHandle(self.handle.call("suspend", .{}, zjb.Handle));
+    return .fromHandle(self.handle.call("suspend", .{}, webapi.Handle));
 }
 
 /// Closes the `AudioContext`, releasing any system audio resources it uses.
@@ -89,7 +89,7 @@ pub fn @"suspend"(self: AudioContext) Promise.Typed(void) {
 /// https://developer.mozilla.org/en-US/docs/Web/API/AudioContext/close
 pub fn close(self: AudioContext) Promise.Typed(void) {
     std.debug.assert(!self.handle.isNull());
-    return .fromHandle(self.handle.call("close", .{}, zjb.Handle));
+    return .fromHandle(self.handle.call("close", .{}, webapi.Handle));
 }
 
 /// Returns the context sample rate in samples per second (Hz).
@@ -104,7 +104,7 @@ pub fn sampleRate(self: AudioContext) f32 {
 /// https://developer.mozilla.org/en-US/docs/Web/API/BaseAudioContext/destination
 pub fn destination(self: AudioContext) AudioDestinationNode {
     std.debug.assert(!self.handle.isNull());
-    const dest_h = self.handle.get("destination", zjb.Handle);
+    const dest_h = self.handle.get("destination", webapi.Handle);
     std.debug.assert(!dest_h.isNull());
     return AudioDestinationNode.fromHandle(dest_h);
 }
@@ -128,7 +128,7 @@ pub fn createBuffer(
             @as(i32, @intCast(length)),
             sample_rate,
         },
-        zjb.Handle,
+        webapi.Handle,
     ));
 }
 
@@ -137,7 +137,7 @@ pub fn createBuffer(
 pub fn createBufferSource(self: AudioContext) AudioBufferSourceNode {
     std.debug.assert(!self.handle.isNull());
     return AudioBufferSourceNode.fromHandle(
-        self.handle.call("createBufferSource", .{}, zjb.Handle),
+        self.handle.call("createBufferSource", .{}, webapi.Handle),
     );
 }
 
@@ -152,7 +152,7 @@ pub fn createMediaStreamSource(
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(!stream.isNull());
     return MediaStreamAudioSourceNode.fromHandle(
-        self.handle.call("createMediaStreamSource", .{stream.handle}, zjb.Handle),
+        self.handle.call("createMediaStreamSource", .{stream.handle}, webapi.Handle),
     );
 }
 
@@ -162,7 +162,7 @@ pub fn createMediaStreamSource(
 pub fn createAnalyser(self: AudioContext) AnalyserNode {
     std.debug.assert(!self.handle.isNull());
     return AnalyserNode.fromHandle(
-        self.handle.call("createAnalyser", .{}, zjb.Handle),
+        self.handle.call("createAnalyser", .{}, webapi.Handle),
     );
 }
 
@@ -171,10 +171,10 @@ pub fn createAnalyser(self: AudioContext) AnalyserNode {
 /// https://developer.mozilla.org/en-US/docs/Web/API/BaseAudioContext/decodeAudioData
 pub fn decodeAudioData(
     self: AudioContext,
-    array_buffer: zjb.Handle,
+    array_buffer: webapi.Handle,
 ) Promise.Typed(AudioBuffer) {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(!array_buffer.isNull());
-    const p = self.handle.call("decodeAudioData", .{array_buffer}, zjb.Handle);
+    const p = self.handle.call("decodeAudioData", .{array_buffer}, webapi.Handle);
     return .fromHandle(p);
 }

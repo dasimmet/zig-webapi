@@ -23,12 +23,12 @@ stderr: std.ArrayList(u8),
 exit_code: i32 = 0,
 
 instance: WebAssembly.Instance = .null,
-import_object: zjb.Handle = .null,
+import_object: webapi.Handle = .null,
 import_object_has_mounts: bool = false,
-last_suspending_promise: zjb.Handle = .null,
-start_run_fn: zjb.Handle = .null,
-start_exports_h: zjb.Handle = .null,
-start_resolve_h: zjb.Handle = .null,
+last_suspending_promise: webapi.Handle = .null,
+start_run_fn: webapi.Handle = .null,
+start_exports_h: webapi.Handle = .null,
+start_resolve_h: webapi.Handle = .null,
 start_propagate_errors: bool = true,
 
 /// Configuration options for initializing a WASI execution environment.
@@ -200,7 +200,7 @@ pub fn setInstance(self: *Wasi, instance: WebAssembly.Instance) void {
 }
 
 /// Generates the JS import object containing WASI host function bindings.
-pub fn getImportObject(self: *Wasi) zjb.Handle {
+pub fn getImportObject(self: *Wasi) webapi.Handle {
     const needs_jspi = self.fs.needsAsyncIdb() and WebAssembly.isJspiSupported();
     if (!self.import_object.isNull()) {
         if (needs_jspi != self.import_object_has_mounts) {
@@ -391,8 +391,8 @@ pub fn runWasmAsync(
     const ctx_ptr: JsPtrInt = @bitCast(@intFromPtr(ctx));
     const bound_exec = executor.call(
         "bind",
-        .{ zjb.Handle.null, ctx_ptr },
-        zjb.Handle,
+        .{ webapi.Handle.null, ctx_ptr },
+        webapi.Handle,
     );
     defer bound_exec.release();
 
@@ -423,8 +423,8 @@ pub fn callExport(
 
 const RunWasmContext = struct {
     wasi: *Wasi,
-    resolve_h: zjb.Handle = .null,
-    reject_h: zjb.Handle = .null,
+    resolve_h: webapi.Handle = .null,
+    reject_h: webapi.Handle = .null,
 
     fn deinit(self: *RunWasmContext) void {
         if (!self.resolve_h.isNull()) self.resolve_h.release();
@@ -438,7 +438,7 @@ const RunWasmContext = struct {
             const msg = zjb.constString(
                 "WebAssembly.instantiate missing instance",
             );
-            self.reject_h.call("call", .{ zjb.Handle.null, msg }, void);
+            self.reject_h.call("call", .{ webapi.Handle.null, msg }, void);
             self.deinit();
             return;
         }
@@ -448,7 +448,7 @@ const RunWasmContext = struct {
 
         const start_p = self.wasi.startPromise() catch {
             const msg = zjb.constString("Failed to start WASI instance");
-            self.reject_h.call("call", .{ zjb.Handle.null, msg }, void);
+            self.reject_h.call("call", .{ webapi.Handle.null, msg }, void);
             self.deinit();
             return;
         };
@@ -457,8 +457,8 @@ const RunWasmContext = struct {
         start_p.thenFn(RunWasmContext, self, onStarted, onStartError);
     }
 
-    fn onInstantiateError(self: *RunWasmContext, err_val: zjb.Handle) void {
-        self.reject_h.call("call", .{ zjb.Handle.null, err_val }, void);
+    fn onInstantiateError(self: *RunWasmContext, err_val: webapi.Handle) void {
+        self.reject_h.call("call", .{ webapi.Handle.null, err_val }, void);
         self.deinit();
     }
 
@@ -466,15 +466,15 @@ const RunWasmContext = struct {
         self.wasi.releaseLastSuspendingPromise();
         self.resolve_h.call(
             "call",
-            .{ zjb.Handle.null, self.wasi.exit_code },
+            .{ webapi.Handle.null, self.wasi.exit_code },
             void,
         );
         self.deinit();
     }
 
-    fn onStartError(self: *RunWasmContext, err_val: zjb.Handle) void {
+    fn onStartError(self: *RunWasmContext, err_val: webapi.Handle) void {
         self.wasi.releaseLastSuspendingPromise();
-        self.reject_h.call("call", .{ zjb.Handle.null, err_val }, void);
+        self.reject_h.call("call", .{ webapi.Handle.null, err_val }, void);
         self.deinit();
     }
 };
@@ -496,14 +496,14 @@ const AsyncIdbContext = struct {
     mount_point: *FileSystem.ActiveIndexedFsMountPoint,
     path: []u8,
     op: AsyncIdbOp,
-    req: zjb.Handle = .null,
-    resolve_h: zjb.Handle = .null,
-    reject_h: zjb.Handle = .null,
+    req: webapi.Handle = .null,
+    resolve_h: webapi.Handle = .null,
+    reject_h: webapi.Handle = .null,
 
     fn deinit(self: *AsyncIdbContext) void {
         if (!self.req.isNull()) {
-            self.req.set("onsuccess", zjb.Handle.null);
-            self.req.set("onerror", zjb.Handle.null);
+            self.req.set("onsuccess", webapi.Handle.null);
+            self.req.set("onerror", webapi.Handle.null);
             self.req.release();
         }
         if (!self.resolve_h.isNull()) self.resolve_h.release();
@@ -537,22 +537,22 @@ const AsyncIdbContext = struct {
         };
     }
 
-    fn finishWithResult(self: *AsyncIdbContext, result_h: zjb.Handle) void {
+    fn finishWithResult(self: *AsyncIdbContext, result_h: webapi.Handle) void {
         self.wasi.fs.applyIdbResult(self.mount_point, self.path, result_h);
         const errno = self.complete();
-        self.resolve_h.call("call", .{ zjb.Handle.null, errno }, void);
+        self.resolve_h.call("call", .{ webapi.Handle.null, errno }, void);
         self.deinit();
     }
 
-    fn onSuccess(self: *AsyncIdbContext, _: zjb.Handle) void {
+    fn onSuccess(self: *AsyncIdbContext, _: webapi.Handle) void {
         std.debug.assert(!self.req.isNull());
 
-        const result_h = self.req.get("result", zjb.Handle);
+        const result_h = self.req.get("result", webapi.Handle);
         defer if (!result_h.isNull()) result_h.release();
         self.finishWithResult(result_h);
     }
 
-    fn onError(self: *AsyncIdbContext, _: zjb.Handle) void {
+    fn onError(self: *AsyncIdbContext, _: webapi.Handle) void {
         std.debug.assert(!self.req.isNull());
 
         self.finishWithResult(.null);
@@ -569,18 +569,18 @@ fn bindMethod(
     self: *Wasi,
     comptime name: []const u8,
     comptime f: anytype,
-) zjb.Handle {
+) webapi.Handle {
     const ctx_ptr: JsPtrInt = @bitCast(@intFromPtr(self));
     return zjb.fnHandle(name, f).call(
         "bind",
-        .{ zjb.Handle.null, ctx_ptr },
-        zjb.Handle,
+        .{ webapi.Handle.null, ctx_ptr },
+        webapi.Handle,
     );
 }
 
 fn setBound(
     self: *Wasi,
-    obj: zjb.Handle,
+    obj: webapi.Handle,
     comptime name: []const u8,
     comptime f: anytype,
 ) void {
@@ -618,11 +618,11 @@ fn releaseLastSuspendingPromise(self: *Wasi) void {
     }
 }
 
-fn onStartFulfilled(self: *Wasi, _: zjb.Handle) void {
+fn onStartFulfilled(self: *Wasi, _: webapi.Handle) void {
     self.releaseStartHandles();
 }
 
-fn onStartRejected(self: *Wasi, err_val: zjb.Handle) void {
+fn onStartRejected(self: *Wasi, err_val: webapi.Handle) void {
     const propagate = self.start_propagate_errors;
     self.releaseStartHandles();
     if (!propagate) return;
@@ -655,7 +655,7 @@ fn startRawPromise(
     var exports_owned = true;
     errdefer if (exports_owned and !exports_h.isNull()) exports_h.release();
 
-    const start_fn = exports_h.get("_start", zjb.Handle);
+    const start_fn = exports_h.get("_start", webapi.Handle);
     if (start_fn.isNull()) {
         exports_owned = false;
         exports_h.release();
@@ -677,8 +677,8 @@ fn startRawPromise(
     const wasi_ptr: JsPtrInt = @bitCast(@intFromPtr(self));
     const bound_exec = executor.call(
         "bind",
-        .{ zjb.Handle.null, wasi_ptr },
-        zjb.Handle,
+        .{ webapi.Handle.null, wasi_ptr },
+        webapi.Handle,
     );
     defer bound_exec.release();
 
@@ -690,7 +690,7 @@ fn startRawPromise(
     const cb_err = webapi.boundFunction(Wasi, self, onStartRejected);
     defer cb_err.release();
 
-    const p_caught = p.call("then", .{ cb_ok, cb_err }, zjb.Handle);
+    const p_caught = p.call("then", .{ cb_ok, cb_err }, webapi.Handle);
     if (p_caught.isNull()) {
         self.releaseStartHandles();
         return error.StartFailed;
@@ -698,13 +698,13 @@ fn startRawPromise(
     return .fromHandle(p_caught);
 }
 
-fn getTargetBuffer(self: *Wasi) zjb.Handle {
+fn getTargetBuffer(self: *Wasi) webapi.Handle {
     const mem = self.instance.getMemory() orelse return .null;
     defer mem.release();
     return mem.buffer();
 }
 
-fn getTargetDataView(self: *Wasi) zjb.Handle {
+fn getTargetDataView(self: *Wasi) webapi.Handle {
     const buf = self.getTargetBuffer();
     defer buf.release();
     return zjb.global("DataView").new(.{buf});
@@ -1783,7 +1783,7 @@ fn wasi_random_get(ctx_ptr: JsPtrInt, buf_ptr: i32, buf_len: i32) callconv(.c) i
     );
     defer target_view.release();
 
-    const crypto = zjb.global("window").get("crypto", zjb.Handle);
+    const crypto = zjb.global("window").get("crypto", webapi.Handle);
     defer crypto.release();
 
     crypto.call("getRandomValues", .{target_view.handle}, void);
@@ -1829,8 +1829,8 @@ fn wasi_proc_exit(ctx_ptr: JsPtrInt, exit_code: i32) callconv(.c) void {
 
 fn wasi_exec_start(
     ctx_ptr: JsPtrInt,
-    resolve_h: zjb.Handle,
-    reject_h: zjb.Handle,
+    resolve_h: webapi.Handle,
+    reject_h: webapi.Handle,
 ) callconv(.c) void {
     const wasi: *Wasi = @ptrFromInt(@as(usize, @bitCast(ctx_ptr)));
     std.debug.assert(@intFromPtr(wasi) != 0);
@@ -1842,23 +1842,23 @@ fn wasi_exec_start(
     const ret = wasi.start_run_fn.call(
         "call",
         .{wasi.start_exports_h},
-        zjb.Handle,
+        webapi.Handle,
     );
-    resolve_h.call("call", .{ zjb.Handle.null, ret }, void);
+    resolve_h.call("call", .{ webapi.Handle.null, ret }, void);
     if (!ret.isNull()) ret.release();
 }
 
 fn wasi_run_wasm_executor(
     ctx_ptr: JsPtrInt,
-    resolve_h: zjb.Handle,
-    reject_h: zjb.Handle,
+    resolve_h: webapi.Handle,
+    reject_h: webapi.Handle,
 ) callconv(.c) void {
     const ctx: *RunWasmContext = @ptrFromInt(@as(usize, @bitCast(ctx_ptr)));
     ctx.resolve_h = resolve_h;
     ctx.reject_h = reject_h;
 }
 
-fn resolveErrnoPromise(wasi: *Wasi, errno: i32) zjb.Handle {
+fn resolveErrnoPromise(wasi: *Wasi, errno: i32) webapi.Handle {
     std.debug.assert(@intFromPtr(wasi) != 0);
     std.debug.assert(errno >= 0);
 
@@ -1872,8 +1872,8 @@ fn resolveErrnoPromise(wasi: *Wasi, errno: i32) zjb.Handle {
 
 fn wasi_idb_lookup_exec(
     ctx_ptr: JsPtrInt,
-    resolve_h: zjb.Handle,
-    reject_h: zjb.Handle,
+    resolve_h: webapi.Handle,
+    reject_h: webapi.Handle,
 ) callconv(.c) void {
     const ctx: *AsyncIdbContext = @ptrFromInt(@as(usize, @bitCast(ctx_ptr)));
     ctx.resolve_h = resolve_h;
@@ -1931,7 +1931,7 @@ fn startAsyncIdbLookup(
     m: *FileSystem.ActiveIndexedFsMountPoint,
     path: []const u8,
     op: AsyncIdbOp,
-) zjb.Handle {
+) webapi.Handle {
     std.debug.assert(path.len > 0);
     std.debug.assert(@intFromPtr(wasi) != 0);
 
@@ -1961,8 +1961,8 @@ fn startAsyncIdbLookup(
     const ctx_ptr: JsPtrInt = @bitCast(@intFromPtr(ctx));
     const bound_exec = executor.call(
         "bind",
-        .{ zjb.Handle.null, ctx_ptr },
-        zjb.Handle,
+        .{ webapi.Handle.null, ctx_ptr },
+        webapi.Handle,
     );
     defer bound_exec.release();
 
@@ -1982,7 +1982,7 @@ fn wasi_path_open_suspending(
     _: i64,
     fdflags: i32,
     fd_out_ptr: i32,
-) callconv(.c) zjb.Handle {
+) callconv(.c) webapi.Handle {
     const wasi: *Wasi = @ptrFromInt(@as(usize, @bitCast(ctx_ptr)));
     std.debug.assert(@intFromPtr(wasi) != 0);
     std.debug.assert(@intFromPtr(wasi.allocator.vtable) != 0);
@@ -2037,7 +2037,7 @@ fn wasi_path_filestat_get_suspending(
     path_ptr: i32,
     path_len: i32,
     filestat_ptr: i32,
-) callconv(.c) zjb.Handle {
+) callconv(.c) webapi.Handle {
     const wasi: *Wasi = @ptrFromInt(@as(usize, @bitCast(ctx_ptr)));
     std.debug.assert(@intFromPtr(wasi) != 0);
     std.debug.assert(@intFromPtr(wasi.allocator.vtable) != 0);

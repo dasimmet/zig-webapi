@@ -11,7 +11,7 @@ const String = webapi.String;
 const zjb = webapi.zjb;
 
 // File-level struct members
-handle: zjb.Handle,
+handle: webapi.Handle,
 pub const @"null": Object = .{ .handle = .null };
 
 // init
@@ -26,7 +26,7 @@ pub fn init() Object {
 // Public functions
 
 /// Wraps a non-null JavaScript object handle.
-pub fn fromHandle(handle: zjb.Handle) Object {
+pub fn fromHandle(handle: webapi.Handle) Object {
     std.debug.assert(!handle.isNull());
     std.debug.assert(@backingInt(handle) != 0);
     return .{ .handle = handle };
@@ -93,7 +93,7 @@ pub fn getStringAlloc(
 ) !?[]u8 {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(field.len > 0);
-    const h = self.handle.get(field, zjb.Handle);
+    const h = self.handle.get(field, webapi.Handle);
     if (h.isNull()) {
         h.release();
         return null;

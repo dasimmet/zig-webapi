@@ -6,9 +6,11 @@ const std = @import("std");
 const webapi = @import("../webapi.zig");
 const Clipboard = @import("Clipboard.zig");
 const Geolocation = @import("Geolocation.zig");
+const LockManager = @import("LockManager.zig");
 const RelatedApplication = @import("RelatedApplication.zig");
 const ServiceWorkerContainer = @import("ServiceWorkerContainer.zig");
 const Share = @import("Share.zig");
+const StorageManager = @import("StorageManager.zig");
 
 // Shortcuts on imports
 const Navigator = @This();
@@ -16,12 +18,12 @@ const MediaDevices = webapi.MediaDevices;
 const zjb = webapi.zjb;
 
 // File-level struct members
-handle: zjb.Handle,
+handle: webapi.Handle,
 pub const @"null": Navigator = .{ .handle = .null };
 
 // Public functions
 /// Wraps a non-null JS `Navigator` handle.
-pub fn fromHandle(handle: zjb.Handle) Navigator {
+pub fn fromHandle(handle: webapi.Handle) Navigator {
     std.debug.assert(!handle.isNull());
     std.debug.assert(@backingInt(handle) != 0);
     return .{ .handle = handle };
@@ -53,7 +55,7 @@ pub fn get(
 pub fn clipboard(self: Navigator) Clipboard {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(@backingInt(self.handle) != 0);
-    const h = self.handle.get("clipboard", zjb.Handle);
+    const h = self.handle.get("clipboard", webapi.Handle);
     if (h.isNull()) return .null;
     return Clipboard.fromHandle(h);
 }
@@ -63,7 +65,7 @@ pub fn clipboard(self: Navigator) Clipboard {
 pub fn serviceWorker(self: Navigator) ServiceWorkerContainer {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(@backingInt(self.handle) != 0);
-    const h = self.handle.get("serviceWorker", zjb.Handle);
+    const h = self.handle.get("serviceWorker", webapi.Handle);
     if (h.isNull()) return .null;
     return ServiceWorkerContainer.fromHandle(h);
 }
@@ -74,9 +76,37 @@ pub fn serviceWorker(self: Navigator) ServiceWorkerContainer {
 pub fn geolocation(self: Navigator) Geolocation {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(@backingInt(self.handle) != 0);
-    const h = self.handle.get("geolocation", zjb.Handle);
+    const h = self.handle.get("geolocation", webapi.Handle);
     if (h.isNull()) return .null;
     return Geolocation.fromHandle(h);
+}
+
+/// Returns the `StorageManager` interface (`navigator.storage`), or `.null`
+/// if unsupported. Caller must `.release()` when non-null.
+/// https://developer.mozilla.org/en-US/docs/Web/API/Navigator/storage
+pub fn storage(self: Navigator) StorageManager {
+    std.debug.assert(!self.handle.isNull());
+    std.debug.assert(@backingInt(self.handle) != 0);
+    const h = self.handle.get("storage", webapi.Handle);
+    if (h.isNull()) {
+        h.release();
+        return .null;
+    }
+    return StorageManager.fromHandle(h);
+}
+
+/// Returns the `LockManager` interface (`navigator.locks`), or `.null` if
+/// unsupported. Caller must `.release()` when non-null.
+/// https://developer.mozilla.org/en-US/docs/Web/API/Navigator/locks
+pub fn locks(self: Navigator) LockManager {
+    std.debug.assert(!self.handle.isNull());
+    std.debug.assert(@backingInt(self.handle) != 0);
+    const h = self.handle.get("locks", webapi.Handle);
+    if (h.isNull()) {
+        h.release();
+        return .null;
+    }
+    return LockManager.fromHandle(h);
 }
 
 /// Returns the `MediaDevices` interface for audio/video input capture and
@@ -86,7 +116,7 @@ pub fn geolocation(self: Navigator) Geolocation {
 pub fn mediaDevices(self: Navigator) MediaDevices {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(@backingInt(self.handle) != 0);
-    const h = self.handle.get("mediaDevices", zjb.Handle);
+    const h = self.handle.get("mediaDevices", webapi.Handle);
     if (h.isNull()) return .null;
     return MediaDevices.fromHandle(h);
 }
@@ -97,7 +127,7 @@ pub fn mediaDevices(self: Navigator) MediaDevices {
 pub fn gpu(self: Navigator) webapi.WebGPU {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(@backingInt(self.handle) != 0);
-    const h = self.handle.get("gpu", zjb.Handle);
+    const h = self.handle.get("gpu", webapi.Handle);
     if (h.isNull()) {
         h.release();
         return .null;
@@ -110,7 +140,7 @@ pub fn gpu(self: Navigator) webapi.WebGPU {
 pub fn isShareSupported(self: Navigator) bool {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(@backingInt(self.handle) != 0);
-    const fn_h = self.handle.get("share", zjb.Handle);
+    const fn_h = self.handle.get("share", webapi.Handle);
     defer fn_h.release();
     return !fn_h.isNull();
 }
@@ -120,7 +150,7 @@ pub fn isShareSupported(self: Navigator) bool {
 pub fn isCanShareSupported(self: Navigator) bool {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(@backingInt(self.handle) != 0);
-    const fn_h = self.handle.get("canShare", zjb.Handle);
+    const fn_h = self.handle.get("canShare", webapi.Handle);
     defer fn_h.release();
     return !fn_h.isNull();
 }
@@ -131,7 +161,7 @@ pub fn isCanShareSupported(self: Navigator) bool {
 pub fn canShare(self: Navigator, data: Share.Data) bool {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(@backingInt(self.handle) != 0);
-    const fn_h = self.handle.get("canShare", zjb.Handle);
+    const fn_h = self.handle.get("canShare", webapi.Handle);
     defer fn_h.release();
     if (fn_h.isNull()) return false;
     const data_h = data.toHandle();

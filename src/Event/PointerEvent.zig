@@ -15,12 +15,12 @@ const PointerEvent = @This();
 const zjb = webapi.zjb;
 
 // File-level struct members
-handle: zjb.Handle,
+handle: webapi.Handle,
 pub const @"null": PointerEvent = .{ .handle = .null };
 
 // Public functions
 /// Wraps a non-null JS PointerEvent handle.
-pub fn fromHandle(handle: zjb.Handle) PointerEvent {
+pub fn fromHandle(handle: webapi.Handle) PointerEvent {
     std.debug.assert(!handle.isNull());
     std.debug.assert(@backingInt(handle) != 0);
     return .{ .handle = handle };
@@ -85,7 +85,7 @@ pub fn pointerId(self: PointerEvent) i32 {
 pub fn pointerType(self: PointerEvent, buf: []u8) []u8 {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(buf.len > 0);
-    const type_h = self.handle.get("pointerType", zjb.Handle);
+    const type_h = self.handle.get("pointerType", webapi.Handle);
     defer type_h.release();
     return webapi.String.readHandle(type_h, buf);
 }

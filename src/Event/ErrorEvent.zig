@@ -13,12 +13,12 @@ const ErrorEvent = @This();
 const zjb = webapi.zjb;
 
 // File-level struct members
-handle: zjb.Handle,
+handle: webapi.Handle,
 pub const @"null": ErrorEvent = .{ .handle = .null };
 
 // Public functions
 /// Wraps a non-null JS ErrorEvent handle.
-pub fn fromHandle(handle: zjb.Handle) ErrorEvent {
+pub fn fromHandle(handle: webapi.Handle) ErrorEvent {
     std.debug.assert(!handle.isNull());
     std.debug.assert(@backingInt(handle) != 0);
     return .{ .handle = handle };
@@ -63,7 +63,7 @@ pub fn stopPropagation(self: ErrorEvent) void {
 pub fn message(self: ErrorEvent, buf: []u8) []u8 {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(buf.len > 0);
-    const msg_h = self.handle.get("message", zjb.Handle);
+    const msg_h = self.handle.get("message", webapi.Handle);
     defer msg_h.release();
     return webapi.String.readHandle(msg_h, buf);
 }
@@ -73,7 +73,7 @@ pub fn message(self: ErrorEvent, buf: []u8) []u8 {
 pub fn filename(self: ErrorEvent, buf: []u8) []u8 {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(buf.len > 0);
-    const file_h = self.handle.get("filename", zjb.Handle);
+    const file_h = self.handle.get("filename", webapi.Handle);
     defer file_h.release();
     return webapi.String.readHandle(file_h, buf);
 }
@@ -98,8 +98,8 @@ pub fn colno(self: ErrorEvent) u32 {
 
 /// Returns an owned JS handle to `event.error` (may be null).
 /// https://developer.mozilla.org/en-US/docs/Web/API/ErrorEvent/error
-pub fn errorValue(self: ErrorEvent) zjb.Handle {
+pub fn errorValue(self: ErrorEvent) webapi.Handle {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(@backingInt(self.handle) != 0);
-    return self.handle.get("error", zjb.Handle);
+    return self.handle.get("error", webapi.Handle);
 }

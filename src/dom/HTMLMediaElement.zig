@@ -15,12 +15,12 @@ const Promise = webapi.Promise;
 const zjb = webapi.zjb;
 
 // File-level struct members
-handle: zjb.Handle,
+handle: webapi.Handle,
 pub const @"null": HTMLMediaElement = .{ .handle = .null };
 
 // Public functions
 /// Wraps a non-null JS `HTMLMediaElement` handle.
-pub fn fromHandle(handle: zjb.Handle) HTMLMediaElement {
+pub fn fromHandle(handle: webapi.Handle) HTMLMediaElement {
     std.debug.assert(!handle.isNull());
     std.debug.assert(@backingInt(handle) != 0);
     return .{ .handle = handle };
@@ -56,7 +56,7 @@ pub fn setSrcObject(self: HTMLMediaElement, stream: ?MediaStream) void {
         std.debug.assert(!s.isNull());
         self.handle.set("srcObject", s.handle);
     } else {
-        self.handle.set("srcObject", zjb.Handle.null);
+        self.handle.set("srcObject", webapi.Handle.null);
     }
 }
 
@@ -66,7 +66,7 @@ pub fn setSrcObject(self: HTMLMediaElement, stream: ?MediaStream) void {
 pub fn srcObject(self: HTMLMediaElement) ?MediaStream {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(@backingInt(self.handle) != 0);
-    const h = self.handle.get("srcObject", zjb.Handle);
+    const h = self.handle.get("srcObject", webapi.Handle);
     if (h.isNull()) {
         h.release();
         return null;
@@ -74,14 +74,14 @@ pub fn srcObject(self: HTMLMediaElement) ?MediaStream {
     return MediaStream.fromHandle(h);
 }
 
-/// Sets `element.src` from a UTF-8 slice (`[]const u8`) or `zjb.Handle`
+/// Sets `element.src` from a UTF-8 slice (`[]const u8`) or `webapi.Handle`
 /// (e.g. object URL).
 /// https://developer.mozilla.org/en-US/docs/Web/API/HTMLMediaElement/src
 pub fn setSrc(self: HTMLMediaElement, src: anytype) void {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(@backingInt(self.handle) != 0);
     const T = @TypeOf(src);
-    if (T == zjb.Handle or T == zjb.ConstHandle) {
+    if (T == webapi.Handle or T == zjb.ConstHandle) {
         self.handle.set("src", src);
     } else {
         const s = zjb.string(src);
@@ -95,7 +95,7 @@ pub fn setSrc(self: HTMLMediaElement, src: anytype) void {
 pub fn getSrc(self: HTMLMediaElement, buf: []u8) []u8 {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(buf.len > 0);
-    const h = self.handle.get("src", zjb.Handle);
+    const h = self.handle.get("src", webapi.Handle);
     defer h.release();
     if (h.isNull()) return "";
     return webapi.String.readHandle(h, buf);
@@ -107,7 +107,7 @@ pub fn getSrc(self: HTMLMediaElement, buf: []u8) []u8 {
 pub fn play(self: HTMLMediaElement) Promise.Typed(void) {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(@backingInt(self.handle) != 0);
-    return .fromHandle(self.handle.call("play", .{}, zjb.Handle));
+    return .fromHandle(self.handle.call("play", .{}, webapi.Handle));
 }
 
 /// Pauses media playback.

@@ -34,14 +34,14 @@ pub fn bytes(opt: Options) void {
     const a = zjb.global("document").call(
         "createElement",
         .{zjb.constString("a")},
-        zjb.Handle,
+        webapi.Handle,
     );
     defer a.release();
 
     a.set("href", bytes_url);
     a.set("download", fname);
 
-    const style = a.get("style", zjb.Handle);
+    const style = a.get("style", webapi.Handle);
     defer style.release();
     style.set("display", zjb.constString("none"));
 

@@ -15,12 +15,12 @@ const BindGroup = @This();
 const zjb = webapi.zjb;
 
 // File-level struct members
-handle: zjb.Handle,
+handle: webapi.Handle,
 pub const @"null": BindGroup = .{ .handle = .null };
 
 // Public functions
 /// Wraps a non-null JS `GPUBindGroup` handle.
-pub fn fromHandle(handle: zjb.Handle) BindGroup {
+pub fn fromHandle(handle: webapi.Handle) BindGroup {
     std.debug.assert(!handle.isNull());
     std.debug.assert(@backingInt(handle) != 0);
     return .{ .handle = handle };
@@ -57,7 +57,7 @@ pub const BufferBinding = struct {
     size: ?u64 = null,
 
     /// Converts this binding into a JS `GPUBufferBinding` object handle.
-    pub fn toHandle(self: BufferBinding) zjb.Handle {
+    pub fn toHandle(self: BufferBinding) webapi.Handle {
         std.debug.assert(!self.buffer.isNull());
         const obj = zjb.global("Object").new(.{});
         std.debug.assert(!obj.isNull());
@@ -77,7 +77,7 @@ pub const Resource = union(enum) {
     buffer: BufferBinding,
     sampler: Sampler,
     texture_view: TextureView,
-    raw: zjb.Handle,
+    raw: webapi.Handle,
 };
 
 /// Single entry in a `BindGroup` (`GPUBindGroupEntry`).
@@ -86,7 +86,7 @@ pub const Entry = struct {
     resource: Resource,
 
     /// Converts this entry into a JS `GPUBindGroupEntry` object handle.
-    pub fn toHandle(self: Entry) zjb.Handle {
+    pub fn toHandle(self: Entry) webapi.Handle {
         const obj = zjb.global("Object").new(.{});
         std.debug.assert(!obj.isNull());
         std.debug.assert(@backingInt(obj) != 0);
@@ -122,7 +122,7 @@ pub const Descriptor = struct {
     entries: []const Entry,
 
     /// Converts this descriptor into a JS `GPUBindGroupDescriptor` handle.
-    pub fn toHandle(self: Descriptor) zjb.Handle {
+    pub fn toHandle(self: Descriptor) webapi.Handle {
         std.debug.assert(!self.layout.isNull());
         const obj = zjb.global("Object").new(.{});
         std.debug.assert(!obj.isNull());

@@ -10,12 +10,12 @@ const WorkerNavigator = @This();
 const zjb = webapi.zjb;
 
 // File-level struct members
-handle: zjb.Handle,
+handle: webapi.Handle,
 pub const @"null": WorkerNavigator = .{ .handle = .null };
 
 // Public functions
 /// Wraps a non-null JS WorkerNavigator handle.
-pub fn fromHandle(handle: zjb.Handle) WorkerNavigator {
+pub fn fromHandle(handle: webapi.Handle) WorkerNavigator {
     std.debug.assert(!handle.isNull());
     std.debug.assert(@backingInt(handle) != 0);
     return .{ .handle = handle };
@@ -66,20 +66,32 @@ pub fn platform(self: WorkerNavigator, buf: []u8) []u8 {
     return self.readStringProp("platform", buf);
 }
 
-/// Returns an owned JS handle to `navigator.storage` (StorageManager).
+/// Returns the typed `StorageManager` from `navigator.storage`, or `.null` if
+/// unsupported in this Worker context. Caller must `.release()` when non-null.
 /// https://developer.mozilla.org/en-US/docs/Web/API/WorkerNavigator/storage
-pub fn storage(self: WorkerNavigator) zjb.Handle {
+pub fn storage(self: WorkerNavigator) webapi.dom.StorageManager {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(@backingInt(self.handle) != 0);
-    return self.handle.get("storage", zjb.Handle);
+    const h = self.handle.get("storage", webapi.Handle);
+    if (h.isNull()) {
+        h.release();
+        return .null;
+    }
+    return webapi.dom.StorageManager.fromHandle(h);
 }
 
-/// Returns an owned JS handle to `navigator.locks` (LockManager).
+/// Returns the typed `LockManager` from `navigator.locks`, or `.null` if
+/// unsupported in this Worker context. Caller must `.release()` when non-null.
 /// https://developer.mozilla.org/en-US/docs/Web/API/WorkerNavigator/locks
-pub fn locks(self: WorkerNavigator) zjb.Handle {
+pub fn locks(self: WorkerNavigator) webapi.dom.LockManager {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(@backingInt(self.handle) != 0);
-    return self.handle.get("locks", zjb.Handle);
+    const h = self.handle.get("locks", webapi.Handle);
+    if (h.isNull()) {
+        h.release();
+        return .null;
+    }
+    return webapi.dom.LockManager.fromHandle(h);
 }
 
 /// Returns the `WebGPU` (`GPU`) entrypoint from `navigator.gpu`, or `.null` if
@@ -88,7 +100,7 @@ pub fn locks(self: WorkerNavigator) zjb.Handle {
 pub fn gpu(self: WorkerNavigator) webapi.WebGPU {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(@backingInt(self.handle) != 0);
-    const h = self.handle.get("gpu", zjb.Handle);
+    const h = self.handle.get("gpu", webapi.Handle);
     if (h.isNull()) {
         h.release();
         return .null;

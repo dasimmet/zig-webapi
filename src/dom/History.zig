@@ -10,12 +10,12 @@ const History = @This();
 const zjb = webapi.zjb;
 
 // File-level struct members
-handle: zjb.Handle,
+handle: webapi.Handle,
 pub const @"null": History = .{ .handle = .null };
 
 // Public functions
 /// Wraps a non-null JS `History` handle.
-pub fn fromHandle(handle: zjb.Handle) History {
+pub fn fromHandle(handle: webapi.Handle) History {
     std.debug.assert(!handle.isNull());
     std.debug.assert(@backingInt(handle) != 0);
     return .{ .handle = handle };
@@ -35,7 +35,7 @@ pub fn release(self: History) void {
 /// https://developer.mozilla.org/en-US/docs/Web/API/History/pushState
 pub fn pushState(
     self: History,
-    data: zjb.Handle,
+    data: webapi.Handle,
     title: []const u8,
     url: []const u8,
 ) void {
@@ -52,7 +52,7 @@ pub fn pushState(
 /// https://developer.mozilla.org/en-US/docs/Web/API/History/replaceState
 pub fn replaceState(
     self: History,
-    data: zjb.Handle,
+    data: webapi.Handle,
     title: []const u8,
     url: []const u8,
 ) void {

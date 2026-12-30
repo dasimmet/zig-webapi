@@ -26,7 +26,7 @@ source_node: WebAudio.MediaStreamAudioSourceNode = .null,
 analyser: WebAudio.AnalyserNode = .null,
 canvas: dom.Element = .null,
 ctx2d: Canvas2D = .null,
-frame_cb: zjb.Handle = .null,
+frame_cb: webapi.Handle = .null,
 request_pending: bool = false,
 running: bool = false,
 
@@ -195,7 +195,7 @@ fn stopCapture(self: *AudioInputDemo, status_msg: []const u8) void {
     self.drawIdleBanner("Microphone stopped — click \"Start Microphone\"");
 }
 
-fn onFrame(self: *AudioInputDemo, _: zjb.Handle) void {
+fn onFrame(self: *AudioInputDemo, _: webapi.Handle) void {
     if (!self.running or self.analyser.isNull() or self.ctx2d.isNull()) return;
 
     var wave: [fft_size]u8 = undefined;
@@ -341,18 +341,18 @@ fn onDevicesEnumerated(_: *AudioInputDemo, devices_in: MediaDeviceInfo.List) voi
     dom.document().setElemText("mic-output", fbs.buffered());
 }
 
-fn onMediaStreamError(self: *AudioInputDemo, err_h: zjb.Handle) void {
+fn onMediaStreamError(self: *AudioInputDemo, err_h: webapi.Handle) void {
     defer if (!err_h.isNull()) err_h.release();
     self.onMediaError(err_h);
 }
 
-fn onMediaError(self: *AudioInputDemo, err_h: zjb.Handle) void {
+fn onMediaError(self: *AudioInputDemo, err_h: webapi.Handle) void {
     self.request_pending = false;
     var name_buf: [64]u8 = undefined;
     var msg_buf: [192]u8 = undefined;
-    const name_h = err_h.get("name", zjb.Handle);
+    const name_h = err_h.get("name", webapi.Handle);
     defer name_h.release();
-    const msg_h = err_h.get("message", zjb.Handle);
+    const msg_h = err_h.get("message", webapi.Handle);
     defer msg_h.release();
     const err_name = webapi.String.readHandle(name_h, &name_buf);
     const err_msg = webapi.String.readHandle(msg_h, &msg_buf);

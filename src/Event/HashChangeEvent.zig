@@ -12,12 +12,12 @@ const HashChangeEvent = @This();
 const zjb = webapi.zjb;
 
 // File-level struct members
-handle: zjb.Handle,
+handle: webapi.Handle,
 pub const @"null": HashChangeEvent = .{ .handle = .null };
 
 // Public functions
 /// Wraps a non-null JS HashChangeEvent handle.
-pub fn fromHandle(handle: zjb.Handle) HashChangeEvent {
+pub fn fromHandle(handle: webapi.Handle) HashChangeEvent {
     std.debug.assert(!handle.isNull());
     std.debug.assert(@backingInt(handle) != 0);
     return .{ .handle = handle };
@@ -62,7 +62,7 @@ pub fn stopPropagation(self: HashChangeEvent) void {
 pub fn oldURL(self: HashChangeEvent, buf: []u8) []u8 {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(buf.len > 0);
-    const url_h = self.handle.get("oldURL", zjb.Handle);
+    const url_h = self.handle.get("oldURL", webapi.Handle);
     defer url_h.release();
     return webapi.String.readHandle(url_h, buf);
 }
@@ -72,7 +72,7 @@ pub fn oldURL(self: HashChangeEvent, buf: []u8) []u8 {
 pub fn newURL(self: HashChangeEvent, buf: []u8) []u8 {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(buf.len > 0);
-    const url_h = self.handle.get("newURL", zjb.Handle);
+    const url_h = self.handle.get("newURL", webapi.Handle);
     defer url_h.release();
     return webapi.String.readHandle(url_h, buf);
 }

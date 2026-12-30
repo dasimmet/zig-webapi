@@ -19,7 +19,7 @@ const Event = webapi.Event;
 const zjb = webapi.zjb;
 
 // File-level struct members
-handle: zjb.Handle,
+handle: webapi.Handle,
 pub const @"null": MediaStream = .{ .handle = .null };
 
 // init
@@ -47,13 +47,13 @@ pub fn fromTracks(tracks: []const MediaStreamTrack) MediaStream {
 // Public functions
 /// Returns true if `MediaStream` is available in the current global scope.
 pub fn isSupported() bool {
-    const cls = zjb.ConstHandle.global.get("MediaStream", zjb.Handle);
+    const cls = zjb.ConstHandle.global.get("MediaStream", webapi.Handle);
     defer cls.release();
     return !cls.isNull();
 }
 
 /// Wraps a non-null JS `MediaStream` handle.
-pub fn fromHandle(handle: zjb.Handle) MediaStream {
+pub fn fromHandle(handle: webapi.Handle) MediaStream {
     std.debug.assert(!handle.isNull());
     std.debug.assert(@backingInt(handle) != 0);
     return .{ .handle = handle };
@@ -74,7 +74,7 @@ pub fn release(self: MediaStream) void {
 pub fn id(self: MediaStream, buf: []u8) []u8 {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(buf.len > 0);
-    const h = self.handle.get("id", zjb.Handle);
+    const h = self.handle.get("id", webapi.Handle);
     defer h.release();
     if (h.isNull()) return "";
     return webapi.String.readHandle(h, buf);
@@ -94,7 +94,7 @@ pub fn active(self: MediaStream) bool {
 pub fn getTracks(self: MediaStream) MediaStreamTrack.List {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(@backingInt(self.handle) != 0);
-    const h = self.handle.call("getTracks", .{}, zjb.Handle);
+    const h = self.handle.call("getTracks", .{}, webapi.Handle);
     if (h.isNull()) return .null;
     return MediaStreamTrack.List.fromHandle(h);
 }
@@ -105,7 +105,7 @@ pub fn getTracks(self: MediaStream) MediaStreamTrack.List {
 pub fn getAudioTracks(self: MediaStream) MediaStreamTrack.List {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(@backingInt(self.handle) != 0);
-    const h = self.handle.call("getAudioTracks", .{}, zjb.Handle);
+    const h = self.handle.call("getAudioTracks", .{}, webapi.Handle);
     if (h.isNull()) return .null;
     return MediaStreamTrack.List.fromHandle(h);
 }
@@ -116,7 +116,7 @@ pub fn getAudioTracks(self: MediaStream) MediaStreamTrack.List {
 pub fn getVideoTracks(self: MediaStream) MediaStreamTrack.List {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(@backingInt(self.handle) != 0);
-    const h = self.handle.call("getVideoTracks", .{}, zjb.Handle);
+    const h = self.handle.call("getVideoTracks", .{}, webapi.Handle);
     if (h.isNull()) return .null;
     return MediaStreamTrack.List.fromHandle(h);
 }
@@ -143,7 +143,7 @@ pub fn removeTrack(self: MediaStream, track: MediaStreamTrack) void {
 pub fn clone(self: MediaStream) MediaStream {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(@backingInt(self.handle) != 0);
-    return fromHandle(self.handle.call("clone", .{}, zjb.Handle));
+    return fromHandle(self.handle.call("clone", .{}, webapi.Handle));
 }
 
 /// Stops every audio and video `MediaStreamTrack` in this stream, releasing

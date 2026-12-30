@@ -11,7 +11,7 @@ const Blob = webapi.Blob;
 const zjb = webapi.zjb;
 
 // File-level struct members
-handle: zjb.Handle,
+handle: webapi.Handle,
 pub const @"null": File = .{ .handle = .null };
 
 // Types
@@ -23,7 +23,7 @@ pub const Options = struct {
     last_modified: ?i64 = null,
 
     /// Converts these options into a JavaScript `FilePropertyBag` object handle.
-    pub fn toHandle(self: Options) zjb.Handle {
+    pub fn toHandle(self: Options) webapi.Handle {
         const obj = zjb.global("Object").new(.{});
         std.debug.assert(!obj.isNull());
         std.debug.assert(@backingInt(obj) != 0);
@@ -46,7 +46,7 @@ pub const Options = struct {
 // Public functions
 /// Returns true if `File` is available in the current global scope.
 pub fn isSupported() bool {
-    const cls = zjb.ConstHandle.global.get("File", zjb.Handle);
+    const cls = zjb.ConstHandle.global.get("File", webapi.Handle);
     defer cls.release();
     return !cls.isNull();
 }
@@ -54,7 +54,7 @@ pub fn isSupported() bool {
 /// Constructs a `File` from a JS array handle of parts, `file_name`, and
 /// optional `Options`.
 /// https://developer.mozilla.org/en-US/docs/Web/API/File/File
-pub fn init(parts: zjb.Handle, file_name: []const u8, options: ?Options) File {
+pub fn init(parts: webapi.Handle, file_name: []const u8, options: ?Options) File {
     std.debug.assert(!parts.isNull());
     std.debug.assert(@backingInt(parts) != 0);
     std.debug.assert(file_name.len > 0);
@@ -119,7 +119,7 @@ pub fn fromBlob(
 }
 
 /// Wraps a non-null JS `File` handle.
-pub fn fromHandle(handle: zjb.Handle) File {
+pub fn fromHandle(handle: webapi.Handle) File {
     std.debug.assert(!handle.isNull());
     std.debug.assert(@backingInt(handle) != 0);
     return .{ .handle = handle };
@@ -204,7 +204,7 @@ pub fn bytes(self: File) webapi.Promise {
 
 /// Returns an owned JS handle to a `ReadableStream` for the `File` contents.
 /// https://developer.mozilla.org/en-US/docs/Web/API/Blob/stream
-pub fn stream(self: File) zjb.Handle {
+pub fn stream(self: File) webapi.Handle {
     return self.asBlob().stream();
 }
 
@@ -213,12 +213,12 @@ pub fn stream(self: File) zjb.Handle {
 /// `HTMLInputElement.files`).
 /// https://developer.mozilla.org/en-US/docs/Web/API/FileList
 pub const List = struct {
-    handle: zjb.Handle,
+    handle: webapi.Handle,
 
     pub const @"null": List = .{ .handle = .null };
 
     /// Wraps a non-null JS `FileList` handle.
-    pub fn fromHandle(handle: zjb.Handle) List {
+    pub fn fromHandle(handle: webapi.Handle) List {
         std.debug.assert(!handle.isNull());
         std.debug.assert(@backingInt(handle) != 0);
         return .{ .handle = handle };
@@ -248,7 +248,7 @@ pub const List = struct {
         const item = self.handle.call(
             "item",
             .{@as(i32, @intCast(idx))},
-            zjb.Handle,
+            webapi.Handle,
         );
         if (item.isNull()) {
             item.release();
@@ -282,10 +282,10 @@ pub const Iterator = struct {
 };
 
 // Private helpers
-fn readStringProp(h: zjb.Handle, comptime prop: []const u8, buf: []u8) []u8 {
+fn readStringProp(h: webapi.Handle, comptime prop: []const u8, buf: []u8) []u8 {
     std.debug.assert(!h.isNull());
     std.debug.assert(buf.len > 0);
-    const val_h = h.get(prop, zjb.Handle);
+    const val_h = h.get(prop, webapi.Handle);
     defer val_h.release();
     if (val_h.isNull()) return "";
     return webapi.String.readHandle(val_h, buf);

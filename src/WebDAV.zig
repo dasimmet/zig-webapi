@@ -193,7 +193,7 @@ pub fn formatCorsError(
         const loc = dom.window().location();
         if (loc.isNull()) break :blk "this origin";
         defer loc.release();
-        const orig_h = loc.handle.get("origin", zjb.Handle);
+        const orig_h = loc.handle.get("origin", webapi.Handle);
         if (orig_h.isNull()) {
             orig_h.release();
             break :blk "this origin";
@@ -621,7 +621,7 @@ fn MakeRequestContext(
             tp.thenFn(@This(), self, &onBodyText, &onErr);
         }
 
-        fn onBodyText(self: *@This(), text_h: zjb.Handle) void {
+        fn onBodyText(self: *@This(), text_h: webapi.Handle) void {
             const alloc = self.alloc;
             const user_ctx = self.user_ctx;
             const status = self.status;
@@ -643,11 +643,11 @@ fn MakeRequestContext(
             });
         }
 
-        fn onErr(self: *@This(), err_h: zjb.Handle) void {
+        fn onErr(self: *@This(), err_h: webapi.Handle) void {
             const alloc = self.alloc;
             const user_ctx = self.user_ctx;
             const err_txt: ?[]u8 = if (!err_h.isNull()) blk: {
-                const msg_h = err_h.get("message", zjb.Handle);
+                const msg_h = err_h.get("message", webapi.Handle);
                 defer msg_h.release();
                 if (msg_h.isNull()) break :blk null;
                 break :blk webapi.String.readHandleAlloc(
@@ -735,7 +735,7 @@ fn getElementsByLocalName(
     const col = el.handle.call(
         "getElementsByTagNameNS",
         .{ zjb.constString("*"), zjb.constString(local_name) },
-        zjb.Handle,
+        webapi.Handle,
     );
     return dom.Element.Iterator.fromHandle(col);
 }
@@ -749,7 +749,7 @@ fn firstElementTextAlloc(
     defer it.release();
     const child = it.next() orelse return null;
     defer child.release();
-    const txt_h = child.get("textContent", zjb.Handle);
+    const txt_h = child.get("textContent", webapi.Handle);
     defer txt_h.release();
     if (txt_h.isNull()) return null;
     const txt = try webapi.String.readHandleAlloc(alloc, txt_h);

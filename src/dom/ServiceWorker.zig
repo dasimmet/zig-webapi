@@ -11,12 +11,12 @@ const dom = webapi.dom;
 const zjb = webapi.zjb;
 
 // File-level struct members
-handle: zjb.Handle,
+handle: webapi.Handle,
 pub const @"null": ServiceWorker = .{ .handle = .null };
 
 // Public functions
 /// Wraps a non-null JS `ServiceWorker` handle.
-pub fn fromHandle(handle: zjb.Handle) ServiceWorker {
+pub fn fromHandle(handle: webapi.Handle) ServiceWorker {
     std.debug.assert(!handle.isNull());
     std.debug.assert(@backingInt(handle) != 0);
     return .{ .handle = handle };
@@ -45,7 +45,7 @@ pub fn get(
 
 /// Sends a structured message to the service worker.
 /// https://developer.mozilla.org/en-US/docs/Web/API/ServiceWorker/postMessage
-pub fn postMessage(self: ServiceWorker, message: zjb.Handle) void {
+pub fn postMessage(self: ServiceWorker, message: webapi.Handle) void {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(!message.isNull());
     self.handle.call("postMessage", .{message}, void);

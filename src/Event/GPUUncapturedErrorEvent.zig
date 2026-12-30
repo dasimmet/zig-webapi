@@ -13,12 +13,12 @@ const WebGPU = webapi.WebGPU;
 const zjb = webapi.zjb;
 
 // File-level struct members
-handle: zjb.Handle,
+handle: webapi.Handle,
 pub const @"null": GPUUncapturedErrorEvent = .{ .handle = .null };
 
 // Public functions
 /// Wraps a non-null JS `GPUUncapturedErrorEvent` handle.
-pub fn fromHandle(handle: zjb.Handle) GPUUncapturedErrorEvent {
+pub fn fromHandle(handle: webapi.Handle) GPUUncapturedErrorEvent {
     std.debug.assert(!handle.isNull());
     std.debug.assert(@backingInt(handle) != 0);
     return .{ .handle = handle };
@@ -52,7 +52,7 @@ pub fn release(self: GPUUncapturedErrorEvent) void {
 pub fn gpuError(self: GPUUncapturedErrorEvent) WebGPU.Error {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(@backingInt(self.handle) != 0);
-    const err_h = self.handle.get("error", zjb.Handle);
+    const err_h = self.handle.get("error", webapi.Handle);
     if (err_h.isNull()) {
         err_h.release();
         return .null;

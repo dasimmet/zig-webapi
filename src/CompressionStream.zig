@@ -22,7 +22,7 @@ pub const WritableStreamDefaultWriter =
 
 // File-level struct members
 /// Underlying JavaScript `CompressionStream` handle.
-handle: zjb.Handle,
+handle: webapi.Handle,
 pub const @"null": CompressionStream = .{ .handle = .null };
 
 // init
@@ -54,7 +54,7 @@ pub fn tryInit(format: CompressionFormat) ?CompressionStream {
 // Public functions
 
 /// Wraps an existing non-null JavaScript `CompressionStream` handle.
-pub fn fromHandle(handle: zjb.Handle) CompressionStream {
+pub fn fromHandle(handle: webapi.Handle) CompressionStream {
     std.debug.assert(!handle.isNull());
     std.debug.assert(@backingInt(handle) != 0);
     return .{ .handle = handle };
@@ -74,7 +74,7 @@ pub fn release(self: CompressionStream) void {
 /// https://developer.mozilla.org/en-US/docs/Web/API/CompressionStream/readable
 pub fn readable(self: CompressionStream) ReadableStream {
     std.debug.assert(!self.handle.isNull());
-    const r = self.handle.get("readable", zjb.Handle);
+    const r = self.handle.get("readable", webapi.Handle);
     std.debug.assert(!r.isNull());
     return .fromHandle(r);
 }
@@ -83,7 +83,7 @@ pub fn readable(self: CompressionStream) ReadableStream {
 /// https://developer.mozilla.org/en-US/docs/Web/API/CompressionStream/writable
 pub fn writable(self: CompressionStream) WritableStream {
     std.debug.assert(!self.handle.isNull());
-    const w = self.handle.get("writable", zjb.Handle);
+    const w = self.handle.get("writable", webapi.Handle);
     std.debug.assert(!w.isNull());
     return .fromHandle(w);
 }
@@ -105,7 +105,7 @@ pub fn compress(
 /// `Fetch.Response` whose `.arrayBuffer()` Promise yields the compressed bytes.
 pub fn compressHandle(
     format: CompressionFormat,
-    bytes_handle: zjb.Handle,
+    bytes_handle: webapi.Handle,
 ) webapi.Fetch.Response {
     return DecompressionStream.transformHandle(
         "CompressionStream",

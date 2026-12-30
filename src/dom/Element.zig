@@ -6,7 +6,10 @@ const std = @import("std");
 const webapi = @import("../webapi.zig");
 const CSSStyleDeclaration = @import("CSSStyleDeclaration.zig");
 const DOMRect = @import("DOMRect.zig");
+const HTMLCanvasElement = @import("HTMLCanvasElement.zig");
+const HTMLFormElement = @import("HTMLFormElement.zig");
 const HTMLIFrameElement = @import("HTMLIFrameElement.zig");
+const HTMLInputElement = @import("HTMLInputElement.zig");
 const HTMLMediaElement = @import("HTMLMediaElement.zig");
 const HTMLVideoElement = @import("HTMLVideoElement.zig");
 const TokenList = @import("TokenList.zig");
@@ -17,12 +20,12 @@ const dom = webapi.dom;
 const zjb = webapi.zjb;
 
 // File-level struct members
-handle: zjb.Handle,
+handle: webapi.Handle,
 pub const @"null": Element = .{ .handle = .null };
 
 // Public functions
 /// Wraps a non-null JS Element handle.
-pub fn fromHandle(handle: zjb.Handle) Element {
+pub fn fromHandle(handle: webapi.Handle) Element {
     std.debug.assert(!handle.isNull());
     std.debug.assert(@backingInt(handle) != 0);
     return .{ .handle = handle };
@@ -51,7 +54,7 @@ pub fn getElementById(self: Element, comptime id: []const u8) ?Element {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(id.len > 0);
     const id_str = zjb.constString(id);
-    const el = self.handle.call("getElementById", .{id_str}, zjb.Handle);
+    const el = self.handle.call("getElementById", .{id_str}, webapi.Handle);
     if (el.isNull()) return null;
     return fromHandle(el);
 }
@@ -65,7 +68,7 @@ pub fn querySelector(
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(selector.len > 0);
     const sel_str = zjb.constString(selector);
-    const handle = self.handle.call("querySelector", .{sel_str}, zjb.Handle);
+    const handle = self.handle.call("querySelector", .{sel_str}, webapi.Handle);
     if (handle.isNull()) return null;
     return fromHandle(handle);
 }
@@ -77,7 +80,7 @@ pub fn querySelectorAll(self: Element, selector: []const u8) Iterator {
     std.debug.assert(selector.len > 0);
     const sel_str = zjb.string(selector);
     defer sel_str.release();
-    const iter = self.handle.call("querySelectorAll", .{sel_str}, zjb.Handle);
+    const iter = self.handle.call("querySelectorAll", .{sel_str}, webapi.Handle);
     return Iterator.fromHandle(iter);
 }
 
@@ -103,7 +106,7 @@ pub fn set(self: Element, comptime field: []const u8, value: anytype) void {
 pub fn style(self: Element) CSSStyleDeclaration {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(@backingInt(self.handle) != 0);
-    return CSSStyleDeclaration.fromHandle(self.handle.get("style", zjb.Handle));
+    return CSSStyleDeclaration.fromHandle(self.handle.get("style", webapi.Handle));
 }
 
 /// Returns a TokenList (`DOMTokenList`) for manipulating element classes.
@@ -111,7 +114,7 @@ pub fn style(self: Element) CSSStyleDeclaration {
 pub fn classList(self: Element) TokenList {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(@backingInt(self.handle) != 0);
-    return TokenList.fromHandle(self.handle.get("classList", zjb.Handle));
+    return TokenList.fromHandle(self.handle.get("classList", webapi.Handle));
 }
 
 /// Attaches a context-bound listener receiving `webapi.Event.EventFor(event)`.
@@ -155,12 +158,76 @@ pub fn addEventListenerOwned(
     );
 }
 
+/// Attaches a context-bound listener and returns its owned JS listener handle
+/// for later removal with `removeEventListener`. Caller must `.release()` it.
+/// https://developer.mozilla.org/en-US/docs/Web/API/EventTarget/addEventListener
+pub fn addEventListenerRemovable(
+    self: Element,
+    comptime event: []const u8,
+    comptime Context: type,
+    ctx: *Context,
+    comptime f: *const fn (*Context, webapi.Event.EventFor(event)) void,
+) zjb.Handle {
+    std.debug.assert(!self.handle.isNull());
+    std.debug.assert(event.len > 0);
+    return webapi.boundEventListenerTypedHandle(
+        Context,
+        webapi.Event.EventFor(event),
+        event,
+        self.handle,
+        f,
+        ctx,
+    );
+}
+
+/// Like `addEventListenerRemovable`, transferring event handle ownership to
+/// `f`. Caller must `.release()` the returned listener handle.
+pub fn addEventListenerOwnedRemovable(
+    self: Element,
+    comptime event: []const u8,
+    comptime Context: type,
+    ctx: *Context,
+    comptime f: *const fn (*Context, webapi.Event.EventFor(event)) void,
+) zjb.Handle {
+    std.debug.assert(!self.handle.isNull());
+    std.debug.assert(event.len > 0);
+    return webapi.boundEventListenerTypedOwnedHandle(
+        Context,
+        webapi.Event.EventFor(event),
+        event,
+        self.handle,
+        f,
+        ctx,
+    );
+}
+
+/// Removes a listener previously attached via `addEventListenerRemovable`.
+/// Does not release `listener_h`.
+/// https://developer.mozilla.org/en-US/docs/Web/API/EventTarget/removeEventListener
+pub fn removeEventListener(
+    self: Element,
+    comptime event: []const u8,
+    listener_h: zjb.Handle,
+) void {
+    webapi.removeEventListener(event, self.handle, listener_h);
+}
+
+/// Requests that this element be displayed in fullscreen mode.
+/// Caller must `.release()` the returned `Promise`.
+/// https://developer.mozilla.org/en-US/docs/Web/API/Element/requestFullscreen
+pub fn requestFullscreen(self: Element) webapi.Promise.Typed(void) {
+    std.debug.assert(!self.handle.isNull());
+    const p = self.handle.call("requestFullscreen", .{}, zjb.Handle);
+    std.debug.assert(!p.isNull());
+    return .fromHandle(p);
+}
+
 /// Returns a `DOMRect` describing the element size and viewport position.
 /// https://developer.mozilla.org/en-US/docs/Web/API/Element/getBoundingClientRect
 pub fn getBoundingClientRect(self: Element) DOMRect {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(@backingInt(self.handle) != 0);
-    const h = self.handle.call("getBoundingClientRect", .{}, zjb.Handle);
+    const h = self.handle.call("getBoundingClientRect", .{}, webapi.Handle);
     return DOMRect.fromHandle(h);
 }
 
@@ -168,14 +235,14 @@ pub fn getBoundingClientRect(self: Element) DOMRect {
 pub fn appendChild(self: Element, child: Element) void {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(!child.handle.isNull());
-    self.handle.call("appendChild", .{child.handle}, zjb.Handle).release();
+    self.handle.call("appendChild", .{child.handle}, webapi.Handle).release();
 }
 
 /// Removes `child` from this element's children.
 pub fn removeChild(self: Element, child: Element) void {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(!child.handle.isNull());
-    self.handle.call("removeChild", .{child.handle}, zjb.Handle).release();
+    self.handle.call("removeChild", .{child.handle}, webapi.Handle).release();
 }
 
 /// Inserts `new_node` immediately before `ref_node` (or at end if null).
@@ -186,11 +253,11 @@ pub fn insertBefore(
 ) void {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(!new_node.handle.isNull());
-    const ref_h = if (ref_node) |r| r.handle else zjb.Handle.null;
+    const ref_h = if (ref_node) |r| r.handle else webapi.Handle.null;
     self.handle.call(
         "insertBefore",
         .{ new_node.handle, ref_h },
-        zjb.Handle,
+        webapi.Handle,
     ).release();
 }
 
@@ -198,7 +265,7 @@ pub fn insertBefore(
 pub fn firstChild(self: Element) ?Element {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(@backingInt(self.handle) != 0);
-    const fc = self.handle.get("firstChild", zjb.Handle);
+    const fc = self.handle.get("firstChild", webapi.Handle);
     if (fc.isNull()) {
         fc.release();
         return null;
@@ -229,7 +296,7 @@ pub const ScrollIntoViewOptions = struct {
 
     /// Converts these options into a JavaScript `ScrollIntoViewOptions` object
     /// handle. Caller must `.release()` the returned handle.
-    pub fn toHandle(self: ScrollIntoViewOptions) zjb.Handle {
+    pub fn toHandle(self: ScrollIntoViewOptions) webapi.Handle {
         const obj = webapi.Object.init();
         if (self.behavior) |b| obj.setString("behavior", b);
         if (self.block) |b| obj.setString("block", b);
@@ -318,7 +385,7 @@ pub fn getAttribute(
     const attr_h = self.handle.call(
         "getAttribute",
         .{zjb.constString(name)},
-        zjb.Handle,
+        webapi.Handle,
     );
     if (attr_h.isNull()) {
         attr_h.release();
@@ -339,7 +406,7 @@ pub fn getAttributeAlloc(
     const attr_h = self.handle.call(
         "getAttribute",
         .{zjb.constString(name)},
-        zjb.Handle,
+        webapi.Handle,
     );
     if (attr_h.isNull()) {
         attr_h.release();
@@ -382,7 +449,7 @@ pub fn setInnerHTML(self: Element, html: []const u8) void {
 pub fn getInnerHTMLAlloc(self: Element, allocator: std.mem.Allocator) ![]u8 {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(@backingInt(self.handle) != 0);
-    const h = self.handle.get("innerHTML", zjb.Handle);
+    const h = self.handle.get("innerHTML", webapi.Handle);
     if (h.isNull()) {
         h.release();
         return allocator.dupe(u8, "");
@@ -406,7 +473,7 @@ pub fn setClassName(self: Element, class_name: []const u8) void {
 pub fn getClassNameAlloc(self: Element, allocator: std.mem.Allocator) ![]u8 {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(@backingInt(self.handle) != 0);
-    const h = self.handle.get("className", zjb.Handle);
+    const h = self.handle.get("className", webapi.Handle);
     if (h.isNull()) {
         h.release();
         return allocator.dupe(u8, "");
@@ -429,7 +496,7 @@ pub fn getValueAlloc(
 ) !?[]u8 {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(@backingInt(self.handle) != 0);
-    const val_h = self.handle.get("value", zjb.Handle);
+    const val_h = self.handle.get("value", webapi.Handle);
     if (val_h.isNull()) {
         val_h.release();
         return null;
@@ -447,7 +514,7 @@ pub fn getValueWriter(
 ) std.Io.Writer.Error!bool {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(@backingInt(self.handle) != 0);
-    const val_h = self.handle.get("value", zjb.Handle);
+    const val_h = self.handle.get("value", webapi.Handle);
     if (val_h.isNull()) {
         val_h.release();
         return false;
@@ -470,7 +537,7 @@ pub fn setValue(self: Element, val: []const u8) void {
 pub fn getValueInt(self: Element) ?i32 {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(@backingInt(self.handle) != 0);
-    const val_h = self.handle.get("value", zjb.Handle);
+    const val_h = self.handle.get("value", webapi.Handle);
     if (val_h.isNull()) {
         val_h.release();
         return null;
@@ -487,7 +554,7 @@ pub fn getValueInt(self: Element) ?i32 {
 pub fn files(self: Element) webapi.File.List {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(@backingInt(self.handle) != 0);
-    const list_h = self.handle.get("files", zjb.Handle);
+    const list_h = self.handle.get("files", webapi.Handle);
     if (list_h.isNull()) {
         list_h.release();
         return .null;
@@ -508,6 +575,21 @@ pub fn setFiles(self: Element, file_list: webapi.File.List) void {
 /// Views this Element handle as an HTMLIFrameElement.
 pub fn asIFrame(self: Element) HTMLIFrameElement {
     return HTMLIFrameElement.fromElement(self);
+}
+
+/// Views this Element handle as an `HTMLCanvasElement` (`<canvas>`).
+pub fn asCanvas(self: Element) HTMLCanvasElement {
+    return HTMLCanvasElement.fromElement(self);
+}
+
+/// Views this Element handle as an `HTMLFormElement` (`<form>`).
+pub fn asForm(self: Element) HTMLFormElement {
+    return HTMLFormElement.fromElement(self);
+}
+
+/// Views this Element handle as an `HTMLInputElement` (`<input>`).
+pub fn asInput(self: Element) HTMLInputElement {
+    return HTMLInputElement.fromElement(self);
 }
 
 /// Views this Element handle as an `HTMLMediaElement` (`<audio>` or `<video>`).
@@ -532,14 +614,14 @@ pub fn scrollHeight(self: Element) f64 {
 /// NodeList iterator over DOM Elements returned by `querySelectorAll`.
 /// https://developer.mozilla.org/en-US/docs/Web/API/NodeList
 pub const Iterator = struct {
-    handle: zjb.Handle,
+    handle: webapi.Handle,
     len: usize = 0,
     pos: usize = 0,
 
     pub const @"null": Iterator = .{ .handle = .null };
 
     /// Wraps a non-null JS `NodeList` handle.
-    pub fn fromHandle(handle: zjb.Handle) Iterator {
+    pub fn fromHandle(handle: webapi.Handle) Iterator {
         std.debug.assert(!handle.isNull());
         std.debug.assert(@backingInt(handle) != 0);
         const len = handle.get("length", i32);
@@ -569,7 +651,7 @@ pub const Iterator = struct {
         const el = self.handle.call(
             "item",
             .{@as(i32, @intCast(cur))},
-            zjb.Handle,
+            webapi.Handle,
         );
         if (el.isNull()) return null;
         return Element.fromHandle(el);

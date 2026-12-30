@@ -246,14 +246,14 @@ fn drawSnapshotPlaceholder(self: *VideoInputDemo, text: []const u8) void {
     ctx.fillTextMaxWidth(text, w * 0.5, h * 0.5, w - 24.0);
 }
 
-fn onCameraError(self: *VideoInputDemo, err_h: zjb.Handle) void {
+fn onCameraError(self: *VideoInputDemo, err_h: webapi.Handle) void {
     defer if (!err_h.isNull()) err_h.release();
     self.request_pending = false;
     var name_buf: [64]u8 = undefined;
     var msg_buf: [192]u8 = undefined;
-    const name_h = err_h.get("name", zjb.Handle);
+    const name_h = err_h.get("name", webapi.Handle);
     defer name_h.release();
-    const msg_h = err_h.get("message", zjb.Handle);
+    const msg_h = err_h.get("message", webapi.Handle);
     defer msg_h.release();
     const err_name = webapi.String.readHandle(name_h, &name_buf);
     const err_msg = webapi.String.readHandle(msg_h, &msg_buf);

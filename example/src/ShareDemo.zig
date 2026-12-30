@@ -110,12 +110,12 @@ fn onShareDone(_: *ShareDemo) void {
     dom.document().setElemText("share-output", "Shared successfully.");
 }
 
-fn onShareError(_: *ShareDemo, err_h: zjb.Handle) void {
+fn onShareError(_: *ShareDemo, err_h: webapi.Handle) void {
     var name_buf: [64]u8 = undefined;
     var msg_buf: [192]u8 = undefined;
-    const name_h = err_h.get("name", zjb.Handle);
+    const name_h = err_h.get("name", webapi.Handle);
     defer name_h.release();
-    const msg_h = err_h.get("message", zjb.Handle);
+    const msg_h = err_h.get("message", webapi.Handle);
     defer msg_h.release();
     const err_name = webapi.String.readHandle(name_h, &name_buf);
     const err_msg = webapi.String.readHandle(msg_h, &msg_buf);

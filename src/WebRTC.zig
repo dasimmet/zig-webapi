@@ -55,7 +55,7 @@ pub const RTCConfiguration = struct {
 
     /// Converts this configuration into a JavaScript `RTCConfiguration` object
     /// handle. Caller must `.release()` the returned handle.
-    pub fn toHandle(self: RTCConfiguration) zjb.Handle {
+    pub fn toHandle(self: RTCConfiguration) webapi.Handle {
         const config = webapi.Object.init();
         const ice_servers = webapi.Array.init();
         defer ice_servers.release();
@@ -80,12 +80,12 @@ pub const RTCConfiguration = struct {
 /// Type-safe wrapper for a browser `RTCDataChannel`.
 /// https://developer.mozilla.org/en-US/docs/Web/API/RTCDataChannel
 pub const RTCDataChannel = struct {
-    handle: zjb.Handle,
+    handle: webapi.Handle,
 
     pub const @"null": RTCDataChannel = .{ .handle = .null };
 
     /// Wraps a non-null JS `RTCDataChannel` handle.
-    pub fn fromHandle(handle: zjb.Handle) RTCDataChannel {
+    pub fn fromHandle(handle: webapi.Handle) RTCDataChannel {
         std.debug.assert(!handle.isNull());
         std.debug.assert(@backingInt(handle) != 0);
         return .{ .handle = handle };
@@ -103,9 +103,9 @@ pub const RTCDataChannel = struct {
 
     /// Returns `true` if `self` and `other` reference the same JS object.
     pub fn eql(self: RTCDataChannel, other: anytype) bool {
-        const other_h: zjb.Handle = switch (@TypeOf(other)) {
+        const other_h: webapi.Handle = switch (@TypeOf(other)) {
             RTCDataChannel => other.handle,
-            zjb.Handle => other,
+            webapi.Handle => other,
             else => other.handle,
         };
         return self.handle.eql(other_h);
@@ -136,8 +136,8 @@ pub const RTCDataChannel = struct {
     /// Returns an owned JS string handle for `dataChannel.readyState`.
     /// Caller must `.release()` the returned handle.
     /// https://developer.mozilla.org/en-US/docs/Web/API/RTCDataChannel/readyState
-    pub fn readyState(self: RTCDataChannel) zjb.Handle {
-        return self.handle.get("readyState", zjb.Handle);
+    pub fn readyState(self: RTCDataChannel) webapi.Handle {
+        return self.handle.get("readyState", webapi.Handle);
     }
 
     /// Returns `true` if this handle is non-null and `readyState` is `"open"`.
@@ -196,12 +196,12 @@ pub const RTCDataChannel = struct {
 /// Type-safe wrapper for a browser `RTCSessionDescription`.
 /// https://developer.mozilla.org/en-US/docs/Web/API/RTCSessionDescription
 pub const RTCSessionDescription = struct {
-    handle: zjb.Handle,
+    handle: webapi.Handle,
 
     pub const @"null": RTCSessionDescription = .{ .handle = .null };
 
     /// Wraps a non-null JS `RTCSessionDescription` handle.
-    pub fn fromHandle(handle: zjb.Handle) RTCSessionDescription {
+    pub fn fromHandle(handle: webapi.Handle) RTCSessionDescription {
         std.debug.assert(!handle.isNull());
         std.debug.assert(@backingInt(handle) != 0);
         return .{ .handle = handle };
@@ -209,7 +209,7 @@ pub const RTCSessionDescription = struct {
 
     /// Constructs an `RTCSessionDescription` from a JS `RTCSessionDescriptionInit`
     /// object handle. Caller must `.release()` the returned wrapper.
-    pub fn init(init_dict: zjb.Handle) RTCSessionDescription {
+    pub fn init(init_dict: webapi.Handle) RTCSessionDescription {
         return fromHandle(
             zjb.global("RTCSessionDescription").new(.{init_dict}),
         );
@@ -240,26 +240,26 @@ pub const RTCSessionDescription = struct {
 
     /// Returns an owned JS string handle for `description.sdp`.
     /// Caller must `.release()` the returned handle.
-    pub fn sdp(self: RTCSessionDescription) zjb.Handle {
-        return self.handle.get("sdp", zjb.Handle);
+    pub fn sdp(self: RTCSessionDescription) webapi.Handle {
+        return self.handle.get("sdp", webapi.Handle);
     }
 
     /// Returns an owned JS string handle for `description.type`.
     /// Caller must `.release()` the returned handle.
-    pub fn @"type"(self: RTCSessionDescription) zjb.Handle {
-        return self.handle.get("type", zjb.Handle);
+    pub fn @"type"(self: RTCSessionDescription) webapi.Handle {
+        return self.handle.get("type", webapi.Handle);
     }
 };
 
 /// Type-safe wrapper for an `RTCIceCandidate`.
 /// https://developer.mozilla.org/en-US/docs/Web/API/RTCIceCandidate
 pub const RTCIceCandidate = struct {
-    handle: zjb.Handle,
+    handle: webapi.Handle,
 
     pub const @"null": RTCIceCandidate = .{ .handle = .null };
 
     /// Wraps a non-null JS `RTCIceCandidate` handle.
-    pub fn fromHandle(handle: zjb.Handle) RTCIceCandidate {
+    pub fn fromHandle(handle: webapi.Handle) RTCIceCandidate {
         std.debug.assert(!handle.isNull());
         std.debug.assert(@backingInt(handle) != 0);
         return .{ .handle = handle };
@@ -277,20 +277,20 @@ pub const RTCIceCandidate = struct {
 
     /// Returns an owned JS string handle for `iceCandidate.candidate`.
     /// Caller must `.release()` the returned handle.
-    pub fn candidate(self: RTCIceCandidate) zjb.Handle {
-        return self.handle.get("candidate", zjb.Handle);
+    pub fn candidate(self: RTCIceCandidate) webapi.Handle {
+        return self.handle.get("candidate", webapi.Handle);
     }
 };
 
 /// Type-safe wrapper for a browser `RTCPeerConnection`.
 /// https://developer.mozilla.org/en-US/docs/Web/API/RTCPeerConnection
 pub const RTCPeerConnection = struct {
-    handle: zjb.Handle,
+    handle: webapi.Handle,
 
     pub const @"null": RTCPeerConnection = .{ .handle = .null };
 
     /// Wraps a non-null JS `RTCPeerConnection` handle.
-    pub fn fromHandle(handle: zjb.Handle) RTCPeerConnection {
+    pub fn fromHandle(handle: webapi.Handle) RTCPeerConnection {
         std.debug.assert(!handle.isNull());
         std.debug.assert(@backingInt(handle) != 0);
         return .{ .handle = handle };
@@ -298,7 +298,7 @@ pub const RTCPeerConnection = struct {
 
     /// Constructs a new `RTCPeerConnection` with `config` (e.g. from
     /// `RTCConfiguration.toHandle()`). Caller must `.release()` the wrapper.
-    pub fn init(config: zjb.Handle) RTCPeerConnection {
+    pub fn init(config: webapi.Handle) RTCPeerConnection {
         return fromHandle(
             zjb.global("RTCPeerConnection").new(.{config}),
         );
@@ -316,9 +316,9 @@ pub const RTCPeerConnection = struct {
 
     /// Returns `true` if `self` and `other` reference the same JS object.
     pub fn eql(self: RTCPeerConnection, other: anytype) bool {
-        const other_h: zjb.Handle = switch (@TypeOf(other)) {
+        const other_h: webapi.Handle = switch (@TypeOf(other)) {
             RTCPeerConnection => other.handle,
-            zjb.Handle => other,
+            webapi.Handle => other,
             else => other.handle,
         };
         return self.handle.eql(other_h);
@@ -341,7 +341,7 @@ pub const RTCPeerConnection = struct {
         const label_s = zjb.string(label);
         defer label_s.release();
         return RTCDataChannel.fromHandle(
-            self.handle.call("createDataChannel", .{label_s}, zjb.Handle),
+            self.handle.call("createDataChannel", .{label_s}, webapi.Handle),
         );
     }
 
@@ -353,7 +353,7 @@ pub const RTCPeerConnection = struct {
         comptime Context: type,
         ctx: *Context,
         comptime on_ok: ?*const fn (*Context, RTCSessionDescription) void,
-        comptime on_err: ?*const fn (*Context, zjb.Handle) void,
+        comptime on_err: ?*const fn (*Context, webapi.Handle) void,
     ) void {
         self.callPromiseMethod(
             "createOffer",
@@ -368,14 +368,14 @@ pub const RTCPeerConnection = struct {
     }
 
     /// Like `createOffer`, but the callback owns the `RTCSessionDescription`
-    /// (or rejection `zjb.Handle`) and must `.release()` it.
+    /// (or rejection `webapi.Handle`) and must `.release()` it.
     /// https://developer.mozilla.org/en-US/docs/Web/API/RTCPeerConnection/createOffer
     pub inline fn createOfferOwned(
         self: RTCPeerConnection,
         comptime Context: type,
         ctx: *Context,
         comptime on_ok: ?*const fn (*Context, RTCSessionDescription) void,
-        comptime on_err: ?*const fn (*Context, zjb.Handle) void,
+        comptime on_err: ?*const fn (*Context, webapi.Handle) void,
     ) void {
         self.callPromiseMethod(
             "createOffer",
@@ -397,7 +397,7 @@ pub const RTCPeerConnection = struct {
         comptime Context: type,
         ctx: *Context,
         comptime on_ok: ?*const fn (*Context, RTCSessionDescription) void,
-        comptime on_err: ?*const fn (*Context, zjb.Handle) void,
+        comptime on_err: ?*const fn (*Context, webapi.Handle) void,
     ) void {
         self.callPromiseMethod(
             "createAnswer",
@@ -412,14 +412,14 @@ pub const RTCPeerConnection = struct {
     }
 
     /// Like `createAnswer`, but the callback owns the `RTCSessionDescription`
-    /// (or rejection `zjb.Handle`) and must `.release()` it.
+    /// (or rejection `webapi.Handle`) and must `.release()` it.
     /// https://developer.mozilla.org/en-US/docs/Web/API/RTCPeerConnection/createAnswer
     pub inline fn createAnswerOwned(
         self: RTCPeerConnection,
         comptime Context: type,
         ctx: *Context,
         comptime on_ok: ?*const fn (*Context, RTCSessionDescription) void,
-        comptime on_err: ?*const fn (*Context, zjb.Handle) void,
+        comptime on_err: ?*const fn (*Context, webapi.Handle) void,
     ) void {
         self.callPromiseMethod(
             "createAnswer",
@@ -442,7 +442,7 @@ pub const RTCPeerConnection = struct {
         comptime Context: type,
         ctx: *Context,
         comptime on_ok: ?*const fn (*Context) void,
-        comptime on_err: ?*const fn (*Context, zjb.Handle) void,
+        comptime on_err: ?*const fn (*Context, webapi.Handle) void,
     ) void {
         self.callPromiseMethod(
             "setLocalDescription",
@@ -456,7 +456,7 @@ pub const RTCPeerConnection = struct {
         );
     }
 
-    /// Like `setLocalDescription`, but `on_err` owns the rejection `zjb.Handle`
+    /// Like `setLocalDescription`, but `on_err` owns the rejection `webapi.Handle`
     /// and must `.release()` it.
     /// https://developer.mozilla.org/en-US/docs/Web/API/RTCPeerConnection/setLocalDescription
     pub inline fn setLocalDescriptionOwned(
@@ -465,7 +465,7 @@ pub const RTCPeerConnection = struct {
         comptime Context: type,
         ctx: *Context,
         comptime on_ok: ?*const fn (*Context) void,
-        comptime on_err: ?*const fn (*Context, zjb.Handle) void,
+        comptime on_err: ?*const fn (*Context, webapi.Handle) void,
     ) void {
         self.callPromiseMethod(
             "setLocalDescription",
@@ -488,7 +488,7 @@ pub const RTCPeerConnection = struct {
         comptime Context: type,
         ctx: *Context,
         comptime on_ok: ?*const fn (*Context) void,
-        comptime on_err: ?*const fn (*Context, zjb.Handle) void,
+        comptime on_err: ?*const fn (*Context, webapi.Handle) void,
     ) void {
         self.callPromiseMethod(
             "setRemoteDescription",
@@ -503,7 +503,7 @@ pub const RTCPeerConnection = struct {
     }
 
     /// Like `setRemoteDescription`, but `on_err` owns the rejection
-    /// `zjb.Handle` and must `.release()` it.
+    /// `webapi.Handle` and must `.release()` it.
     /// https://developer.mozilla.org/en-US/docs/Web/API/RTCPeerConnection/setRemoteDescription
     pub inline fn setRemoteDescriptionOwned(
         self: RTCPeerConnection,
@@ -511,7 +511,7 @@ pub const RTCPeerConnection = struct {
         comptime Context: type,
         ctx: *Context,
         comptime on_ok: ?*const fn (*Context) void,
-        comptime on_err: ?*const fn (*Context, zjb.Handle) void,
+        comptime on_err: ?*const fn (*Context, webapi.Handle) void,
     ) void {
         self.callPromiseMethod(
             "setRemoteDescription",
@@ -534,11 +534,11 @@ pub const RTCPeerConnection = struct {
         comptime Context: type,
         ctx: *Context,
         comptime on_ok: ?*const webapi.Promise.Typed(ResType).OkFn(Context),
-        comptime on_err: ?*const fn (*Context, zjb.Handle) void,
+        comptime on_err: ?*const fn (*Context, webapi.Handle) void,
     ) void {
         std.debug.assert(!self.handle.isNull());
         std.debug.assert(@backingInt(self.handle) != 0);
-        const p_h = self.handle.call(method, args, zjb.Handle);
+        const p_h = self.handle.call(method, args, webapi.Handle);
         const p = webapi.Promise.Typed(ResType).fromHandle(p_h);
         defer p.release();
         if (on_ok != null or on_err != null) {
@@ -554,7 +554,7 @@ pub const RTCPeerConnection = struct {
     /// https://developer.mozilla.org/en-US/docs/Web/API/RTCPeerConnection/connectionState
     pub fn connectionState(self: RTCPeerConnection) ConnectionState {
         if (self.handle.isNull()) return .unknown;
-        const h = self.handle.get("connectionState", zjb.Handle);
+        const h = self.handle.get("connectionState", webapi.Handle);
         if (h.isNull()) return .unknown;
         defer h.release();
         var buf: [32]u8 = undefined;
@@ -566,7 +566,7 @@ pub const RTCPeerConnection = struct {
     /// https://developer.mozilla.org/en-US/docs/Web/API/RTCPeerConnection/iceConnectionState
     pub fn iceConnectionState(self: RTCPeerConnection) IceConnectionState {
         if (self.handle.isNull()) return .unknown;
-        const h = self.handle.get("iceConnectionState", zjb.Handle);
+        const h = self.handle.get("iceConnectionState", webapi.Handle);
         if (h.isNull()) return .unknown;
         defer h.release();
         var buf: [32]u8 = undefined;
@@ -578,7 +578,7 @@ pub const RTCPeerConnection = struct {
     /// https://developer.mozilla.org/en-US/docs/Web/API/RTCPeerConnection/signalingState
     pub fn signalingState(self: RTCPeerConnection) SignalingState {
         if (self.handle.isNull()) return .unknown;
-        const h = self.handle.get("signalingState", zjb.Handle);
+        const h = self.handle.get("signalingState", webapi.Handle);
         if (h.isNull()) return .unknown;
         defer h.release();
         var buf: [32]u8 = undefined;
@@ -591,7 +591,7 @@ pub const RTCPeerConnection = struct {
     /// https://developer.mozilla.org/en-US/docs/Web/API/RTCPeerConnection/iceGatheringState
     pub fn iceGatheringState(self: RTCPeerConnection) IceGatheringState {
         if (self.handle.isNull()) return .unknown;
-        const h = self.handle.get("iceGatheringState", zjb.Handle);
+        const h = self.handle.get("iceGatheringState", webapi.Handle);
         if (h.isNull()) return .unknown;
         defer h.release();
         var buf: [32]u8 = undefined;
@@ -603,7 +603,7 @@ pub const RTCPeerConnection = struct {
     /// `.null` if unset). Caller must `.release()` when non-null.
     /// https://developer.mozilla.org/en-US/docs/Web/API/RTCPeerConnection/localDescription
     pub fn localDescription(self: RTCPeerConnection) RTCSessionDescription {
-        const h = self.handle.get("localDescription", zjb.Handle);
+        const h = self.handle.get("localDescription", webapi.Handle);
         if (h.isNull()) return .null;
         return RTCSessionDescription.fromHandle(h);
     }

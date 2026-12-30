@@ -12,12 +12,12 @@ const dom = webapi.dom;
 const zjb = webapi.zjb;
 
 // File-level struct members
-handle: zjb.Handle,
+handle: webapi.Handle,
 pub const @"null": ServiceWorkerRegistration = .{ .handle = .null };
 
 // Public functions
 /// Wraps a non-null JS `ServiceWorkerRegistration` handle.
-pub fn fromHandle(handle: zjb.Handle) ServiceWorkerRegistration {
+pub fn fromHandle(handle: webapi.Handle) ServiceWorkerRegistration {
     std.debug.assert(!handle.isNull());
     std.debug.assert(@backingInt(handle) != 0);
     return .{ .handle = handle };
@@ -37,7 +37,7 @@ pub fn release(self: ServiceWorkerRegistration) void {
 pub fn installing(self: ServiceWorkerRegistration) ServiceWorker {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(@backingInt(self.handle) != 0);
-    const h = self.handle.get("installing", zjb.Handle);
+    const h = self.handle.get("installing", webapi.Handle);
     if (h.isNull()) return .null;
     return ServiceWorker.fromHandle(h);
 }

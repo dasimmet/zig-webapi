@@ -11,12 +11,12 @@ const MediaQueryList = @This();
 const zjb = webapi.zjb;
 
 // File-level struct members
-handle: zjb.Handle,
+handle: webapi.Handle,
 pub const @"null": MediaQueryList = .{ .handle = .null };
 
 // Public functions
 /// Wraps a non-null JS `MediaQueryList` handle.
-pub fn fromHandle(handle: zjb.Handle) MediaQueryList {
+pub fn fromHandle(handle: webapi.Handle) MediaQueryList {
     std.debug.assert(!handle.isNull());
     std.debug.assert(@backingInt(handle) != 0);
     return .{ .handle = handle };
@@ -45,7 +45,7 @@ pub fn matches(self: MediaQueryList) bool {
 pub fn media(self: MediaQueryList, buf: []u8) []u8 {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(buf.len > 0);
-    const media_h = self.handle.get("media", zjb.Handle);
+    const media_h = self.handle.get("media", webapi.Handle);
     defer media_h.release();
     return webapi.String.readHandle(media_h, buf);
 }

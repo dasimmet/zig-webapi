@@ -13,7 +13,7 @@ const zjb = webapi.zjb;
 
 // File-level struct members
 /// Underlying JavaScript `DecompressionStream` handle.
-handle: zjb.Handle,
+handle: webapi.Handle,
 pub const @"null": DecompressionStream = .{ .handle = .null };
 
 // Types
@@ -30,11 +30,11 @@ pub const CompressionFormat = enum {
 /// Wrapper around a JavaScript `ReadableStream` instance.
 /// https://developer.mozilla.org/en-US/docs/Web/API/ReadableStream
 pub const ReadableStream = struct {
-    handle: zjb.Handle,
+    handle: webapi.Handle,
     pub const @"null": ReadableStream = .{ .handle = .null };
 
     /// Wraps an existing non-null JavaScript `ReadableStream` handle.
-    pub fn fromHandle(handle: zjb.Handle) ReadableStream {
+    pub fn fromHandle(handle: webapi.Handle) ReadableStream {
         std.debug.assert(!handle.isNull());
         std.debug.assert(@backingInt(handle) != 0);
         return .{ .handle = handle };
@@ -61,7 +61,7 @@ pub const ReadableStream = struct {
     /// https://developer.mozilla.org/en-US/docs/Web/API/ReadableStream/cancel
     pub fn cancel(self: ReadableStream) webapi.Promise {
         std.debug.assert(!self.handle.isNull());
-        const p = self.handle.call("cancel", .{}, zjb.Handle);
+        const p = self.handle.call("cancel", .{}, webapi.Handle);
         std.debug.assert(!p.isNull());
         return .fromHandle(p);
     }
@@ -80,11 +80,11 @@ pub const ReadableStream = struct {
 /// Wrapper around a JavaScript `WritableStreamDefaultWriter` instance.
 /// https://developer.mozilla.org/en-US/docs/Web/API/WritableStreamDefaultWriter
 pub const WritableStreamDefaultWriter = struct {
-    handle: zjb.Handle,
+    handle: webapi.Handle,
     pub const @"null": WritableStreamDefaultWriter = .{ .handle = .null };
 
     /// Wraps an existing non-null `WritableStreamDefaultWriter` handle.
-    pub fn fromHandle(handle: zjb.Handle) WritableStreamDefaultWriter {
+    pub fn fromHandle(handle: webapi.Handle) WritableStreamDefaultWriter {
         std.debug.assert(!handle.isNull());
         std.debug.assert(@backingInt(handle) != 0);
         return .{ .handle = handle };
@@ -104,11 +104,11 @@ pub const WritableStreamDefaultWriter = struct {
     /// https://developer.mozilla.org/en-US/docs/Web/API/WritableStreamDefaultWriter/write
     pub fn write(
         self: WritableStreamDefaultWriter,
-        chunk: zjb.Handle,
+        chunk: webapi.Handle,
     ) webapi.Promise {
         std.debug.assert(!self.handle.isNull());
         std.debug.assert(!chunk.isNull());
-        const p = self.handle.call("write", .{chunk}, zjb.Handle);
+        const p = self.handle.call("write", .{chunk}, webapi.Handle);
         std.debug.assert(!p.isNull());
         return .fromHandle(p);
     }
@@ -130,7 +130,7 @@ pub const WritableStreamDefaultWriter = struct {
     /// https://developer.mozilla.org/en-US/docs/Web/API/WritableStreamDefaultWriter/close
     pub fn close(self: WritableStreamDefaultWriter) webapi.Promise {
         std.debug.assert(!self.handle.isNull());
-        const p = self.handle.call("close", .{}, zjb.Handle);
+        const p = self.handle.call("close", .{}, webapi.Handle);
         std.debug.assert(!p.isNull());
         return .fromHandle(p);
     }
@@ -146,11 +146,11 @@ pub const WritableStreamDefaultWriter = struct {
 /// Wrapper around a JavaScript `WritableStream` instance.
 /// https://developer.mozilla.org/en-US/docs/Web/API/WritableStream
 pub const WritableStream = struct {
-    handle: zjb.Handle,
+    handle: webapi.Handle,
     pub const @"null": WritableStream = .{ .handle = .null };
 
     /// Wraps an existing non-null JavaScript `WritableStream` handle.
-    pub fn fromHandle(handle: zjb.Handle) WritableStream {
+    pub fn fromHandle(handle: webapi.Handle) WritableStream {
         std.debug.assert(!handle.isNull());
         std.debug.assert(@backingInt(handle) != 0);
         return .{ .handle = handle };
@@ -177,7 +177,7 @@ pub const WritableStream = struct {
     /// https://developer.mozilla.org/en-US/docs/Web/API/WritableStream/getWriter
     pub fn getWriter(self: WritableStream) WritableStreamDefaultWriter {
         std.debug.assert(!self.handle.isNull());
-        const w = self.handle.call("getWriter", .{}, zjb.Handle);
+        const w = self.handle.call("getWriter", .{}, webapi.Handle);
         std.debug.assert(!w.isNull());
         return .fromHandle(w);
     }
@@ -186,7 +186,7 @@ pub const WritableStream = struct {
     /// https://developer.mozilla.org/en-US/docs/Web/API/WritableStream/close
     pub fn close(self: WritableStream) webapi.Promise {
         std.debug.assert(!self.handle.isNull());
-        const p = self.handle.call("close", .{}, zjb.Handle);
+        const p = self.handle.call("close", .{}, webapi.Handle);
         std.debug.assert(!p.isNull());
         return .fromHandle(p);
     }
@@ -221,7 +221,7 @@ pub fn tryInit(format: CompressionFormat) ?DecompressionStream {
 // Public functions
 
 /// Wraps an existing non-null JavaScript `DecompressionStream` handle.
-pub fn fromHandle(handle: zjb.Handle) DecompressionStream {
+pub fn fromHandle(handle: webapi.Handle) DecompressionStream {
     std.debug.assert(!handle.isNull());
     std.debug.assert(@backingInt(handle) != 0);
     return .{ .handle = handle };
@@ -241,7 +241,7 @@ pub fn release(self: DecompressionStream) void {
 /// https://developer.mozilla.org/en-US/docs/Web/API/DecompressionStream/readable
 pub fn readable(self: DecompressionStream) ReadableStream {
     std.debug.assert(!self.handle.isNull());
-    const r = self.handle.get("readable", zjb.Handle);
+    const r = self.handle.get("readable", webapi.Handle);
     std.debug.assert(!r.isNull());
     return .fromHandle(r);
 }
@@ -250,7 +250,7 @@ pub fn readable(self: DecompressionStream) ReadableStream {
 /// https://developer.mozilla.org/en-US/docs/Web/API/DecompressionStream/writable
 pub fn writable(self: DecompressionStream) WritableStream {
     std.debug.assert(!self.handle.isNull());
-    const w = self.handle.get("writable", zjb.Handle);
+    const w = self.handle.get("writable", webapi.Handle);
     std.debug.assert(!w.isNull());
     return .fromHandle(w);
 }
@@ -269,7 +269,7 @@ pub fn decompress(
 /// decoded payload.
 pub fn decompressHandle(
     format: CompressionFormat,
-    bytes_handle: zjb.Handle,
+    bytes_handle: webapi.Handle,
 ) webapi.Fetch.Response {
     return transformHandle("DecompressionStream", format, bytes_handle);
 }
@@ -292,7 +292,7 @@ pub fn transformBytes(
 pub fn transformHandle(
     comptime ctor_name: []const u8,
     format: CompressionFormat,
-    bytes_handle: zjb.Handle,
+    bytes_handle: webapi.Handle,
 ) webapi.Fetch.Response {
     std.debug.assert(!bytes_handle.isNull());
     std.debug.assert(@backingInt(bytes_handle) != 0);
@@ -303,7 +303,7 @@ pub fn transformHandle(
     std.debug.assert(!stream.isNull());
     defer stream.release();
 
-    const w_h = stream.get("writable", zjb.Handle);
+    const w_h = stream.get("writable", webapi.Handle);
     std.debug.assert(!w_h.isNull());
     const w_stream = WritableStream.fromHandle(w_h);
     defer w_stream.release();
@@ -314,7 +314,7 @@ pub fn transformHandle(
     writer.write(bytes_handle).release();
     writer.close().release();
 
-    const r_h = stream.get("readable", zjb.Handle);
+    const r_h = stream.get("readable", webapi.Handle);
     std.debug.assert(!r_h.isNull());
     const r_stream = ReadableStream.fromHandle(r_h);
     defer r_stream.release();

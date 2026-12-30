@@ -13,13 +13,13 @@ const SharedWorker = @This();
 const zjb = webapi.zjb;
 
 // File-level struct members
-handle: zjb.Handle,
+handle: webapi.Handle,
 pub const @"null": SharedWorker = .{ .handle = .null };
 
 // Public functions
 /// Returns true if `SharedWorker` is available in the current global scope.
 pub fn isSupported() bool {
-    const cls = zjb.ConstHandle.global.get("SharedWorker", zjb.Handle);
+    const cls = zjb.ConstHandle.global.get("SharedWorker", webapi.Handle);
     defer cls.release();
     return !cls.isNull();
 }
@@ -41,7 +41,7 @@ pub fn init(script_url: []const u8, options: ?Worker.Options) SharedWorker {
 }
 
 /// Wraps a non-null JS SharedWorker handle.
-pub fn fromHandle(handle: zjb.Handle) SharedWorker {
+pub fn fromHandle(handle: webapi.Handle) SharedWorker {
     std.debug.assert(!handle.isNull());
     std.debug.assert(@backingInt(handle) != 0);
     return .{ .handle = handle };
@@ -63,7 +63,7 @@ pub fn release(self: SharedWorker) void {
 pub fn port(self: SharedWorker) MessagePort {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(@backingInt(self.handle) != 0);
-    return MessagePort.fromHandle(self.handle.get("port", zjb.Handle));
+    return MessagePort.fromHandle(self.handle.get("port", webapi.Handle));
 }
 
 /// Attaches a context-bound listener receiving `Worker.EventFor(event)`.

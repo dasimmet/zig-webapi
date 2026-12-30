@@ -32,7 +32,7 @@ pub const Data = struct {
     }
 
     /// Serializes this `ShareData` into a newly allocated JS object handle.
-    pub fn toHandle(self: Data) zjb.Handle {
+    pub fn toHandle(self: Data) webapi.Handle {
         std.debug.assert(!self.isEmpty());
         const obj = webapi.Object.init();
 

@@ -13,12 +13,12 @@ const MediaStream = webapi.MediaStream;
 const zjb = webapi.zjb;
 
 // File-level struct members
-handle: zjb.Handle,
+handle: webapi.Handle,
 pub const @"null": MediaStreamAudioSourceNode = .{ .handle = .null };
 
 // Public functions
 /// Wraps a non-null JS `MediaStreamAudioSourceNode` handle.
-pub fn fromHandle(handle: zjb.Handle) MediaStreamAudioSourceNode {
+pub fn fromHandle(handle: webapi.Handle) MediaStreamAudioSourceNode {
     std.debug.assert(!handle.isNull());
     std.debug.assert(@backingInt(handle) != 0);
     return .{ .handle = handle };
@@ -40,7 +40,7 @@ pub fn release(self: MediaStreamAudioSourceNode) void {
 pub fn mediaStream(self: MediaStreamAudioSourceNode) MediaStream {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(@backingInt(self.handle) != 0);
-    const h = self.handle.get("mediaStream", zjb.Handle);
+    const h = self.handle.get("mediaStream", webapi.Handle);
     if (h.isNull()) return .null;
     return MediaStream.fromHandle(h);
 }

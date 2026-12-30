@@ -17,7 +17,7 @@ const zjb = webapi.zjb;
 /// WHATWG/ICU encoding label supported by the host runtime.
 /// https://developer.mozilla.org/en-US/docs/Web/API/TextDecoder
 pub const TextDecoder = struct {
-    handle: zjb.Handle,
+    handle: webapi.Handle,
     pub const @"null": TextDecoder = .{ .handle = .null };
 
     /// Creates a UTF-8 `TextDecoder`. Caller must `.release()`.
@@ -40,7 +40,7 @@ pub const TextDecoder = struct {
     }
 
     /// Wraps a non-null JavaScript `TextDecoder` handle.
-    pub fn fromHandle(handle: zjb.Handle) TextDecoder {
+    pub fn fromHandle(handle: webapi.Handle) TextDecoder {
         std.debug.assert(!handle.isNull());
         std.debug.assert(@backingInt(handle) != 0);
         return .{ .handle = handle };
@@ -57,9 +57,9 @@ pub const TextDecoder = struct {
     }
 
     /// Decodes a `Uint8Array`/`ArrayBufferView` handle into a JS string handle.
-    pub fn decode(self: TextDecoder, handle: zjb.Handle) zjb.Handle {
+    pub fn decode(self: TextDecoder, handle: webapi.Handle) webapi.Handle {
         std.debug.assert(!self.handle.isNull());
-        return self.handle.call("decode", .{handle}, zjb.Handle);
+        return self.handle.call("decode", .{handle}, webapi.Handle);
     }
 
     /// Decodes raw bytes into a newly allocated UTF-8 slice.
@@ -81,24 +81,24 @@ pub const TextDecoder = struct {
 
 /// Encodes a JavaScript string handle into a `Uint8Array` handle using
 /// `TextEncoder.encode`. Does not release the original string handle.
-pub fn encode(handle: zjb.Handle) zjb.Handle {
+pub fn encode(handle: webapi.Handle) webapi.Handle {
     initCodec();
-    return _codec.?.encoder.call("encode", .{handle}, zjb.Handle);
+    return _codec.?.encoder.call("encode", .{handle}, webapi.Handle);
 }
 
 /// Decodes a JavaScript `Uint8Array` handle into a string handle using
 /// `TextDecoder.decode`. Does not release the original array handle.
-pub fn decode(handle: zjb.Handle) zjb.Handle {
+pub fn decode(handle: webapi.Handle) webapi.Handle {
     initCodec();
-    return _codec.?.decoder.call("decode", .{handle}, zjb.Handle);
+    return _codec.?.decoder.call("decode", .{handle}, webapi.Handle);
 }
 
 /// Decodes a `Uint8Array` handle with `encoding`, falling back to UTF-8 if the
 /// host does not recognize `encoding`.
 pub fn decodeWithEncoding(
-    handle: zjb.Handle,
+    handle: webapi.Handle,
     encoding: []const u8,
-) zjb.Handle {
+) webapi.Handle {
     if (TextDecoder.tryInit(encoding)) |dec| {
         defer dec.release();
         return dec.decode(handle);
@@ -126,8 +126,8 @@ pub fn decodeWithEncodingAlloc(
 
 // Private declarations
 var _codec: ?struct {
-    encoder: zjb.Handle,
-    decoder: zjb.Handle,
+    encoder: webapi.Handle,
+    decoder: webapi.Handle,
 } = null;
 
 /// Initializes cached singleton instances of JavaScript `TextEncoder` and

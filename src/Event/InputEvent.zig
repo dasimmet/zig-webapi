@@ -13,12 +13,12 @@ const InputEvent = @This();
 const zjb = webapi.zjb;
 
 // File-level struct members
-handle: zjb.Handle,
+handle: webapi.Handle,
 pub const @"null": InputEvent = .{ .handle = .null };
 
 // Public functions
 /// Wraps a non-null JS InputEvent handle.
-pub fn fromHandle(handle: zjb.Handle) InputEvent {
+pub fn fromHandle(handle: webapi.Handle) InputEvent {
     std.debug.assert(!handle.isNull());
     std.debug.assert(@backingInt(handle) != 0);
     return .{ .handle = handle };
@@ -63,7 +63,7 @@ pub fn stopPropagation(self: InputEvent) void {
 pub fn data(self: InputEvent, buf: []u8) ?[]u8 {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(buf.len > 0);
-    const data_h = self.handle.get("data", zjb.Handle);
+    const data_h = self.handle.get("data", webapi.Handle);
     defer data_h.release();
     if (data_h.isNull()) return null;
     return webapi.String.readHandle(data_h, buf);
@@ -78,7 +78,7 @@ pub fn dataAlloc(
 ) !?[]u8 {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(@backingInt(self.handle) != 0);
-    const data_h = self.handle.get("data", zjb.Handle);
+    const data_h = self.handle.get("data", webapi.Handle);
     defer data_h.release();
     if (data_h.isNull()) return null;
     return try webapi.String.readHandleAlloc(allocator, data_h);
@@ -93,7 +93,7 @@ pub fn dataWriter(
 ) std.Io.Writer.Error!bool {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(@backingInt(self.handle) != 0);
-    const data_h = self.handle.get("data", zjb.Handle);
+    const data_h = self.handle.get("data", webapi.Handle);
     if (data_h.isNull()) {
         data_h.release();
         return false;
@@ -108,7 +108,7 @@ pub fn dataWriter(
 pub fn inputType(self: InputEvent, buf: []u8) []u8 {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(buf.len > 0);
-    const type_h = self.handle.get("inputType", zjb.Handle);
+    const type_h = self.handle.get("inputType", webapi.Handle);
     defer type_h.release();
     return webapi.String.readHandle(type_h, buf);
 }

@@ -12,7 +12,7 @@ const Geolocation = @This();
 const zjb = webapi.zjb;
 
 // File-level struct members
-handle: zjb.Handle,
+handle: webapi.Handle,
 pub const @"null": Geolocation = .{ .handle = .null };
 
 // Types
@@ -36,7 +36,7 @@ pub const Options = struct {
 
     /// Converts these options into a newly allocated JS `PositionOptions`
     /// object handle.
-    pub fn toHandle(self: Options) zjb.Handle {
+    pub fn toHandle(self: Options) webapi.Handle {
         const obj = zjb.global("Object").new(.{});
         std.debug.assert(!obj.isNull());
         obj.set("enableHighAccuracy", self.enable_high_accuracy);
@@ -62,7 +62,7 @@ pub const Coordinates = struct {
     speed: ?f64 = null,
 
     /// Extracts coordinate fields from a JS `GeolocationCoordinates` handle.
-    pub fn fromHandle(handle: zjb.Handle) Coordinates {
+    pub fn fromHandle(handle: webapi.Handle) Coordinates {
         if (handle.isNull()) return .{};
         return .{
             .latitude = handle.get("latitude", f64),
@@ -79,11 +79,11 @@ pub const Coordinates = struct {
 /// Type-safe wrapper for `GeolocationPosition`.
 /// https://developer.mozilla.org/en-US/docs/Web/API/GeolocationPosition
 pub const Position = struct {
-    handle: zjb.Handle,
+    handle: webapi.Handle,
     pub const @"null": Position = .{ .handle = .null };
 
     /// Wraps a non-null JS `GeolocationPosition` handle.
-    pub fn fromHandle(handle: zjb.Handle) Position {
+    pub fn fromHandle(handle: webapi.Handle) Position {
         std.debug.assert(!handle.isNull());
         std.debug.assert(@backingInt(handle) != 0);
         return .{ .handle = handle };
@@ -104,7 +104,7 @@ pub const Position = struct {
     pub fn coords(self: Position) Coordinates {
         std.debug.assert(!self.handle.isNull());
         std.debug.assert(@backingInt(self.handle) != 0);
-        const coords_h = self.handle.get("coords", zjb.Handle);
+        const coords_h = self.handle.get("coords", webapi.Handle);
         defer coords_h.release();
         return Coordinates.fromHandle(coords_h);
     }
@@ -131,11 +131,11 @@ pub const ErrorCode = enum(i32) {
 /// Type-safe wrapper for `GeolocationPositionError`.
 /// https://developer.mozilla.org/en-US/docs/Web/API/GeolocationPositionError
 pub const PositionError = struct {
-    handle: zjb.Handle,
+    handle: webapi.Handle,
     pub const @"null": PositionError = .{ .handle = .null };
 
     /// Wraps a non-null JS `GeolocationPositionError` handle.
-    pub fn fromHandle(handle: zjb.Handle) PositionError {
+    pub fn fromHandle(handle: webapi.Handle) PositionError {
         std.debug.assert(!handle.isNull());
         std.debug.assert(@backingInt(handle) != 0);
         return .{ .handle = handle };
@@ -164,7 +164,7 @@ pub const PositionError = struct {
     pub fn message(self: PositionError, buf: []u8) []u8 {
         std.debug.assert(!self.handle.isNull());
         std.debug.assert(buf.len > 0);
-        const msg_h = self.handle.get("message", zjb.Handle);
+        const msg_h = self.handle.get("message", webapi.Handle);
         defer msg_h.release();
         return webapi.String.readHandle(msg_h, buf);
     }
@@ -173,7 +173,7 @@ pub const PositionError = struct {
 // Public functions
 /// Returns `true` if `navigator.geolocation` is available in this environment.
 pub fn isSupported() bool {
-    const h = zjb.global("navigator").get("geolocation", zjb.Handle);
+    const h = zjb.global("navigator").get("geolocation", webapi.Handle);
     defer h.release();
     return !h.isNull();
 }
@@ -182,13 +182,13 @@ pub fn isSupported() bool {
 /// `.null` if unsupported.
 /// https://developer.mozilla.org/en-US/docs/Web/API/Navigator/geolocation
 pub fn fromNavigator() Geolocation {
-    const h = zjb.global("navigator").get("geolocation", zjb.Handle);
+    const h = zjb.global("navigator").get("geolocation", webapi.Handle);
     if (h.isNull()) return .null;
     return fromHandle(h);
 }
 
 /// Wraps a non-null JS `Geolocation` handle.
-pub fn fromHandle(handle: zjb.Handle) Geolocation {
+pub fn fromHandle(handle: webapi.Handle) Geolocation {
     std.debug.assert(!handle.isNull());
     std.debug.assert(@backingInt(handle) != 0);
     return .{ .handle = handle };
@@ -324,7 +324,7 @@ fn invokePositionMethod(
     std.debug.assert(@intFromPtr(ctx) != 0 or @sizeOf(Context) == 0);
 
     const SuccessWrapper = struct {
-        fn call(inner_ctx: *Context, pos_h: zjb.Handle) void {
+        fn call(inner_ctx: *Context, pos_h: webapi.Handle) void {
             on_success(inner_ctx, Position.fromHandle(pos_h));
         }
     };
@@ -334,9 +334,9 @@ fn invokePositionMethod(
         webapi.boundFunction(Context, ctx, &SuccessWrapper.call);
     defer cb_ok.release();
 
-    const cb_err: zjb.Handle = if (on_error) |err_fn| blk: {
+    const cb_err: webapi.Handle = if (on_error) |err_fn| blk: {
         const ErrWrapper = struct {
-            fn call(inner_ctx: *Context, err_h: zjb.Handle) void {
+            fn call(inner_ctx: *Context, err_h: webapi.Handle) void {
                 err_fn(inner_ctx, PositionError.fromHandle(err_h));
             }
         };
@@ -355,8 +355,8 @@ fn invokePositionMethod(
     return self.handle.call(method, .{ cb_ok, cb_err }, RetType);
 }
 
-fn readOptionalF64(h: zjb.Handle, comptime prop: []const u8) ?f64 {
-    const val_h = h.get(prop, zjb.Handle);
+fn readOptionalF64(h: webapi.Handle, comptime prop: []const u8) ?f64 {
+    const val_h = h.get(prop, webapi.Handle);
     defer val_h.release();
     if (val_h.isNull()) return null;
     return webapi.js.toNumber(f64, val_h);

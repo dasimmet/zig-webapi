@@ -11,7 +11,7 @@ const Uint8Array = @This();
 const zjb = webapi.zjb;
 
 // File-level struct members
-handle: zjb.Handle,
+handle: webapi.Handle,
 pub const @"null": Uint8Array = .{ .handle = .null };
 
 // init
@@ -31,13 +31,13 @@ pub fn init(byte_len: usize) Uint8Array {
 // Public functions
 /// Returns `true` if `Uint8Array` is available in the current global scope.
 pub fn isSupported() bool {
-    const cls = zjb.ConstHandle.global.get("Uint8Array", zjb.Handle);
+    const cls = zjb.ConstHandle.global.get("Uint8Array", webapi.Handle);
     defer cls.release();
     return !cls.isNull();
 }
 
 /// Wraps a non-null JavaScript `Uint8Array` handle.
-pub fn fromHandle(handle: zjb.Handle) Uint8Array {
+pub fn fromHandle(handle: webapi.Handle) Uint8Array {
     std.debug.assert(!handle.isNull());
     std.debug.assert(@backingInt(handle) != 0);
     return .{ .handle = handle };
@@ -70,7 +70,7 @@ pub fn viewOf(data: []const u8) Uint8Array {
 /// Constructs a `Uint8Array` view over `buffer_h` (`new Uint8Array(buffer)`).
 /// Caller must `.release()` the returned wrapper.
 /// https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array/Uint8Array
-pub fn fromArrayBuffer(buffer_h: zjb.Handle) Uint8Array {
+pub fn fromArrayBuffer(buffer_h: webapi.Handle) Uint8Array {
     std.debug.assert(!buffer_h.isNull());
     std.debug.assert(@backingInt(buffer_h) != 0);
     return fromHandle(zjb.global("Uint8Array").new(.{buffer_h}));
@@ -80,7 +80,7 @@ pub fn fromArrayBuffer(buffer_h: zjb.Handle) Uint8Array {
 /// Caller must `.release()` the returned wrapper.
 /// https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array/Uint8Array
 pub fn fromArrayBufferOffset(
-    buffer_h: zjb.Handle,
+    buffer_h: webapi.Handle,
     byte_offset: usize,
 ) Uint8Array {
     std.debug.assert(!buffer_h.isNull());
@@ -95,7 +95,7 @@ pub fn fromArrayBufferOffset(
 /// at `byte_offset`. Caller must `.release()` the returned wrapper.
 /// https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array/Uint8Array
 pub fn fromArrayBufferSlice(
-    buffer_h: zjb.Handle,
+    buffer_h: webapi.Handle,
     byte_offset: usize,
     byte_len: usize,
 ) Uint8Array {
@@ -139,16 +139,16 @@ pub fn byteOffset(self: Uint8Array) usize {
 /// Returns an owned JS handle to the underlying `ArrayBuffer` (`uint8Array.buffer`).
 /// Caller must `.release()` the returned handle.
 /// https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/TypedArray/buffer
-pub fn buffer(self: Uint8Array) zjb.Handle {
+pub fn buffer(self: Uint8Array) webapi.Handle {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(@backingInt(self.handle) != 0);
-    return self.handle.get("buffer", zjb.Handle);
+    return self.handle.get("buffer", webapi.Handle);
 }
 
 /// Copies elements from JS array or typed-array handle `src` into `self` at
 /// offset 0.
 /// https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/TypedArray/set
-pub fn set(self: Uint8Array, src: zjb.Handle) void {
+pub fn set(self: Uint8Array, src: webapi.Handle) void {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(!src.isNull());
     self.handle.call("set", .{src}, void);
@@ -157,7 +157,7 @@ pub fn set(self: Uint8Array, src: zjb.Handle) void {
 /// Copies elements from JS array or typed-array handle `src` into `self`
 /// starting at `offset`.
 /// https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/TypedArray/set
-pub fn setWithOffset(self: Uint8Array, src: zjb.Handle, offset: usize) void {
+pub fn setWithOffset(self: Uint8Array, src: webapi.Handle, offset: usize) void {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(!src.isNull());
     self.handle.call(
@@ -218,13 +218,13 @@ pub fn subarray(self: Uint8Array, start: usize, end: ?usize) Uint8Array {
         self.handle.call(
             "subarray",
             .{ @as(f64, @floatFromInt(start)), @as(f64, @floatFromInt(e)) },
-            zjb.Handle,
+            webapi.Handle,
         )
     else
         self.handle.call(
             "subarray",
             .{@as(f64, @floatFromInt(start))},
-            zjb.Handle,
+            webapi.Handle,
         );
     return fromHandle(h);
 }
@@ -238,20 +238,20 @@ pub fn slice(self: Uint8Array, start: usize, end: ?usize) Uint8Array {
         self.handle.call(
             "slice",
             .{ @as(f64, @floatFromInt(start)), @as(f64, @floatFromInt(e)) },
-            zjb.Handle,
+            webapi.Handle,
         )
     else
         self.handle.call(
             "slice",
             .{@as(f64, @floatFromInt(start))},
-            zjb.Handle,
+            webapi.Handle,
         );
     return fromHandle(h);
 }
 
 /// Extracts raw bytes from a binary `ArrayBuffer`/`Uint8Array` handle into
 /// `dst`.
-pub fn bytesFromHandle(dst: []u8, data_h: zjb.Handle) !void {
+pub fn bytesFromHandle(dst: []u8, data_h: webapi.Handle) !void {
     if (data_h.isNull()) return error.NullHandle;
     if (dst.len == 0) return;
     std.debug.assert(@intFromPtr(dst.ptr) != 0);
@@ -265,7 +265,7 @@ pub fn bytesFromHandle(dst: []u8, data_h: zjb.Handle) !void {
 /// newly allocated slice owned by the caller.
 pub fn bytesFromHandleAlloc(
     allocator: std.mem.Allocator,
-    data_h: zjb.Handle,
+    data_h: webapi.Handle,
 ) ![]u8 {
     if (data_h.isNull()) return error.NullHandle;
 
@@ -285,7 +285,7 @@ pub fn bytesFromHandleAlloc(
 /// intermediate JS copy.
 pub fn bytesFromArrayBuffer(
     dst: []u8,
-    buffer_h: zjb.Handle,
+    buffer_h: webapi.Handle,
     offset: usize,
 ) !void {
     if (buffer_h.isNull()) return error.NullHandle;
@@ -301,7 +301,7 @@ pub fn bytesFromArrayBuffer(
 /// `ArrayBuffer` (or `SharedArrayBuffer`) `buffer_h` starting at `offset`.
 pub fn bytesFromArrayBufferAlloc(
     allocator: std.mem.Allocator,
-    buffer_h: zjb.Handle,
+    buffer_h: webapi.Handle,
     offset: usize,
     byte_len: usize,
 ) ![]u8 {
@@ -319,7 +319,7 @@ pub fn bytesFromArrayBufferAlloc(
 /// (excluding the NUL byte).
 pub fn cStringFromArrayBufferAlloc(
     allocator: std.mem.Allocator,
-    buffer_h: zjb.Handle,
+    buffer_h: webapi.Handle,
     offset: usize,
 ) ![]u8 {
     if (buffer_h.isNull()) return error.NullHandle;
@@ -334,7 +334,7 @@ pub fn cStringFromArrayBufferAlloc(
 /// Writes `src` bytes into a JS `ArrayBuffer` (or `SharedArrayBuffer`)
 /// `buffer_h` starting at `offset`.
 pub fn writeBytesToArrayBuffer(
-    buffer_h: zjb.Handle,
+    buffer_h: webapi.Handle,
     offset: usize,
     src: []const u8,
 ) !void {
@@ -350,10 +350,10 @@ pub fn writeBytesToArrayBuffer(
 /// Copies `byte_len` bytes from a JS array-like byte view handle `src_h` into
 /// a JS `ArrayBuffer` `buffer_h` starting at `offset`.
 pub fn writeHandleToArrayBuffer(
-    buffer_h: zjb.Handle,
+    buffer_h: webapi.Handle,
     offset: usize,
     byte_len: usize,
-    src_h: zjb.Handle,
+    src_h: webapi.Handle,
 ) !void {
     if (buffer_h.isNull() or src_h.isNull()) return error.NullHandle;
     if (byte_len == 0) return;
@@ -365,7 +365,7 @@ pub fn writeHandleToArrayBuffer(
 
 /// Writes a single byte `value` into a JS `ArrayBuffer` `buffer_h` at `offset`.
 pub fn writeByteToArrayBuffer(
-    buffer_h: zjb.Handle,
+    buffer_h: webapi.Handle,
     offset: usize,
     value: u8,
 ) !void {
@@ -379,7 +379,7 @@ pub fn writeByteToArrayBuffer(
 // Private declarations
 const max_byte_len: usize = 1024 * 1024 * 512;
 
-fn readUsizeProp(h: zjb.Handle, comptime prop: []const u8) usize {
+fn readUsizeProp(h: webapi.Handle, comptime prop: []const u8) usize {
     std.debug.assert(!h.isNull());
     std.debug.assert(@backingInt(h) != 0);
     const raw = h.get(prop, f64);

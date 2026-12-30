@@ -13,12 +13,12 @@ const SubmitEvent = @This();
 const zjb = webapi.zjb;
 
 // File-level struct members
-handle: zjb.Handle,
+handle: webapi.Handle,
 pub const @"null": SubmitEvent = .{ .handle = .null };
 
 // Public functions
 /// Wraps a non-null JS SubmitEvent handle.
-pub fn fromHandle(handle: zjb.Handle) SubmitEvent {
+pub fn fromHandle(handle: webapi.Handle) SubmitEvent {
     std.debug.assert(!handle.isNull());
     std.debug.assert(@backingInt(handle) != 0);
     return .{ .handle = handle };
@@ -63,7 +63,7 @@ pub fn stopPropagation(self: SubmitEvent) void {
 pub fn submitter(self: SubmitEvent) ?Element {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(@backingInt(self.handle) != 0);
-    const sub_h = self.handle.get("submitter", zjb.Handle);
+    const sub_h = self.handle.get("submitter", webapi.Handle);
     if (sub_h.isNull()) {
         sub_h.release();
         return null;

@@ -14,7 +14,7 @@ const DedicatedWorkerGlobalScope = @This();
 const zjb = webapi.zjb;
 
 // File-level struct members
-handle: zjb.Handle,
+handle: webapi.Handle,
 pub const @"null": DedicatedWorkerGlobalScope = .{ .handle = .null };
 
 // Public functions
@@ -25,7 +25,7 @@ pub fn global() DedicatedWorkerGlobalScope {
 }
 
 /// Wraps a non-null JS DedicatedWorkerGlobalScope handle.
-pub fn fromHandle(handle: zjb.Handle) DedicatedWorkerGlobalScope {
+pub fn fromHandle(handle: webapi.Handle) DedicatedWorkerGlobalScope {
     std.debug.assert(!handle.isNull());
     std.debug.assert(@backingInt(handle) != 0);
     return .{ .handle = handle };
@@ -46,7 +46,7 @@ pub fn release(self: DedicatedWorkerGlobalScope) void {
 pub fn name(self: DedicatedWorkerGlobalScope, buf: []u8) []u8 {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(buf.len > 0);
-    const name_h = self.handle.get("name", zjb.Handle);
+    const name_h = self.handle.get("name", webapi.Handle);
     defer name_h.release();
     if (name_h.isNull()) return "";
     return webapi.String.readHandle(name_h, buf);
@@ -57,7 +57,7 @@ pub fn name(self: DedicatedWorkerGlobalScope, buf: []u8) []u8 {
 pub fn location(self: DedicatedWorkerGlobalScope) WorkerLocation {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(@backingInt(self.handle) != 0);
-    return WorkerLocation.fromHandle(self.handle.get("location", zjb.Handle));
+    return WorkerLocation.fromHandle(self.handle.get("location", webapi.Handle));
 }
 
 /// Returns the `WorkerNavigator` associated with this worker.
@@ -65,14 +65,14 @@ pub fn location(self: DedicatedWorkerGlobalScope) WorkerLocation {
 pub fn navigator(self: DedicatedWorkerGlobalScope) WorkerNavigator {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(@backingInt(self.handle) != 0);
-    return WorkerNavigator.fromHandle(self.handle.get("navigator", zjb.Handle));
+    return WorkerNavigator.fromHandle(self.handle.get("navigator", webapi.Handle));
 }
 
 /// Sends a structured message handle back to the worker's parent thread.
 /// https://developer.mozilla.org/en-US/docs/Web/API/DedicatedWorkerGlobalScope/postMessage
 pub fn postMessage(
     self: DedicatedWorkerGlobalScope,
-    message: zjb.Handle,
+    message: webapi.Handle,
 ) void {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(!message.isNull());
@@ -83,8 +83,8 @@ pub fn postMessage(
 /// https://developer.mozilla.org/en-US/docs/Web/API/DedicatedWorkerGlobalScope/postMessage
 pub fn postMessageWithTransfer(
     self: DedicatedWorkerGlobalScope,
-    message: zjb.Handle,
-    transfer: zjb.Handle,
+    message: webapi.Handle,
+    transfer: webapi.Handle,
 ) void {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(!message.isNull());

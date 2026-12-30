@@ -12,12 +12,12 @@ const RelatedApplication = @This();
 const zjb = webapi.zjb;
 
 // File-level struct members
-handle: zjb.Handle,
+handle: webapi.Handle,
 pub const @"null": RelatedApplication = .{ .handle = .null };
 
 // Public functions
 /// Wraps a non-null JS RelatedApplication handle.
-pub fn fromHandle(handle: zjb.Handle) RelatedApplication {
+pub fn fromHandle(handle: webapi.Handle) RelatedApplication {
     std.debug.assert(!handle.isNull());
     std.debug.assert(@backingInt(handle) != 0);
     return .{ .handle = handle };
@@ -65,13 +65,13 @@ pub fn version(self: RelatedApplication, buf: []u8) ?[]u8 {
 /// Typed view/iterator over the `Array<RelatedApplication>` resolved by
 /// `Navigator.getInstalledRelatedApps()`.
 pub const List = struct {
-    handle: zjb.Handle,
+    handle: webapi.Handle,
     pos: usize = 0,
 
     pub const @"null": List = .{ .handle = .null };
 
     /// Wraps a non-null JS `Array<RelatedApplication>` handle.
-    pub fn fromHandle(handle: zjb.Handle) List {
+    pub fn fromHandle(handle: webapi.Handle) List {
         std.debug.assert(!handle.isNull());
         std.debug.assert(@backingInt(handle) != 0);
         return .{ .handle = handle };
@@ -98,7 +98,7 @@ pub const List = struct {
     /// bounds.
     pub fn get(self: List, idx: usize) ?RelatedApplication {
         if (idx >= self.len()) return null;
-        const item = self.handle.indexGet(@as(i32, @intCast(idx)), zjb.Handle);
+        const item = self.handle.indexGet(@as(i32, @intCast(idx)), webapi.Handle);
         if (item.isNull()) {
             item.release();
             return null;
@@ -117,13 +117,13 @@ pub const List = struct {
 
 // Private helpers
 fn readOptionalString(
-    h: zjb.Handle,
+    h: webapi.Handle,
     comptime prop: []const u8,
     buf: []u8,
 ) ?[]u8 {
     std.debug.assert(!h.isNull());
     std.debug.assert(buf.len > 0);
-    const val_h = h.get(prop, zjb.Handle);
+    const val_h = h.get(prop, webapi.Handle);
     defer val_h.release();
     if (val_h.isNull()) return null;
     return webapi.String.readHandle(val_h, buf);

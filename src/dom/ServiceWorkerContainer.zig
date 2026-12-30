@@ -11,12 +11,12 @@ const dom = webapi.dom;
 const zjb = webapi.zjb;
 
 // File-level struct members
-handle: zjb.Handle,
+handle: webapi.Handle,
 pub const @"null": ServiceWorkerContainer = .{ .handle = .null };
 
 // Public functions
 /// Wraps a non-null JS `ServiceWorkerContainer` handle.
-pub fn fromHandle(handle: zjb.Handle) ServiceWorkerContainer {
+pub fn fromHandle(handle: webapi.Handle) ServiceWorkerContainer {
     std.debug.assert(!handle.isNull());
     std.debug.assert(@backingInt(handle) != 0);
     return .{ .handle = handle };
@@ -37,12 +37,12 @@ pub fn release(self: ServiceWorkerContainer) void {
 pub fn register(
     self: ServiceWorkerContainer,
     script_url: []const u8,
-) zjb.Handle {
+) webapi.Handle {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(script_url.len > 0);
     const url_s = zjb.string(script_url);
     defer url_s.release();
-    return self.handle.call("register", .{url_s}, zjb.Handle);
+    return self.handle.call("register", .{url_s}, webapi.Handle);
 }
 
 /// Attaches a context-bound listener receiving `webapi.Event.EventFor(event)`.

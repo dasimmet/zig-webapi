@@ -10,7 +10,7 @@ const BroadcastChannel = @This();
 const zjb = webapi.zjb;
 
 // File-level struct members
-handle: zjb.Handle,
+handle: webapi.Handle,
 pub const @"null": BroadcastChannel = .{ .handle = .null };
 
 // init
@@ -27,13 +27,13 @@ pub fn init(name: []const u8) BroadcastChannel {
 /// Returns `true` if `BroadcastChannel` is available in the current global
 /// scope.
 pub fn isSupported() bool {
-    const cls = zjb.ConstHandle.global.get("BroadcastChannel", zjb.Handle);
+    const cls = zjb.ConstHandle.global.get("BroadcastChannel", webapi.Handle);
     defer cls.release();
     return !cls.isNull();
 }
 
 /// Wraps a non-null JS `BroadcastChannel` handle.
-pub fn fromHandle(handle: zjb.Handle) BroadcastChannel {
+pub fn fromHandle(handle: webapi.Handle) BroadcastChannel {
     std.debug.assert(!handle.isNull());
     std.debug.assert(@backingInt(handle) != 0);
     return .{ .handle = handle };

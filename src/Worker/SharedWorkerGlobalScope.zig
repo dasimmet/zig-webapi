@@ -14,7 +14,7 @@ const SharedWorkerGlobalScope = @This();
 const zjb = webapi.zjb;
 
 // File-level struct members
-handle: zjb.Handle,
+handle: webapi.Handle,
 pub const @"null": SharedWorkerGlobalScope = .{ .handle = .null };
 
 // Public functions
@@ -25,7 +25,7 @@ pub fn global() SharedWorkerGlobalScope {
 }
 
 /// Wraps a non-null JS SharedWorkerGlobalScope handle.
-pub fn fromHandle(handle: zjb.Handle) SharedWorkerGlobalScope {
+pub fn fromHandle(handle: webapi.Handle) SharedWorkerGlobalScope {
     std.debug.assert(!handle.isNull());
     std.debug.assert(@backingInt(handle) != 0);
     return .{ .handle = handle };
@@ -46,7 +46,7 @@ pub fn release(self: SharedWorkerGlobalScope) void {
 pub fn name(self: SharedWorkerGlobalScope, buf: []u8) []u8 {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(buf.len > 0);
-    const name_h = self.handle.get("name", zjb.Handle);
+    const name_h = self.handle.get("name", webapi.Handle);
     defer name_h.release();
     if (name_h.isNull()) return "";
     return webapi.String.readHandle(name_h, buf);
@@ -57,7 +57,7 @@ pub fn name(self: SharedWorkerGlobalScope, buf: []u8) []u8 {
 pub fn location(self: SharedWorkerGlobalScope) WorkerLocation {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(@backingInt(self.handle) != 0);
-    return WorkerLocation.fromHandle(self.handle.get("location", zjb.Handle));
+    return WorkerLocation.fromHandle(self.handle.get("location", webapi.Handle));
 }
 
 /// Returns the `WorkerNavigator` associated with this shared worker.
@@ -65,7 +65,7 @@ pub fn location(self: SharedWorkerGlobalScope) WorkerLocation {
 pub fn navigator(self: SharedWorkerGlobalScope) WorkerNavigator {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(@backingInt(self.handle) != 0);
-    return WorkerNavigator.fromHandle(self.handle.get("navigator", zjb.Handle));
+    return WorkerNavigator.fromHandle(self.handle.get("navigator", webapi.Handle));
 }
 
 /// Synchronously imports a classic script URL into the shared worker scope.

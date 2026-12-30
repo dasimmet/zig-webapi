@@ -12,12 +12,12 @@ const CloseEvent = @This();
 const zjb = webapi.zjb;
 
 // File-level struct members
-handle: zjb.Handle,
+handle: webapi.Handle,
 pub const @"null": CloseEvent = .{ .handle = .null };
 
 // Public functions
 /// Wraps a non-null JS CloseEvent handle.
-pub fn fromHandle(handle: zjb.Handle) CloseEvent {
+pub fn fromHandle(handle: webapi.Handle) CloseEvent {
     std.debug.assert(!handle.isNull());
     std.debug.assert(@backingInt(handle) != 0);
     return .{ .handle = handle };
@@ -82,7 +82,7 @@ pub fn closeCode(self: CloseEvent) webapi.WebSocket.CloseCode {
 pub fn reason(self: CloseEvent, buf: []u8) []u8 {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(buf.len > 0);
-    const reason_h = self.handle.get("reason", zjb.Handle);
+    const reason_h = self.handle.get("reason", webapi.Handle);
     defer reason_h.release();
     return webapi.String.readHandle(reason_h, buf);
 }
@@ -94,7 +94,7 @@ pub fn reasonAlloc(
     allocator: std.mem.Allocator,
 ) ![]u8 {
     std.debug.assert(!self.handle.isNull());
-    const reason_h = self.handle.get("reason", zjb.Handle);
+    const reason_h = self.handle.get("reason", webapi.Handle);
     defer reason_h.release();
     if (reason_h.isNull()) return "";
     return try webapi.String.readHandleAlloc(allocator, reason_h);

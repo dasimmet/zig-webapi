@@ -10,13 +10,13 @@ const URL = @This();
 const zjb = webapi.zjb;
 
 // File-level struct members
-handle: zjb.Handle,
+handle: webapi.Handle,
 pub const @"null": URL = .{ .handle = .null };
 
 // Public functions
 /// Returns true if `URL` is available in the current global scope.
 pub fn isSupported() bool {
-    const cls = zjb.ConstHandle.global.get("URL", zjb.Handle);
+    const cls = zjb.ConstHandle.global.get("URL", webapi.Handle);
     defer cls.release();
     return !cls.isNull();
 }
@@ -67,7 +67,7 @@ pub fn canParse(url: []const u8, base: ?[]const u8) bool {
 pub fn parse(url: []const u8, base: ?[]const u8) ?URL {
     std.debug.assert(@intFromPtr(url.ptr) != 0 or url.len == 0);
     const ctor = zjb.global("URL");
-    const parse_fn = ctor.get("parse", zjb.Handle);
+    const parse_fn = ctor.get("parse", webapi.Handle);
     defer parse_fn.release();
     if (parse_fn.isNull()) {
         if (url.len == 0 or !canParse(url, base)) return null;
@@ -81,8 +81,8 @@ pub fn parse(url: []const u8, base: ?[]const u8) ?URL {
     const h = if (base) |b| blk: {
         const base_s = zjb.string(b);
         defer base_s.release();
-        break :blk ctor.call("parse", .{ url_s, base_s }, zjb.Handle);
-    } else ctor.call("parse", .{url_s}, zjb.Handle);
+        break :blk ctor.call("parse", .{ url_s, base_s }, webapi.Handle);
+    } else ctor.call("parse", .{url_s}, webapi.Handle);
 
     if (h.isNull()) {
         h.release();
@@ -92,17 +92,17 @@ pub fn parse(url: []const u8, base: ?[]const u8) ?URL {
 }
 
 /// Creates a `blob:` object URL string handle referencing `obj` (`Blob`,
-/// `File`, `MediaSource`, or raw `zjb.Handle`).
+/// `File`, `MediaSource`, or raw `webapi.Handle`).
 /// https://developer.mozilla.org/en-US/docs/Web/API/URL/createObjectURL_static
-pub fn createObjectURL(obj: anytype) zjb.Handle {
+pub fn createObjectURL(obj: anytype) webapi.Handle {
     const obj_h = unwrapHandle(obj);
     std.debug.assert(!obj_h.isNull());
     std.debug.assert(@backingInt(obj_h) != 0);
-    return zjb.global("URL").call("createObjectURL", .{obj_h}, zjb.Handle);
+    return zjb.global("URL").call("createObjectURL", .{obj_h}, webapi.Handle);
 }
 
 /// Releases an object URL previously created with `createObjectURL`.
-/// Accepts a string slice (`[]const u8`), `zjb.Handle`, `zjb.ConstHandle`, or
+/// Accepts a string slice (`[]const u8`), `webapi.Handle`, `zjb.ConstHandle`, or
 /// a wrapper struct with `.handle`.
 /// https://developer.mozilla.org/en-US/docs/Web/API/URL/revokeObjectURL_static
 pub fn revokeObjectURL(url: anytype) void {
@@ -120,7 +120,7 @@ pub fn revokeObjectURL(url: anytype) void {
 }
 
 /// Wraps a non-null JS `URL` handle.
-pub fn fromHandle(handle: zjb.Handle) URL {
+pub fn fromHandle(handle: webapi.Handle) URL {
     std.debug.assert(!handle.isNull());
     std.debug.assert(@backingInt(handle) != 0);
     return .{ .handle = handle };
@@ -267,7 +267,7 @@ pub fn setHash(self: URL, value: []const u8) void {
 pub fn searchParams(self: URL) SearchParams {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(@backingInt(self.handle) != 0);
-    return SearchParams.fromHandle(self.handle.get("searchParams", zjb.Handle));
+    return SearchParams.fromHandle(self.handle.get("searchParams", webapi.Handle));
 }
 
 /// Serializes the URL string via `url.toString()` into `buf`.
@@ -275,7 +275,7 @@ pub fn searchParams(self: URL) SearchParams {
 pub fn toString(self: URL, buf: []u8) []u8 {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(buf.len > 0);
-    const s_h = self.handle.call("toString", .{}, zjb.Handle);
+    const s_h = self.handle.call("toString", .{}, webapi.Handle);
     defer s_h.release();
     if (s_h.isNull()) return "";
     return webapi.String.readHandle(s_h, buf);
@@ -286,7 +286,7 @@ pub fn toString(self: URL, buf: []u8) []u8 {
 pub fn toJSON(self: URL, buf: []u8) []u8 {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(buf.len > 0);
-    const s_h = self.handle.call("toJSON", .{}, zjb.Handle);
+    const s_h = self.handle.call("toJSON", .{}, webapi.Handle);
     defer s_h.release();
     if (s_h.isNull()) return "";
     return webapi.String.readHandle(s_h, buf);
@@ -297,7 +297,7 @@ pub fn toJSON(self: URL, buf: []u8) []u8 {
 /// Type-safe wrapper for `URLSearchParams`.
 /// https://developer.mozilla.org/en-US/docs/Web/API/URLSearchParams
 pub const SearchParams = struct {
-    handle: zjb.Handle,
+    handle: webapi.Handle,
 
     pub const @"null": SearchParams = .{ .handle = .null };
 
@@ -313,7 +313,7 @@ pub const SearchParams = struct {
     }
 
     /// Wraps a non-null JS `URLSearchParams` handle.
-    pub fn fromHandle(handle: zjb.Handle) SearchParams {
+    pub fn fromHandle(handle: webapi.Handle) SearchParams {
         std.debug.assert(!handle.isNull());
         std.debug.assert(@backingInt(handle) != 0);
         return .{ .handle = handle };
@@ -367,7 +367,7 @@ pub const SearchParams = struct {
         std.debug.assert(buf.len > 0);
         const name_s = zjb.string(name);
         defer name_s.release();
-        const val_h = self.handle.call("get", .{name_s}, zjb.Handle);
+        const val_h = self.handle.call("get", .{name_s}, webapi.Handle);
         defer val_h.release();
         if (val_h.isNull()) return null;
         return webapi.String.readHandle(val_h, buf);
@@ -404,7 +404,7 @@ pub const SearchParams = struct {
     pub fn toString(self: SearchParams, buf: []u8) []u8 {
         std.debug.assert(!self.handle.isNull());
         std.debug.assert(buf.len > 0);
-        const s_h = self.handle.call("toString", .{}, zjb.Handle);
+        const s_h = self.handle.call("toString", .{}, webapi.Handle);
         defer s_h.release();
         if (s_h.isNull()) return "";
         return webapi.String.readHandle(s_h, buf);
@@ -426,9 +426,9 @@ fn isStringLike(comptime T: type) bool {
     };
 }
 
-fn unwrapHandle(val: anytype) zjb.Handle {
+fn unwrapHandle(val: anytype) webapi.Handle {
     const T = @TypeOf(val);
-    if (T == zjb.Handle) return val;
+    if (T == webapi.Handle) return val;
     if (T == zjb.ConstHandle) return val.asHandle();
     if (@typeInfo(T) == .@"struct" and @hasField(T, "handle")) {
         return val.handle;
@@ -439,7 +439,7 @@ fn unwrapHandle(val: anytype) zjb.Handle {
 fn readStringProp(self: URL, comptime prop: []const u8, buf: []u8) []u8 {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(buf.len > 0);
-    const h = self.handle.get(prop, zjb.Handle);
+    const h = self.handle.get(prop, webapi.Handle);
     defer h.release();
     if (h.isNull()) return "";
     return webapi.String.readHandle(h, buf);

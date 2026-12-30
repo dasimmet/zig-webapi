@@ -12,12 +12,12 @@ const FocusEvent = @This();
 const zjb = webapi.zjb;
 
 // File-level struct members
-handle: zjb.Handle,
+handle: webapi.Handle,
 pub const @"null": FocusEvent = .{ .handle = .null };
 
 // Public functions
 /// Wraps a non-null JS FocusEvent handle.
-pub fn fromHandle(handle: zjb.Handle) FocusEvent {
+pub fn fromHandle(handle: webapi.Handle) FocusEvent {
     std.debug.assert(!handle.isNull());
     std.debug.assert(@backingInt(handle) != 0);
     return .{ .handle = handle };
@@ -59,8 +59,8 @@ pub fn stopPropagation(self: FocusEvent) void {
 
 /// Returns the secondary EventTarget losing or receiving focus.
 /// https://developer.mozilla.org/en-US/docs/Web/API/FocusEvent/relatedTarget
-pub fn relatedTarget(self: FocusEvent) zjb.Handle {
+pub fn relatedTarget(self: FocusEvent) webapi.Handle {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(@backingInt(self.handle) != 0);
-    return self.handle.get("relatedTarget", zjb.Handle);
+    return self.handle.get("relatedTarget", webapi.Handle);
 }

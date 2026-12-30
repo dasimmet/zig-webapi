@@ -12,12 +12,12 @@ const Texture = @This();
 const zjb = webapi.zjb;
 
 // File-level struct members
-handle: zjb.Handle,
+handle: webapi.Handle,
 pub const @"null": Texture = .{ .handle = .null };
 
 // Public functions
 /// Wraps a non-null JS `GPUTexture` handle.
-pub fn fromHandle(handle: zjb.Handle) Texture {
+pub fn fromHandle(handle: webapi.Handle) Texture {
     std.debug.assert(!handle.isNull());
     std.debug.assert(@backingInt(handle) != 0);
     return .{ .handle = handle };
@@ -44,8 +44,8 @@ pub fn createView(
     const h = if (descriptor) |desc| blk: {
         const desc_h = desc.toHandle();
         defer desc_h.release();
-        break :blk self.handle.call("createView", .{desc_h}, zjb.Handle);
-    } else self.handle.call("createView", .{}, zjb.Handle);
+        break :blk self.handle.call("createView", .{desc_h}, webapi.Handle);
+    } else self.handle.call("createView", .{}, webapi.Handle);
     if (h.isNull()) {
         h.release();
         return .null;
@@ -142,7 +142,7 @@ pub const Descriptor = struct {
     view_formats: []const types.TextureFormat = &.{},
 
     /// Converts this descriptor into a JS `GPUTextureDescriptor` handle.
-    pub fn toHandle(self: Descriptor) zjb.Handle {
+    pub fn toHandle(self: Descriptor) webapi.Handle {
         std.debug.assert(self.usage != 0);
         const obj = zjb.global("Object").new(.{});
         std.debug.assert(!obj.isNull());

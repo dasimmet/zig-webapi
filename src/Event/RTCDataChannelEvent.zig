@@ -14,12 +14,12 @@ const RTCDataChannelEvent = @This();
 const zjb = webapi.zjb;
 
 // File-level struct members
-handle: zjb.Handle,
+handle: webapi.Handle,
 pub const @"null": RTCDataChannelEvent = .{ .handle = .null };
 
 // Public functions
 /// Wraps a non-null JS RTCDataChannelEvent handle.
-pub fn fromHandle(handle: zjb.Handle) RTCDataChannelEvent {
+pub fn fromHandle(handle: webapi.Handle) RTCDataChannelEvent {
     std.debug.assert(!handle.isNull());
     std.debug.assert(@backingInt(handle) != 0);
     return .{ .handle = handle };
@@ -66,6 +66,6 @@ pub fn channel(self: RTCDataChannelEvent) WebRTC.RTCDataChannel {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(@backingInt(self.handle) != 0);
     return WebRTC.RTCDataChannel.fromHandle(
-        self.handle.get("channel", zjb.Handle),
+        self.handle.get("channel", webapi.Handle),
     );
 }

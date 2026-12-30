@@ -14,12 +14,12 @@ const RenderPipeline = @This();
 const zjb = webapi.zjb;
 
 // File-level struct members
-handle: zjb.Handle,
+handle: webapi.Handle,
 pub const @"null": RenderPipeline = .{ .handle = .null };
 
 // Public functions
 /// Wraps a non-null JS `GPURenderPipeline` handle.
-pub fn fromHandle(handle: zjb.Handle) RenderPipeline {
+pub fn fromHandle(handle: webapi.Handle) RenderPipeline {
     std.debug.assert(!handle.isNull());
     std.debug.assert(@backingInt(handle) != 0);
     return .{ .handle = handle };
@@ -56,7 +56,7 @@ pub fn getBindGroupLayout(self: RenderPipeline, index: u32) BindGroupLayout {
     const h = self.handle.call(
         "getBindGroupLayout",
         .{types.jsNum(index)},
-        zjb.Handle,
+        webapi.Handle,
     );
     if (h.isNull()) {
         h.release();
@@ -72,7 +72,7 @@ pub const Layout = union(enum) {
     explicit: PipelineLayout,
 
     /// Sets `"layout"` on `obj`.
-    pub fn applyTo(self: Layout, obj: zjb.Handle) void {
+    pub fn applyTo(self: Layout, obj: webapi.Handle) void {
         std.debug.assert(!obj.isNull());
         switch (self) {
             .auto => obj.set("layout", zjb.constString("auto")),
@@ -91,7 +91,7 @@ pub const VertexAttribute = struct {
     shader_location: u32,
 
     /// Converts this attribute into a JS `GPUVertexAttribute` handle.
-    pub fn toHandle(self: VertexAttribute) zjb.Handle {
+    pub fn toHandle(self: VertexAttribute) webapi.Handle {
         const obj = zjb.global("Object").new(.{});
         std.debug.assert(!obj.isNull());
         std.debug.assert(@backingInt(obj) != 0);
@@ -109,7 +109,7 @@ pub const VertexBufferLayout = struct {
     attributes: []const VertexAttribute,
 
     /// Converts this layout into a JS `GPUVertexBufferLayout` handle.
-    pub fn toHandle(self: VertexBufferLayout) zjb.Handle {
+    pub fn toHandle(self: VertexBufferLayout) webapi.Handle {
         const obj = zjb.global("Object").new(.{});
         std.debug.assert(!obj.isNull());
         std.debug.assert(@backingInt(obj) != 0);
@@ -134,7 +134,7 @@ pub const VertexState = struct {
     buffers: []const ?VertexBufferLayout = &.{},
 
     /// Converts this vertex state into a JS `GPUVertexState` handle.
-    pub fn toHandle(self: VertexState) zjb.Handle {
+    pub fn toHandle(self: VertexState) webapi.Handle {
         std.debug.assert(!self.module.isNull());
         const obj = zjb.global("Object").new(.{});
         std.debug.assert(!obj.isNull());
@@ -149,7 +149,7 @@ pub const VertexState = struct {
                     defer b_h.release();
                     arr.call("push", .{b_h}, void);
                 } else {
-                    arr.call("push", .{zjb.Handle.null}, void);
+                    arr.call("push", .{webapi.Handle.null}, void);
                 }
             }
             obj.set("buffers", arr);
@@ -165,7 +165,7 @@ pub const ColorTargetState = struct {
     write_mask: u32 = types.ColorWrite.ALL,
 
     /// Converts this target state into a JS `GPUColorTargetState` handle.
-    pub fn toHandle(self: ColorTargetState) zjb.Handle {
+    pub fn toHandle(self: ColorTargetState) webapi.Handle {
         const obj = zjb.global("Object").new(.{});
         std.debug.assert(!obj.isNull());
         std.debug.assert(@backingInt(obj) != 0);
@@ -189,7 +189,7 @@ pub const FragmentState = struct {
     targets: []const ?ColorTargetState,
 
     /// Converts this fragment state into a JS `GPUFragmentState` handle.
-    pub fn toHandle(self: FragmentState) zjb.Handle {
+    pub fn toHandle(self: FragmentState) webapi.Handle {
         std.debug.assert(!self.module.isNull());
         const obj = zjb.global("Object").new(.{});
         std.debug.assert(!obj.isNull());
@@ -203,7 +203,7 @@ pub const FragmentState = struct {
                 defer t_h.release();
                 arr.call("push", .{t_h}, void);
             } else {
-                arr.call("push", .{zjb.Handle.null}, void);
+                arr.call("push", .{webapi.Handle.null}, void);
             }
         }
         obj.set("targets", arr);
@@ -220,7 +220,7 @@ pub const PrimitiveState = struct {
     unclipped_depth: bool = false,
 
     /// Converts this state into a JS `GPUPrimitiveState` handle.
-    pub fn toHandle(self: PrimitiveState) zjb.Handle {
+    pub fn toHandle(self: PrimitiveState) webapi.Handle {
         const obj = zjb.global("Object").new(.{});
         std.debug.assert(!obj.isNull());
         std.debug.assert(@backingInt(obj) != 0);
@@ -245,7 +245,7 @@ pub const StencilFaceState = struct {
     pass_op: types.StencilOperation = .keep,
 
     /// Converts this state into a JS `GPUStencilFaceState` handle.
-    pub fn toHandle(self: StencilFaceState) zjb.Handle {
+    pub fn toHandle(self: StencilFaceState) webapi.Handle {
         const obj = zjb.global("Object").new(.{});
         std.debug.assert(!obj.isNull());
         std.debug.assert(@backingInt(obj) != 0);
@@ -271,7 +271,7 @@ pub const DepthStencilState = struct {
     depth_bias_clamp: f32 = 0.0,
 
     /// Converts this state into a JS `GPUDepthStencilState` handle.
-    pub fn toHandle(self: DepthStencilState) zjb.Handle {
+    pub fn toHandle(self: DepthStencilState) webapi.Handle {
         const obj = zjb.global("Object").new(.{});
         std.debug.assert(!obj.isNull());
         std.debug.assert(@backingInt(obj) != 0);
@@ -316,7 +316,7 @@ pub const MultisampleState = struct {
     alpha_to_coverage_enabled: bool = false,
 
     /// Converts this state into a JS `GPUMultisampleState` handle.
-    pub fn toHandle(self: MultisampleState) zjb.Handle {
+    pub fn toHandle(self: MultisampleState) webapi.Handle {
         std.debug.assert(self.count >= 1);
         const obj = zjb.global("Object").new(.{});
         std.debug.assert(!obj.isNull());
@@ -341,7 +341,7 @@ pub const Descriptor = struct {
     fragment: ?FragmentState = null,
 
     /// Converts this descriptor into a JS `GPURenderPipelineDescriptor` handle.
-    pub fn toHandle(self: Descriptor) zjb.Handle {
+    pub fn toHandle(self: Descriptor) webapi.Handle {
         const obj = zjb.global("Object").new(.{});
         std.debug.assert(!obj.isNull());
         std.debug.assert(@backingInt(obj) != 0);

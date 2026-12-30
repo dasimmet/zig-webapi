@@ -13,12 +13,12 @@ const RTCPeerConnectionIceErrorEvent = @This();
 const zjb = webapi.zjb;
 
 // File-level struct members
-handle: zjb.Handle,
+handle: webapi.Handle,
 pub const @"null": RTCPeerConnectionIceErrorEvent = .{ .handle = .null };
 
 // Public functions
 /// Wraps a non-null JS RTCPeerConnectionIceErrorEvent handle.
-pub fn fromHandle(handle: zjb.Handle) RTCPeerConnectionIceErrorEvent {
+pub fn fromHandle(handle: webapi.Handle) RTCPeerConnectionIceErrorEvent {
     std.debug.assert(!handle.isNull());
     std.debug.assert(@backingInt(handle) != 0);
     return .{ .handle = handle };
@@ -64,7 +64,7 @@ pub fn stopPropagation(self: RTCPeerConnectionIceErrorEvent) void {
 pub fn address(self: RTCPeerConnectionIceErrorEvent, buf: []u8) []u8 {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(buf.len > 0);
-    const addr_h = self.handle.get("address", zjb.Handle);
+    const addr_h = self.handle.get("address", webapi.Handle);
     defer addr_h.release();
     return webapi.String.readHandle(addr_h, buf);
 }
@@ -82,7 +82,7 @@ pub fn port(self: RTCPeerConnectionIceErrorEvent) i32 {
 pub fn url(self: RTCPeerConnectionIceErrorEvent, buf: []u8) []u8 {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(buf.len > 0);
-    const url_h = self.handle.get("url", zjb.Handle);
+    const url_h = self.handle.get("url", webapi.Handle);
     defer url_h.release();
     return webapi.String.readHandle(url_h, buf);
 }
@@ -100,7 +100,7 @@ pub fn errorCode(self: RTCPeerConnectionIceErrorEvent) i32 {
 pub fn errorText(self: RTCPeerConnectionIceErrorEvent, buf: []u8) []u8 {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(buf.len > 0);
-    const text_h = self.handle.get("errorText", zjb.Handle);
+    const text_h = self.handle.get("errorText", webapi.Handle);
     defer text_h.release();
     return webapi.String.readHandle(text_h, buf);
 }

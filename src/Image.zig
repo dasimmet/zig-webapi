@@ -12,7 +12,7 @@ const Promise = webapi.Promise;
 const zjb = webapi.zjb;
 
 // File-level struct members
-handle: zjb.Handle,
+handle: webapi.Handle,
 pub const @"null": Image = .{ .handle = .null };
 
 // init
@@ -35,13 +35,13 @@ pub fn initWithSize(width_px: i32, height_px: i32) Image {
 // Public functions
 /// Returns true if `Image` is available in the current global scope.
 pub fn isSupported() bool {
-    const cls = zjb.ConstHandle.global.get("Image", zjb.Handle);
+    const cls = zjb.ConstHandle.global.get("Image", webapi.Handle);
     defer cls.release();
     return !cls.isNull();
 }
 
 /// Wraps a non-null JS `HTMLImageElement` handle.
-pub fn fromHandle(handle: zjb.Handle) Image {
+pub fn fromHandle(handle: webapi.Handle) Image {
     std.debug.assert(!handle.isNull());
     std.debug.assert(@backingInt(handle) != 0);
     return .{ .handle = handle };
@@ -57,13 +57,13 @@ pub fn release(self: Image) void {
     self.handle.release();
 }
 
-/// Sets `image.src` from a string slice (`[]const u8`) or `zjb.Handle`
+/// Sets `image.src` from a string slice (`[]const u8`) or `webapi.Handle`
 /// (such as an object URL returned by `URL.createObjectURL`).
 /// https://developer.mozilla.org/en-US/docs/Web/API/HTMLImageElement/src
 pub fn setSrc(self: Image, src: anytype) void {
     std.debug.assert(!self.handle.isNull());
     const T = @TypeOf(src);
-    if (T == zjb.Handle or T == zjb.ConstHandle) {
+    if (T == webapi.Handle or T == zjb.ConstHandle) {
         self.handle.set("src", src);
     } else {
         const s = zjb.string(src);
@@ -77,7 +77,7 @@ pub fn setSrc(self: Image, src: anytype) void {
 pub fn getSrc(self: Image, buf: []u8) []u8 {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(buf.len > 0);
-    const h = self.handle.get("src", zjb.Handle);
+    const h = self.handle.get("src", webapi.Handle);
     defer h.release();
     if (h.isNull()) return "";
     return webapi.String.readHandle(h, buf);
@@ -88,7 +88,7 @@ pub fn getSrc(self: Image, buf: []u8) []u8 {
 pub fn alt(self: Image, buf: []u8) []u8 {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(buf.len > 0);
-    const h = self.handle.get("alt", zjb.Handle);
+    const h = self.handle.get("alt", webapi.Handle);
     defer h.release();
     if (h.isNull()) return "";
     return webapi.String.readHandle(h, buf);
@@ -170,7 +170,7 @@ pub fn setCrossOrigin(self: Image, mode: ?CrossOrigin) void {
             ),
         }
     } else {
-        self.handle.set("crossOrigin", zjb.Handle.null);
+        self.handle.set("crossOrigin", webapi.Handle.null);
     }
 }
 
@@ -190,7 +190,7 @@ pub fn setDecoding(self: Image, mode: Decoding) void {
 /// https://developer.mozilla.org/en-US/docs/Web/API/HTMLImageElement/decode
 pub fn decode(self: Image) Promise.Typed(void) {
     std.debug.assert(!self.handle.isNull());
-    return .fromHandle(self.handle.call("decode", .{}, zjb.Handle));
+    return .fromHandle(self.handle.call("decode", .{}, webapi.Handle));
 }
 
 /// Attaches a context-bound listener receiving `Event.EventFor(event)`

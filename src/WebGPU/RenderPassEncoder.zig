@@ -17,12 +17,12 @@ const RenderPassEncoder = @This();
 const zjb = webapi.zjb;
 
 // File-level struct members
-handle: zjb.Handle,
+handle: webapi.Handle,
 pub const @"null": RenderPassEncoder = .{ .handle = .null };
 
 // Public functions
 /// Wraps a non-null JS `GPURenderPassEncoder` handle.
-pub fn fromHandle(handle: zjb.Handle) RenderPassEncoder {
+pub fn fromHandle(handle: webapi.Handle) RenderPassEncoder {
     std.debug.assert(!handle.isNull());
     std.debug.assert(@backingInt(handle) != 0);
     return .{ .handle = handle };
@@ -66,7 +66,7 @@ pub fn setBindGroup(
     dynamic_offsets: []const u32,
 ) void {
     std.debug.assert(!self.handle.isNull());
-    const bg_h: zjb.Handle = if (bind_group) |bg| bg.handle else .null;
+    const bg_h: webapi.Handle = if (bind_group) |bg| bg.handle else .null;
     if (dynamic_offsets.len > 0) {
         const arr = types.u32ArrayView(dynamic_offsets);
         defer arr.release();
@@ -90,7 +90,7 @@ pub fn setVertexBuffer(
     size_bytes: ?u64,
 ) void {
     std.debug.assert(!self.handle.isNull());
-    const buf_h: zjb.Handle = if (buffer) |b| b.handle else .null;
+    const buf_h: webapi.Handle = if (buffer) |b| b.handle else .null;
     if (size_bytes) |sz| {
         self.handle.call(
             "setVertexBuffer",
@@ -325,7 +325,7 @@ pub const ColorAttachment = struct {
     store_op: types.StoreOp = .store,
 
     /// Converts this attachment into a JS `GPURenderPassColorAttachment` handle.
-    pub fn toHandle(self: ColorAttachment) zjb.Handle {
+    pub fn toHandle(self: ColorAttachment) webapi.Handle {
         std.debug.assert(!self.view.isNull());
         const obj = zjb.global("Object").new(.{});
         std.debug.assert(!obj.isNull());
@@ -359,7 +359,7 @@ pub const DepthStencilAttachment = struct {
     stencil_read_only: bool = false,
 
     /// Converts this attachment into a JS object handle.
-    pub fn toHandle(self: DepthStencilAttachment) zjb.Handle {
+    pub fn toHandle(self: DepthStencilAttachment) webapi.Handle {
         std.debug.assert(!self.view.isNull());
         const obj = zjb.global("Object").new(.{});
         std.debug.assert(!obj.isNull());
@@ -393,7 +393,7 @@ pub const TimestampWrites = struct {
     end_of_pass_write_index: ?u32 = null,
 
     /// Converts this configuration into a JS object handle.
-    pub fn toHandle(self: TimestampWrites) zjb.Handle {
+    pub fn toHandle(self: TimestampWrites) webapi.Handle {
         std.debug.assert(!self.query_set.isNull());
         const obj = zjb.global("Object").new(.{});
         std.debug.assert(!obj.isNull());
@@ -419,7 +419,7 @@ pub const Descriptor = struct {
     max_draw_count: ?u64 = null,
 
     /// Converts this descriptor into a JS `GPURenderPassDescriptor` handle.
-    pub fn toHandle(self: Descriptor) zjb.Handle {
+    pub fn toHandle(self: Descriptor) webapi.Handle {
         const obj = zjb.global("Object").new(.{});
         std.debug.assert(!obj.isNull());
         std.debug.assert(@backingInt(obj) != 0);
@@ -432,7 +432,7 @@ pub const Descriptor = struct {
                 defer ca_h.release();
                 arr.call("push", .{ca_h}, void);
             } else {
-                arr.call("push", .{zjb.Handle.null}, void);
+                arr.call("push", .{webapi.Handle.null}, void);
             }
         }
         obj.set("colorAttachments", arr);

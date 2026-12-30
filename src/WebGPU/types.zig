@@ -393,7 +393,7 @@ pub const Color = struct {
     a: f64 = 1.0,
 
     /// Converts this `Color` into a JS `GPUColorDict` object handle.
-    pub fn toHandle(self: Color) zjb.Handle {
+    pub fn toHandle(self: Color) webapi.Handle {
         const obj = zjb.global("Object").new(.{});
         std.debug.assert(!obj.isNull());
         std.debug.assert(@backingInt(obj) != 0);
@@ -412,7 +412,7 @@ pub const Extent3D = struct {
     depth_or_array_layers: u32 = 1,
 
     /// Converts this `Extent3D` into a JS `GPUExtent3DDict` object handle.
-    pub fn toHandle(self: Extent3D) zjb.Handle {
+    pub fn toHandle(self: Extent3D) webapi.Handle {
         std.debug.assert(self.width > 0);
         std.debug.assert(self.height > 0);
         const obj = zjb.global("Object").new(.{});
@@ -431,7 +431,7 @@ pub const Origin3D = struct {
     z: u32 = 0,
 
     /// Converts this `Origin3D` into a JS `GPUOrigin3DDict` object handle.
-    pub fn toHandle(self: Origin3D) zjb.Handle {
+    pub fn toHandle(self: Origin3D) webapi.Handle {
         const obj = zjb.global("Object").new(.{});
         std.debug.assert(!obj.isNull());
         std.debug.assert(@backingInt(obj) != 0);
@@ -448,7 +448,7 @@ pub const Origin2D = struct {
     y: u32 = 0,
 
     /// Converts this `Origin2D` into a JS `GPUOrigin2DDict` object handle.
-    pub fn toHandle(self: Origin2D) zjb.Handle {
+    pub fn toHandle(self: Origin2D) webapi.Handle {
         const obj = zjb.global("Object").new(.{});
         std.debug.assert(!obj.isNull());
         std.debug.assert(@backingInt(obj) != 0);
@@ -465,7 +465,7 @@ pub const BlendComponent = struct {
     dst_factor: BlendFactor = .zero,
 
     /// Converts this `BlendComponent` into a JS object handle.
-    pub fn toHandle(self: BlendComponent) zjb.Handle {
+    pub fn toHandle(self: BlendComponent) webapi.Handle {
         const obj = zjb.global("Object").new(.{});
         std.debug.assert(!obj.isNull());
         std.debug.assert(@backingInt(obj) != 0);
@@ -482,7 +482,7 @@ pub const BlendState = struct {
     alpha: BlendComponent = .{},
 
     /// Converts this `BlendState` into a JS object handle.
-    pub fn toHandle(self: BlendState) zjb.Handle {
+    pub fn toHandle(self: BlendState) webapi.Handle {
         const obj = zjb.global("Object").new(.{});
         std.debug.assert(!obj.isNull());
         std.debug.assert(@backingInt(obj) != 0);
@@ -503,7 +503,7 @@ pub const TexelCopyBufferLayout = struct {
     rows_per_image: ?u32 = null,
 
     /// Converts this layout into a JS `GPUTexelCopyBufferLayout` object handle.
-    pub fn toHandle(self: TexelCopyBufferLayout) zjb.Handle {
+    pub fn toHandle(self: TexelCopyBufferLayout) webapi.Handle {
         const obj = zjb.global("Object").new(.{});
         std.debug.assert(!obj.isNull());
         std.debug.assert(@backingInt(obj) != 0);
@@ -516,13 +516,13 @@ pub const TexelCopyBufferLayout = struct {
 
 /// Buffer source or destination for texel copy commands (`GPUTexelCopyBufferInfo`).
 pub const TexelCopyBufferInfo = struct {
-    buffer: zjb.Handle,
+    buffer: webapi.Handle,
     offset: u64 = 0,
     bytes_per_row: ?u32 = null,
     rows_per_image: ?u32 = null,
 
     /// Converts this descriptor into a JS `GPUTexelCopyBufferInfo` object handle.
-    pub fn toHandle(self: TexelCopyBufferInfo) zjb.Handle {
+    pub fn toHandle(self: TexelCopyBufferInfo) webapi.Handle {
         std.debug.assert(!self.buffer.isNull());
         std.debug.assert(@backingInt(self.buffer) != 0);
         const obj = zjb.global("Object").new(.{});
@@ -538,13 +538,13 @@ pub const TexelCopyBufferInfo = struct {
 /// Texture source or destination for texel copy commands
 /// (`GPUTexelCopyTextureInfo`).
 pub const TexelCopyTextureInfo = struct {
-    texture: zjb.Handle,
+    texture: webapi.Handle,
     mip_level: u32 = 0,
     origin: ?Origin3D = null,
     aspect: ?TextureAspect = null,
 
     /// Converts this descriptor into a JS `GPUTexelCopyTextureInfo` object handle.
-    pub fn toHandle(self: TexelCopyTextureInfo) zjb.Handle {
+    pub fn toHandle(self: TexelCopyTextureInfo) webapi.Handle {
         std.debug.assert(!self.texture.isNull());
         std.debug.assert(@backingInt(self.texture) != 0);
         const obj = zjb.global("Object").new(.{});
@@ -565,12 +565,12 @@ pub const TexelCopyTextureInfo = struct {
 
 /// External image source descriptor (`GPUCopyExternalImageSourceInfo`).
 pub const CopyExternalImageSourceInfo = struct {
-    source: zjb.Handle,
+    source: webapi.Handle,
     origin: ?Origin2D = null,
     flip_y: bool = false,
 
     /// Converts this descriptor into a JS `GPUCopyExternalImageSourceInfo` handle.
-    pub fn toHandle(self: CopyExternalImageSourceInfo) zjb.Handle {
+    pub fn toHandle(self: CopyExternalImageSourceInfo) webapi.Handle {
         std.debug.assert(!self.source.isNull());
         std.debug.assert(@backingInt(self.source) != 0);
         const obj = zjb.global("Object").new(.{});
@@ -590,14 +590,14 @@ pub const CopyExternalImageSourceInfo = struct {
 
 /// External image copy destination (`GPUCopyExternalImageDestInfo`).
 pub const CopyExternalImageDestInfo = struct {
-    texture: zjb.Handle,
+    texture: webapi.Handle,
     mip_level: u32 = 0,
     origin: ?Origin3D = null,
     aspect: ?TextureAspect = null,
     premultiplied_alpha: bool = false,
 
     /// Converts this descriptor into a JS `GPUCopyExternalImageDestInfo` handle.
-    pub fn toHandle(self: CopyExternalImageDestInfo) zjb.Handle {
+    pub fn toHandle(self: CopyExternalImageDestInfo) webapi.Handle {
         std.debug.assert(!self.texture.isNull());
         std.debug.assert(@backingInt(self.texture) != 0);
         const obj = zjb.global("Object").new(.{});
@@ -629,7 +629,7 @@ pub fn jsNum(v: anytype) f64 {
 /// Sets a `[]const u8` property on a JS object and releases the temporary
 /// string handle.
 pub fn setStr(
-    obj: zjb.Handle,
+    obj: webapi.Handle,
     comptime field: []const u8,
     val: []const u8,
 ) void {
@@ -642,7 +642,7 @@ pub fn setStr(
 
 /// Sets an optional `[]const u8` property on a JS object when non-null.
 pub fn setOptStr(
-    obj: zjb.Handle,
+    obj: webapi.Handle,
     comptime field: []const u8,
     val: ?[]const u8,
 ) void {
@@ -652,14 +652,14 @@ pub fn setOptStr(
 }
 
 /// Sets a `u32` property on a JS object as a JS number (`f64`).
-pub fn setU32(obj: zjb.Handle, comptime field: []const u8, val: u32) void {
+pub fn setU32(obj: webapi.Handle, comptime field: []const u8, val: u32) void {
     std.debug.assert(!obj.isNull());
     std.debug.assert(field.len > 0);
     obj.set(field, @as(f64, @floatFromInt(val)));
 }
 
 /// Sets a `u64` property on a JS object as a JS number (`f64`).
-pub fn setU64(obj: zjb.Handle, comptime field: []const u8, val: u64) void {
+pub fn setU64(obj: webapi.Handle, comptime field: []const u8, val: u64) void {
     std.debug.assert(!obj.isNull());
     std.debug.assert(field.len > 0);
     obj.set(field, @as(f64, @floatFromInt(val)));
@@ -667,20 +667,20 @@ pub fn setU64(obj: zjb.Handle, comptime field: []const u8, val: u64) void {
 
 /// Reads a JS string property from `h` into `buf`.
 pub fn readStringProp(
-    h: zjb.Handle,
+    h: webapi.Handle,
     comptime prop: []const u8,
     buf: []u8,
 ) []u8 {
     std.debug.assert(!h.isNull());
     std.debug.assert(buf.len > 0);
-    const val_h = h.get(prop, zjb.Handle);
+    const val_h = h.get(prop, webapi.Handle);
     defer val_h.release();
     if (val_h.isNull()) return "";
     return webapi.String.readHandle(val_h, buf);
 }
 
 /// Reads a JS numeric property as `u32`, clamping non-positive values to 0.
-pub fn readU32Prop(h: zjb.Handle, comptime prop: []const u8) u32 {
+pub fn readU32Prop(h: webapi.Handle, comptime prop: []const u8) u32 {
     std.debug.assert(!h.isNull());
     std.debug.assert(@backingInt(h) != 0);
     const raw = h.get(prop, f64);
@@ -688,7 +688,7 @@ pub fn readU32Prop(h: zjb.Handle, comptime prop: []const u8) u32 {
 }
 
 /// Reads a JS numeric property as `u64`, clamping non-positive values to 0.
-pub fn readU64Prop(h: zjb.Handle, comptime prop: []const u8) u64 {
+pub fn readU64Prop(h: webapi.Handle, comptime prop: []const u8) u64 {
     std.debug.assert(!h.isNull());
     std.debug.assert(@backingInt(h) != 0);
     const raw = h.get(prop, f64);
@@ -697,11 +697,11 @@ pub fn readU64Prop(h: zjb.Handle, comptime prop: []const u8) u64 {
 
 /// Creates a temporary JS `Uint32Array` view over `values`. Caller must
 /// `.release()` the returned handle.
-pub fn u32ArrayView(values: []const u32) zjb.Handle {
+pub fn u32ArrayView(values: []const u32) webapi.Handle {
     std.debug.assert(values.len > 0);
     const dv = zjb.dataView(values);
     defer dv.release();
-    const buf_h = dv.get("buffer", zjb.Handle);
+    const buf_h = dv.get("buffer", webapi.Handle);
     defer buf_h.release();
     const byte_offset = dv.get("byteOffset", i32);
     const arr = zjb.global("Uint32Array").new(.{

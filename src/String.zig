@@ -13,7 +13,7 @@ const Uint8Array = webapi.Uint8Array;
 const zjb = webapi.zjb;
 
 // File-level struct members
-handle: zjb.Handle,
+handle: webapi.Handle,
 pub const @"null": String = .{ .handle = .null };
 
 // init
@@ -27,13 +27,13 @@ pub fn init(text: []const u8) String {
 // Public functions
 /// Returns `true` if `String` is available in the current global scope.
 pub fn isSupported() bool {
-    const cls = zjb.ConstHandle.global.get("String", zjb.Handle);
+    const cls = zjb.ConstHandle.global.get("String", webapi.Handle);
     defer cls.release();
     return !cls.isNull();
 }
 
 /// Wraps a non-null JavaScript `String` handle.
-pub fn fromHandle(handle: zjb.Handle) String {
+pub fn fromHandle(handle: webapi.Handle) String {
     std.debug.assert(!handle.isNull());
     std.debug.assert(@backingInt(handle) != 0);
     return .{ .handle = handle };
@@ -78,7 +78,7 @@ pub fn decode(bytes: Uint8Array) String {
 
 /// Decodes a JS `Uint8Array` handle into a JS `String` via `TextDecoder.decode`.
 /// Caller must `.release()` the returned `String`.
-pub fn decodeHandle(bytes_h: zjb.Handle) String {
+pub fn decodeHandle(bytes_h: webapi.Handle) String {
     std.debug.assert(!bytes_h.isNull());
     std.debug.assert(@backingInt(bytes_h) != 0);
     return fromHandle(codec.decode(bytes_h));
@@ -105,7 +105,7 @@ pub fn readWriter(
 /// Encodes a JavaScript string handle `h` to UTF-8 using `TextEncoder` and
 /// copies the bytes directly into the caller-provided buffer `buf` without
 /// heap allocations. Returns the sliced slice.
-pub fn readHandle(h: zjb.Handle, buf: []u8) []u8 {
+pub fn readHandle(h: webapi.Handle, buf: []u8) []u8 {
     if (h.isNull()) return "";
     const encoded = codec.encode(h);
     defer encoded.release();
@@ -131,7 +131,7 @@ pub fn readHandle(h: zjb.Handle, buf: []u8) []u8 {
 /// sized to the exact string length using `allocator`.
 pub fn readHandleAlloc(
     allocator: std.mem.Allocator,
-    h: zjb.Handle,
+    h: webapi.Handle,
 ) ![]u8 {
     if (h.isNull()) return error.NullHandle;
     const encoded = codec.encode(h);
@@ -147,7 +147,7 @@ pub fn readHandleAlloc(
 /// Encodes a JavaScript string handle `h` to UTF-8 and writes the bytes into
 /// `writer` (e.g. `&alloc_writer.writer` from `std.Io.Writer.Allocating`).
 pub fn readHandleWriter(
-    h: zjb.Handle,
+    h: webapi.Handle,
     writer: *std.Io.Writer,
 ) std.Io.Writer.Error!void {
     if (h.isNull()) return;
@@ -184,7 +184,7 @@ pub fn readHandleWriter(
 
 /// Concatenates multiple JavaScript string handles in `h_arr` into a single
 /// caller-provided buffer `buf` without heap allocations. Returns the slice.
-pub fn readHandles(h_arr: []const zjb.Handle, buf: []u8) []u8 {
+pub fn readHandles(h_arr: []const webapi.Handle, buf: []u8) []u8 {
     var size: usize = 0;
     for (h_arr) |h| {
         const s = readHandle(h, buf[size..]);

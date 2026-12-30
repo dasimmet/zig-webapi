@@ -29,13 +29,13 @@ const Worker = @This();
 const zjb = webapi.zjb;
 
 // File-level struct members
-handle: zjb.Handle,
+handle: webapi.Handle,
 pub const @"null": Worker = .{ .handle = .null };
 
 // Public functions
 /// Returns true if `Worker` is available in the current global scope.
 pub fn isSupported() bool {
-    const cls = zjb.ConstHandle.global.get("Worker", zjb.Handle);
+    const cls = zjb.ConstHandle.global.get("Worker", webapi.Handle);
     defer cls.release();
     return !cls.isNull();
 }
@@ -57,7 +57,7 @@ pub fn init(script_url: []const u8, options: ?Options) Worker {
 }
 
 /// Wraps a non-null JS Worker handle.
-pub fn fromHandle(handle: zjb.Handle) Worker {
+pub fn fromHandle(handle: webapi.Handle) Worker {
     std.debug.assert(!handle.isNull());
     std.debug.assert(@backingInt(handle) != 0);
     return .{ .handle = handle };
@@ -75,7 +75,7 @@ pub fn release(self: Worker) void {
 
 /// Sends a structured message handle to the worker's inner scope.
 /// https://developer.mozilla.org/en-US/docs/Web/API/Worker/postMessage
-pub fn postMessage(self: Worker, message: zjb.Handle) void {
+pub fn postMessage(self: Worker, message: webapi.Handle) void {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(!message.isNull());
     self.handle.call("postMessage", .{message}, void);
@@ -85,8 +85,8 @@ pub fn postMessage(self: Worker, message: zjb.Handle) void {
 /// https://developer.mozilla.org/en-US/docs/Web/API/Worker/postMessage
 pub fn postMessageWithTransfer(
     self: Worker,
-    message: zjb.Handle,
-    transfer: zjb.Handle,
+    message: webapi.Handle,
+    transfer: webapi.Handle,
 ) void {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(!message.isNull());
@@ -188,7 +188,7 @@ pub const Options = struct {
     name: ?[]const u8 = null,
 
     /// Converts these options into a JavaScript options object handle.
-    pub fn toHandle(self: Options) zjb.Handle {
+    pub fn toHandle(self: Options) webapi.Handle {
         const obj = zjb.global("Object").new(.{});
         std.debug.assert(!obj.isNull());
         std.debug.assert(@backingInt(obj) != 0);

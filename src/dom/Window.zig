@@ -13,6 +13,7 @@ const Location = @import("Location.zig");
 const MediaQueryList = @import("MediaQueryList.zig");
 const Navigator = @import("Navigator.zig");
 const Performance = @import("Performance.zig");
+const Screen = @import("Screen.zig");
 const VisualViewport = @import("VisualViewport.zig");
 
 // Shortcuts on imports
@@ -21,12 +22,12 @@ const dom = webapi.dom;
 const zjb = webapi.zjb;
 
 // File-level struct members
-handle: zjb.Handle,
+handle: webapi.Handle,
 pub const @"null": Window = .{ .handle = .null };
 
 // Public functions
 /// Wraps a non-null JS `Window` handle.
-pub fn fromHandle(handle: zjb.Handle) Window {
+pub fn fromHandle(handle: webapi.Handle) Window {
     std.debug.assert(!handle.isNull());
     std.debug.assert(@backingInt(handle) != 0);
     return .{ .handle = handle };
@@ -65,7 +66,7 @@ pub fn set(self: Window, comptime field: []const u8, value: anytype) void {
 pub fn document(self: Window) ?Document {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(@backingInt(self.handle) != 0);
-    const doc_h = self.handle.get("document", zjb.Handle);
+    const doc_h = self.handle.get("document", webapi.Handle);
     if (doc_h.isNull()) {
         doc_h.release();
         return null;
@@ -78,7 +79,7 @@ pub fn document(self: Window) ?Document {
 pub fn location(self: Window) Location {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(@backingInt(self.handle) != 0);
-    return Location.fromHandle(self.handle.get("location", zjb.Handle));
+    return Location.fromHandle(self.handle.get("location", webapi.Handle));
 }
 
 /// Returns the session History object for this window.
@@ -86,7 +87,7 @@ pub fn location(self: Window) Location {
 pub fn history(self: Window) History {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(@backingInt(self.handle) != 0);
-    return History.fromHandle(self.handle.get("history", zjb.Handle));
+    return History.fromHandle(self.handle.get("history", webapi.Handle));
 }
 
 /// Returns the Navigator object for user-agent state and capabilities.
@@ -94,7 +95,32 @@ pub fn history(self: Window) History {
 pub fn navigator(self: Window) Navigator {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(@backingInt(self.handle) != 0);
-    return Navigator.fromHandle(self.handle.get("navigator", zjb.Handle));
+    return Navigator.fromHandle(self.handle.get("navigator", webapi.Handle));
+}
+
+/// Returns the `Screen` object representing display geometry.
+/// https://developer.mozilla.org/en-US/docs/Web/API/Window/screen
+pub fn screen(self: Window) Screen {
+    std.debug.assert(!self.handle.isNull());
+    std.debug.assert(@backingInt(self.handle) != 0);
+    const h = self.handle.get("screen", zjb.Handle);
+    if (h.isNull()) {
+        h.release();
+        return .null;
+    }
+    return Screen.fromHandle(h);
+}
+
+/// Decodes a Base64 string via `atob()` into `buf`.
+/// https://developer.mozilla.org/en-US/docs/Web/API/Window/atob
+pub fn atob(_: Window, encoded: []const u8, buf: []u8) []u8 {
+    return webapi.js.atob(encoded, buf);
+}
+
+/// Encodes a Latin-1 binary string via `btoa()` into `buf`.
+/// https://developer.mozilla.org/en-US/docs/Web/API/Window/btoa
+pub fn btoa(_: Window, binary: []const u8, buf: []u8) []u8 {
+    return webapi.js.btoa(binary, buf);
 }
 
 /// Returns the Performance timing interface for this window.
@@ -102,7 +128,7 @@ pub fn navigator(self: Window) Navigator {
 pub fn performance(self: Window) Performance {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(@backingInt(self.handle) != 0);
-    const h = self.handle.get("performance", zjb.Handle);
+    const h = self.handle.get("performance", webapi.Handle);
     if (h.isNull()) return .null;
     return Performance.fromHandle(h);
 }
@@ -112,7 +138,7 @@ pub fn performance(self: Window) Performance {
 pub fn visualViewport(self: Window) VisualViewport {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(@backingInt(self.handle) != 0);
-    const h = self.handle.get("visualViewport", zjb.Handle);
+    const h = self.handle.get("visualViewport", webapi.Handle);
     if (h.isNull()) return .null;
     return VisualViewport.fromHandle(h);
 }
@@ -122,7 +148,7 @@ pub fn visualViewport(self: Window) VisualViewport {
 pub fn launchQueue(self: Window) ?LaunchQueue {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(@backingInt(self.handle) != 0);
-    const lq_h = self.handle.get("launchQueue", zjb.Handle);
+    const lq_h = self.handle.get("launchQueue", webapi.Handle);
     if (lq_h.isNull()) {
         lq_h.release();
         return null;
@@ -149,7 +175,7 @@ pub fn innerHeight(self: Window) i32 {
 /// Returns the physical-to-CSS pixel ratio for the current display.
 /// https://developer.mozilla.org/en-US/docs/Web/API/Window/devicePixelRatio
 pub fn devicePixelRatio(self: Window) f64 {
-    std.debug.assert(@sizeOf(Window) == @sizeOf(zjb.Handle));
+    std.debug.assert(@sizeOf(Window) == @sizeOf(webapi.Handle));
     if (self.handle.isNull()) return 1.0;
     const raw = self.handle.get("devicePixelRatio", f64);
     const dpr = if (raw > 0.0) raw else 1.0;
@@ -161,7 +187,7 @@ pub fn devicePixelRatio(self: Window) f64 {
 /// https://developer.mozilla.org/en-US/docs/Web/API/Window/requestAnimationFrame
 pub fn requestAnimationFrame(
     self: Window,
-    callback_handle: zjb.Handle,
+    callback_handle: webapi.Handle,
 ) void {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(!callback_handle.isNull());
@@ -219,7 +245,7 @@ pub fn matchMedia(self: Window, query: []const u8) MediaQueryList {
     std.debug.assert(query.len > 0);
     const q_s = zjb.string(query);
     defer q_s.release();
-    const mql_h = self.handle.call("matchMedia", .{q_s}, zjb.Handle);
+    const mql_h = self.handle.call("matchMedia", .{q_s}, webapi.Handle);
     if (mql_h.isNull()) return .null;
     return MediaQueryList.fromHandle(mql_h);
 }
@@ -233,7 +259,7 @@ pub fn open(self: Window, url: []const u8, target: []const u8) Window {
     defer url_s.release();
     const target_s = zjb.string(target);
     defer target_s.release();
-    const win_h = self.handle.call("open", .{ url_s, target_s }, zjb.Handle);
+    const win_h = self.handle.call("open", .{ url_s, target_s }, webapi.Handle);
     if (win_h.isNull()) return .null;
     return fromHandle(win_h);
 }
@@ -254,12 +280,12 @@ pub fn getComputedStyle(
         break :blk self.handle.call(
             "getComputedStyle",
             .{ element.handle, pseudo_s },
-            zjb.Handle,
+            webapi.Handle,
         );
     } else self.handle.call(
         "getComputedStyle",
         .{element.handle},
-        zjb.Handle,
+        webapi.Handle,
     );
     if (h.isNull()) {
         h.release();
@@ -309,6 +335,61 @@ pub fn addEventListenerOwned(
     );
 }
 
+/// Attaches a context-bound listener and returns its owned JS listener handle
+/// for later removal with `removeEventListener`. Caller must `.release()` the
+/// returned handle when done.
+/// https://developer.mozilla.org/en-US/docs/Web/API/EventTarget/addEventListener
+pub fn addEventListenerRemovable(
+    self: Window,
+    comptime event: []const u8,
+    comptime Context: type,
+    ctx: *Context,
+    comptime f: *const fn (*Context, webapi.Event.EventFor(event)) void,
+) zjb.Handle {
+    std.debug.assert(!self.handle.isNull());
+    std.debug.assert(event.len > 0);
+    return webapi.boundEventListenerTypedHandle(
+        Context,
+        webapi.Event.EventFor(event),
+        event,
+        self.handle,
+        f,
+        ctx,
+    );
+}
+
+/// Like `addEventListenerRemovable`, transferring ownership of the event
+/// handle to `f`. Caller must `.release()` the returned listener handle.
+pub fn addEventListenerOwnedRemovable(
+    self: Window,
+    comptime event: []const u8,
+    comptime Context: type,
+    ctx: *Context,
+    comptime f: *const fn (*Context, webapi.Event.EventFor(event)) void,
+) zjb.Handle {
+    std.debug.assert(!self.handle.isNull());
+    std.debug.assert(event.len > 0);
+    return webapi.boundEventListenerTypedOwnedHandle(
+        Context,
+        webapi.Event.EventFor(event),
+        event,
+        self.handle,
+        f,
+        ctx,
+    );
+}
+
+/// Removes a listener previously attached via `addEventListenerRemovable`.
+/// Does not release `listener_h`.
+/// https://developer.mozilla.org/en-US/docs/Web/API/EventTarget/removeEventListener
+pub fn removeEventListener(
+    self: Window,
+    comptime event: []const u8,
+    listener_h: zjb.Handle,
+) void {
+    webapi.removeEventListener(event, self.handle, listener_h);
+}
+
 // Private helpers
 /// Wraps `f` through `webapi.boundFunction` and invokes a `Window` timer API.
 fn scheduleTimer(
@@ -324,7 +405,7 @@ fn scheduleTimer(
     std.debug.assert(ms >= 0);
 
     const Wrapper = struct {
-        fn call(inner_ctx: *Context, _: zjb.Handle) void {
+        fn call(inner_ctx: *Context, _: webapi.Handle) void {
             f(inner_ctx);
         }
     };

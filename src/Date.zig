@@ -10,7 +10,7 @@ const Date = @This();
 const zjb = webapi.zjb;
 
 // File-level struct members
-handle: zjb.Handle,
+handle: webapi.Handle,
 pub const @"null": Date = .{ .handle = .null };
 
 // init
@@ -47,7 +47,7 @@ pub fn initFromString(date_str: []const u8) Date {
 /// Note that `month_index` is 0-based (0 = January, 11 = December).
 /// https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date/Date
 pub fn initFromParts(parts: Parts) Date {
-    std.debug.assert(@sizeOf(Date) == @sizeOf(zjb.Handle));
+    std.debug.assert(@sizeOf(Date) == @sizeOf(webapi.Handle));
     std.debug.assert(parts.month_index >= 0 and parts.month_index <= 11);
     const h = zjb.global("Date").new(.{
         parts.year,
@@ -64,15 +64,15 @@ pub fn initFromParts(parts: Parts) Date {
 // Public functions
 /// Returns true if `Date` is available in the current global scope.
 pub fn isSupported() bool {
-    std.debug.assert(@sizeOf(Date) == @sizeOf(zjb.Handle));
-    const cls = zjb.ConstHandle.global.get("Date", zjb.Handle);
+    std.debug.assert(@sizeOf(Date) == @sizeOf(webapi.Handle));
+    const cls = zjb.ConstHandle.global.get("Date", webapi.Handle);
     defer cls.release();
     std.debug.assert(@backingInt(cls) != 0 or cls.isNull());
     return !cls.isNull();
 }
 
 /// Wraps a non-null JS `Date` handle.
-pub fn fromHandle(handle: zjb.Handle) Date {
+pub fn fromHandle(handle: webapi.Handle) Date {
     std.debug.assert(!handle.isNull());
     std.debug.assert(@backingInt(handle) != 0);
     return .{ .handle = handle };
@@ -354,7 +354,7 @@ pub fn toLocaleTimeString(self: Date, locales: ?[]const u8, buf: []u8) []u8 {
 pub fn toJSON(self: Date, buf: []u8) ?[]u8 {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(buf.len > 0);
-    const h = self.handle.call("toJSON", .{}, zjb.Handle);
+    const h = self.handle.call("toJSON", .{}, webapi.Handle);
     defer h.release();
     if (h.isNull()) return null;
     return webapi.String.readHandle(h, buf);
@@ -394,7 +394,7 @@ fn callStringMethod(
 ) []u8 {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(buf.len > 0);
-    const h = self.handle.call(method, .{}, zjb.Handle);
+    const h = self.handle.call(method, .{}, webapi.Handle);
     defer h.release();
     if (h.isNull()) return "";
     return webapi.String.readHandle(h, buf);
@@ -407,7 +407,7 @@ fn callStringMethodAlloc(
 ) ![]u8 {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(method.len > 0);
-    const h = self.handle.call(method, .{}, zjb.Handle);
+    const h = self.handle.call(method, .{}, webapi.Handle);
     defer h.release();
     return webapi.String.readHandleAlloc(allocator, h);
 }
@@ -424,8 +424,8 @@ fn callLocaleMethod(
         std.debug.assert(loc.len > 0);
         const loc_s = zjb.string(loc);
         defer loc_s.release();
-        break :blk self.handle.call(method, .{loc_s}, zjb.Handle);
-    } else self.handle.call(method, .{}, zjb.Handle);
+        break :blk self.handle.call(method, .{loc_s}, webapi.Handle);
+    } else self.handle.call(method, .{}, webapi.Handle);
     defer h.release();
     if (h.isNull()) return "";
     return webapi.String.readHandle(h, buf);

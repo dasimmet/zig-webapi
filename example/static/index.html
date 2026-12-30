@@ -205,6 +205,37 @@
       </div>
       <pre id="ntfy-output">Click "Connect WebSocket" to subscribe to wss://ntfy.sh/&lt;topic&gt;/ws, then publish messages.</pre>
     </section>
+    <section class="panel">
+      <h2>Canvas 2D, Forms &amp; Fullscreen</h2>
+      <canvas id="canvas2d-demo" class="media-box" width="520" height="220" role="img" aria-label="Canvas 2D extended API demo"></canvas>
+      <form id="canvas2d-form" style="margin-top:0.75rem;">
+        <div class="row">
+          <label for="canvas2d-label">Label:</label>
+          <input id="canvas2d-label" name="label" type="text" value="zig-webapi">
+          <label for="canvas2d-blur">Shadow blur:</label>
+          <input id="canvas2d-blur" name="blur" type="number" value="12" min="0" max="40" style="width:4.5rem;">
+          <label><input id="canvas2d-clip" name="clip" type="checkbox"> Clip circle</label>
+        </div>
+        <div class="row" style="margin-top:0.5rem;">
+          <button type="submit">Apply (FormData)</button>
+          <button id="btn-canvas2d-export" type="button">Export PNG / ImageBitmap</button>
+          <button id="btn-canvas2d-fullscreen" type="button">Toggle Fullscreen</button>
+        </div>
+      </form>
+      <pre id="canvas2d-output">Submit the form to re-render with gradients, patterns, shadows, curves, and ImageData.</pre>
+    </section>
+
+    <section class="panel">
+      <h2>ECMAScript &amp; Browser APIs (<code>JSON</code>, <code>Map</code>, <code>Set</code>, <code>TypedArray</code>, <code>Math</code>, <code>Proxy</code>, <code>Promise.all</code>/<code>any</code>, <code>DOMParser</code>, <code>Screen</code>, <code>StorageManager</code>, <code>LockManager</code>)</h2>
+      <div class="row">
+        <button id="btn-core-run" type="button">Run API Checks</button>
+        <button id="btn-core-wasm-stream" type="button">Compile Wasm Streaming</button>
+        <button id="btn-core-toggle-listener" type="button">Attach Listener</button>
+        <button id="btn-core-fire-removable" type="button">Test Removable Listener</button>
+      </div>
+      <pre id="core-listener-output">Listener detached.</pre>
+      <pre id="core-output">Click "Run API Checks" to exercise JSON, Map, Set, TypedArrays, Math, Proxy, Promise combinators, DOMParser, atob/btoa, Screen, StorageManager, and LockManager.</pre>
+    </section>
   </main>
 
   <noscript>

@@ -11,7 +11,7 @@ const zjb = webapi.zjb;
 // Types
 /// Type-safe wrapper for HTTP request and response headers.
 pub const Headers = struct {
-    handle: zjb.Handle,
+    handle: webapi.Handle,
     pub const @"null": Headers = .{ .handle = .null };
 
     /// Initializes a new empty Headers instance.
@@ -21,7 +21,7 @@ pub const Headers = struct {
     }
 
     /// Wraps a non-null JS Headers handle.
-    pub fn fromHandle(handle: zjb.Handle) Headers {
+    pub fn fromHandle(handle: webapi.Handle) Headers {
         std.debug.assert(!handle.isNull());
         std.debug.assert(@backingInt(handle) != 0);
         return .{ .handle = handle };
@@ -65,7 +65,7 @@ pub const Headers = struct {
         std.debug.assert(buf.len > 0);
         const name_s = zjb.string(name);
         defer name_s.release();
-        const val_h = self.handle.call("get", .{name_s}, zjb.Handle);
+        const val_h = self.handle.call("get", .{name_s}, webapi.Handle);
         defer val_h.release();
         return webapi.String.readHandle(val_h, buf);
     }
@@ -99,7 +99,7 @@ pub const RequestInit = struct {
     cache: ?[]const u8 = null,
 
     /// Converts the request options into a JavaScript RequestInit handle.
-    pub fn toHandle(self: RequestInit) zjb.Handle {
+    pub fn toHandle(self: RequestInit) webapi.Handle {
         std.debug.assert(self.method.len > 0);
         const obj = zjb.global("Object").new(.{});
         std.debug.assert(!obj.isNull());
@@ -137,11 +137,11 @@ pub const RequestInit = struct {
 
 /// Represents the response to a fetch request.
 pub const Response = struct {
-    handle: zjb.Handle,
+    handle: webapi.Handle,
     pub const @"null": Response = .{ .handle = .null };
 
     /// Wraps a non-null JS Response handle.
-    pub fn fromHandle(handle: zjb.Handle) Response {
+    pub fn fromHandle(handle: webapi.Handle) Response {
         std.debug.assert(!handle.isNull());
         std.debug.assert(@backingInt(handle) != 0);
         return .{ .handle = handle };
@@ -173,7 +173,7 @@ pub const Response = struct {
     pub fn statusText(self: Response, buf: []u8) []u8 {
         std.debug.assert(!self.handle.isNull());
         std.debug.assert(buf.len > 0);
-        const st = self.handle.get("statusText", zjb.Handle);
+        const st = self.handle.get("statusText", webapi.Handle);
         defer st.release();
         return webapi.String.readHandle(st, buf);
     }
@@ -181,7 +181,7 @@ pub const Response = struct {
     /// Retrieves the response headers object.
     pub fn headers(self: Response) Headers {
         std.debug.assert(!self.handle.isNull());
-        const h = self.handle.get("headers", zjb.Handle);
+        const h = self.handle.get("headers", webapi.Handle);
         std.debug.assert(!h.isNull());
         return Headers.fromHandle(h);
     }
@@ -189,7 +189,7 @@ pub const Response = struct {
     /// Reads the response body to an ArrayBuffer as a Promise.
     pub fn arrayBuffer(self: Response) webapi.Promise {
         std.debug.assert(!self.handle.isNull());
-        const p = self.handle.call("arrayBuffer", .{}, zjb.Handle);
+        const p = self.handle.call("arrayBuffer", .{}, webapi.Handle);
         std.debug.assert(!p.isNull());
         return .fromHandle(p);
     }
@@ -197,7 +197,7 @@ pub const Response = struct {
     /// Reads the response body to text as a Promise.
     pub fn text(self: Response) webapi.Promise {
         std.debug.assert(!self.handle.isNull());
-        const p = self.handle.call("text", .{}, zjb.Handle);
+        const p = self.handle.call("text", .{}, webapi.Handle);
         std.debug.assert(!p.isNull());
         return .fromHandle(p);
     }
@@ -205,7 +205,7 @@ pub const Response = struct {
     /// Reads and parses the response body as JSON into a Promise.
     pub fn json(self: Response) webapi.Promise {
         std.debug.assert(!self.handle.isNull());
-        const p = self.handle.call("json", .{}, zjb.Handle);
+        const p = self.handle.call("json", .{}, webapi.Handle);
         std.debug.assert(!p.isNull());
         return .fromHandle(p);
     }
@@ -213,7 +213,7 @@ pub const Response = struct {
     /// Reads the response body as a Blob into a typed Promise.
     pub fn blob(self: Response) webapi.Promise.Typed(webapi.Blob) {
         std.debug.assert(!self.handle.isNull());
-        const p = self.handle.call("blob", .{}, zjb.Handle);
+        const p = self.handle.call("blob", .{}, webapi.Handle);
         std.debug.assert(!p.isNull());
         return .fromHandle(p);
     }
@@ -236,7 +236,7 @@ pub fn fetch(
         const p = zjb.global("window").call(
             "fetch",
             .{ url_s, init_h },
-            zjb.Handle,
+            webapi.Handle,
         );
         std.debug.assert(!p.isNull());
         return .fromHandle(p);
@@ -244,7 +244,7 @@ pub fn fetch(
         const p = zjb.global("window").call(
             "fetch",
             .{url_s},
-            zjb.Handle,
+            webapi.Handle,
         );
         std.debug.assert(!p.isNull());
         return .fromHandle(p);

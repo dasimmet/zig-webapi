@@ -14,12 +14,12 @@ const dom = webapi.dom;
 const zjb = webapi.zjb;
 
 // File-level struct members
-handle: zjb.Handle,
+handle: webapi.Handle,
 pub const @"null": Document = .{ .handle = .null };
 
 // Public functions
 /// Wraps a non-null JS `Document` handle.
-pub fn fromHandle(handle: zjb.Handle) Document {
+pub fn fromHandle(handle: webapi.Handle) Document {
     std.debug.assert(!handle.isNull());
     std.debug.assert(@backingInt(handle) != 0);
     return .{ .handle = handle };
@@ -63,7 +63,7 @@ pub fn asElement(self: Document) Element {
 pub fn body(self: Document) ?Element {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(@backingInt(self.handle) != 0);
-    const b = self.handle.get("body", zjb.Handle);
+    const b = self.handle.get("body", webapi.Handle);
     if (b.isNull()) {
         b.release();
         return null;
@@ -76,7 +76,7 @@ pub fn body(self: Document) ?Element {
 pub fn documentElement(self: Document) Element {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(@backingInt(self.handle) != 0);
-    return Element.fromHandle(self.handle.get("documentElement", zjb.Handle));
+    return Element.fromHandle(self.handle.get("documentElement", webapi.Handle));
 }
 
 /// Returns the currently focused Element in the document, or null.
@@ -84,7 +84,7 @@ pub fn documentElement(self: Document) Element {
 pub fn activeElement(self: Document) ?Element {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(@backingInt(self.handle) != 0);
-    const el = self.handle.get("activeElement", zjb.Handle);
+    const el = self.handle.get("activeElement", webapi.Handle);
     if (el.isNull()) return null;
     return Element.fromHandle(el);
 }
@@ -109,7 +109,7 @@ pub fn querySelector(
 pub fn defaultView(self: Document) ?Window {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(@backingInt(self.handle) != 0);
-    const view_h = self.handle.get("defaultView", zjb.Handle);
+    const view_h = self.handle.get("defaultView", webapi.Handle);
     if (view_h.isNull()) {
         view_h.release();
         return null;
@@ -146,7 +146,7 @@ pub fn createElement(self: Document, comptime tag: []const u8) Element {
     std.debug.assert(tag.len > 0);
     const tag_str = zjb.constString(tag);
     return Element.fromHandle(
-        self.handle.call("createElement", .{tag_str}, zjb.Handle),
+        self.handle.call("createElement", .{tag_str}, webapi.Handle),
     );
 }
 
@@ -168,7 +168,7 @@ pub fn createElementNS(
                 zjb.constString(namespace_uri),
                 zjb.constString(qualified_name),
             },
-            zjb.Handle,
+            webapi.Handle,
         ),
     );
 }
@@ -212,7 +212,7 @@ pub fn setElemDisplay(
     const get_elem = self.getElementById(id);
     if (get_elem) |elem| {
         defer elem.release();
-        const st = elem.get("style", zjb.Handle);
+        const st = elem.get("style", webapi.Handle);
         defer st.release();
         const s_disp = zjb.string(display);
         defer s_disp.release();
@@ -231,6 +231,35 @@ pub fn addEventListener(
     self.asElement().addEventListener(event, Context, ctx, f);
 }
 
+/// Returns `true` if fullscreen mode is available (`document.fullscreenEnabled`).
+/// https://developer.mozilla.org/en-US/docs/Web/API/Document/fullscreenEnabled
+pub fn fullscreenEnabled(self: Document) bool {
+    std.debug.assert(!self.handle.isNull());
+    return self.handle.get("fullscreenEnabled", bool);
+}
+
+/// Returns the `Element` currently displayed in fullscreen mode, or `null`.
+/// https://developer.mozilla.org/en-US/docs/Web/API/Document/fullscreenElement
+pub fn fullscreenElement(self: Document) ?Element {
+    std.debug.assert(!self.handle.isNull());
+    const el = self.handle.get("fullscreenElement", zjb.Handle);
+    if (el.isNull()) {
+        el.release();
+        return null;
+    }
+    return Element.fromHandle(el);
+}
+
+/// Requests that the user agent exit fullscreen mode.
+/// Caller must `.release()` the returned `Promise`.
+/// https://developer.mozilla.org/en-US/docs/Web/API/Document/exitFullscreen
+pub fn exitFullscreen(self: Document) webapi.Promise.Typed(void) {
+    std.debug.assert(!self.handle.isNull());
+    const p = self.handle.call("exitFullscreen", .{}, zjb.Handle);
+    std.debug.assert(!p.isNull());
+    return .fromHandle(p);
+}
+
 /// Attaches an owned-handle typed listener receiving
 /// `webapi.Event.EventFor(event)`.
 pub fn addEventListenerOwned(
@@ -243,12 +272,51 @@ pub fn addEventListenerOwned(
     self.asElement().addEventListenerOwned(event, Context, ctx, f);
 }
 
+/// Attaches a context-bound listener and returns its owned JS listener handle
+/// for later removal with `removeEventListener`. Caller must `.release()` it.
+pub fn addEventListenerRemovable(
+    self: Document,
+    comptime event: []const u8,
+    comptime Context: type,
+    ctx: *Context,
+    comptime f: *const fn (*Context, webapi.Event.EventFor(event)) void,
+) zjb.Handle {
+    return self.asElement().addEventListenerRemovable(event, Context, ctx, f);
+}
+
+/// Like `addEventListenerRemovable`, transferring event handle ownership to
+/// `f`. Caller must `.release()` the returned listener handle.
+pub fn addEventListenerOwnedRemovable(
+    self: Document,
+    comptime event: []const u8,
+    comptime Context: type,
+    ctx: *Context,
+    comptime f: *const fn (*Context, webapi.Event.EventFor(event)) void,
+) zjb.Handle {
+    return self.asElement().addEventListenerOwnedRemovable(
+        event,
+        Context,
+        ctx,
+        f,
+    );
+}
+
+/// Removes a listener previously attached via `addEventListenerRemovable`.
+/// Does not release `listener_h`.
+pub fn removeEventListener(
+    self: Document,
+    comptime event: []const u8,
+    listener_h: zjb.Handle,
+) void {
+    self.asElement().removeEventListener(event, listener_h);
+}
+
 /// Copies the document's `title` property into `buf`.
 /// https://developer.mozilla.org/en-US/docs/Web/API/Document/title
 pub fn getTitle(self: Document, buf: []u8) []u8 {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(buf.len > 0);
-    const title_h = self.handle.get("title", zjb.Handle);
+    const title_h = self.handle.get("title", webapi.Handle);
     defer title_h.release();
     if (title_h.isNull()) return "";
     return webapi.String.readHandle(title_h, buf);
@@ -262,7 +330,7 @@ pub fn getTitleAlloc(
 ) ![]u8 {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(@backingInt(self.handle) != 0);
-    const title_h = self.handle.get("title", zjb.Handle);
+    const title_h = self.handle.get("title", webapi.Handle);
     defer title_h.release();
     return webapi.String.readHandleAlloc(allocator, title_h);
 }

@@ -704,7 +704,7 @@ test "webapi.Promise.Typed.thenFnOwned wrappers and handle cleanup" {
                 if (!mod.isNull()) self.mod_calls += 1;
             }
 
-            fn onErr(self: *@This(), err_h: zjb.Handle) void {
+            fn onErr(self: *@This(), err_h: webapi.Handle) void {
                 defer if (!err_h.isNull()) err_h.release();
                 self.err_calls += 1;
             }
@@ -739,17 +739,17 @@ test "webapi shared callback dispatcher and trampolines" {
     {
         const State = struct {
             count: u32 = 0,
-            fn onCall(self: *@This(), h: zjb.Handle) void {
+            fn onCall(self: *@This(), h: webapi.Handle) void {
                 _ = h;
                 self.count += 1;
             }
-            fn onOther(self: *@This(), h: zjb.Handle) void {
+            fn onOther(self: *@This(), h: webapi.Handle) void {
                 _ = h;
                 self.count += 2;
             }
         };
         const EmptyCtx = struct {
-            fn onEmpty(_: *@This(), _: zjb.Handle) void {}
+            fn onEmpty(_: *@This(), _: webapi.Handle) void {}
         };
 
         var state: State = .{};
@@ -1170,7 +1170,7 @@ test "webapi.WebRTC, WebSocket, and BroadcastChannel typed event wrappers" {
             fn onApplied(self: *@This()) void {
                 self.void_calls += 1;
             }
-            fn onErr(self: *@This(), _: zjb.Handle) void {
+            fn onErr(self: *@This(), _: webapi.Handle) void {
                 self.err_calls += 1;
             }
         };
@@ -2182,7 +2182,7 @@ test "webapi.File.List, dom.DataTransfer, DragEvent, and Element.files integrati
                 as_file.release();
             }
             const Ctx = struct {
-                fn onStr(_: *@This(), _: zjb.Handle) void {}
+                fn onStr(_: *@This(), _: webapi.Handle) void {}
             };
             var ctx: Ctx = .{};
             item.getAsString(Ctx, &ctx, Ctx.onStr);
@@ -2778,7 +2778,7 @@ test "webapi.WebGPU, Navigator.gpu, WorkerNavigator.gpu, and GPUUncapturedErrorE
                 cp.release();
             }
             fn onVoid(_: *@This()) void {}
-            fn onReject(_: *@This(), _: zjb.Handle) void {}
+            fn onReject(_: *@This(), _: webapi.Handle) void {}
             fn onUncaptured(
                 _: *@This(),
                 ev: Event.GPUUncapturedErrorEvent,
@@ -3564,7 +3564,7 @@ test "webapi.Object, Array, js, codec.TextDecoder, and DOM additions" {
         arr.pushString("c");
         _ = arr.len();
         _ = webapi.Array.isArray(arr.handle);
-        const item = arr.get(0, zjb.Handle);
+        const item = arr.get(0, webapi.Handle);
         item.release();
         const strs = try arr.toStringsAlloc(alloc);
         defer {
@@ -3682,7 +3682,7 @@ test "webapi.Object, Array, js, codec.TextDecoder, and DOM additions" {
             fn onLaunch(_: *@This(), lp: webapi.dom.LaunchParams) void {
                 lp.release();
             }
-            fn onStr(_: *@This(), h: zjb.Handle) void {
+            fn onStr(_: *@This(), h: webapi.Handle) void {
                 h.release();
             }
             fn onGeoOk(_: *@This(), pos: webapi.dom.Geolocation.Position) void {
@@ -3734,6 +3734,456 @@ test "webapi.Object, Array, js, codec.TextDecoder, and DOM additions" {
         defer pc.release();
         pc.createOfferOwned(OwnedCtx, &octx, OwnedCtx.onDesc, OwnedCtx.onStr);
         pc.createAnswerOwned(OwnedCtx, &octx, OwnedCtx.onDesc, OwnedCtx.onStr);
+    }
+    try Mock.assertNoHandleLeaks();
+}
+
+test "JSON, Map, Set, TypedArrays, Math, Proxy, and Promise.all/any" {
+    const alloc = std.testing.allocator;
+    Mock.reset();
+    {
+        // JSON
+        _ = webapi.JSON.isSupported();
+        const parsed = webapi.JSON.parse("{\"a\":1}");
+        defer parsed.release();
+        if (webapi.JSON.tryParse("{bad")) |v| v.release();
+
+        var buf: [128]u8 = undefined;
+        _ = webapi.JSON.stringify(parsed, &buf);
+        const s_alloc = try webapi.JSON.stringifyAlloc(alloc, parsed);
+        if (s_alloc.len > 0) alloc.free(s_alloc);
+        var aw: std.Io.Writer.Allocating = .init(alloc);
+        defer aw.deinit();
+        try webapi.JSON.stringifyWriter(parsed, &aw.writer);
+        _ = webapi.JSON.stringifyPretty(parsed, 2, &buf);
+        const sp_alloc = try webapi.JSON.stringifyPrettyAlloc(alloc, parsed, 2);
+        if (sp_alloc.len > 0) alloc.free(sp_alloc);
+        try webapi.JSON.stringifyPrettyWriter(parsed, 2, &aw.writer);
+        if (webapi.JSON.tryStringifyHandle(parsed)) |h| h.release();
+
+        // Map & Set
+        _ = webapi.Map.isSupported();
+        const map = webapi.Map.init();
+        defer map.release();
+        map.setString("k", @as(i32, 42));
+        _ = map.hasString("k");
+        _ = map.getString("k", i32);
+        _ = map.size();
+        const mk = map.keys();
+        mk.release();
+        const mv = map.values();
+        mv.release();
+        const me = map.entries();
+        me.release();
+        _ = map.deleteString("k");
+        map.clear();
+
+        _ = webapi.Set.isSupported();
+        const set = webapi.Set.init();
+        defer set.release();
+        set.addString("v");
+        _ = set.hasString("v");
+        _ = set.size();
+        const sv = set.values();
+        sv.release();
+        const se = set.entries();
+        se.release();
+        _ = set.deleteString("v");
+        set.clear();
+
+        const IterCtx = struct {
+            count: usize = 0,
+            fn onVal(self: *@This(), _: zjb.Handle) void {
+                self.count += 1;
+            }
+            fn onValOwned(self: *@This(), h: zjb.Handle) void {
+                self.count += 1;
+                h.release();
+            }
+        };
+        var ictx: IterCtx = .{};
+        map.forEach(IterCtx, &ictx, IterCtx.onVal);
+        map.forEachOwned(IterCtx, &ictx, IterCtx.onValOwned);
+        set.forEach(IterCtx, &ictx, IterCtx.onVal);
+        set.forEachOwned(IterCtx, &ictx, IterCtx.onValOwned);
+
+        // TypedArrays
+        const i8_arr = webapi.Int8Array.init(4);
+        defer i8_arr.release();
+        i8_arr.indexSet(0, -5);
+        _ = i8_arr.indexGet(0);
+        _ = i8_arr.indexOf(-5);
+        _ = i8_arr.len();
+        _ = i8_arr.byteLength();
+        _ = i8_arr.byteOffset();
+        const i8_buf = i8_arr.buffer();
+        i8_buf.release();
+        const i8_sub = i8_arr.subarray(0, 2);
+        i8_sub.release();
+        const i8_sl = i8_arr.slice(0, 2);
+        i8_sl.release();
+        i8_arr.fill(1, 0, 2);
+        const i8_from = webapi.Int8Array.fromSlice(&.{ -1, 2 });
+        i8_from.release();
+
+        const u8c = webapi.Uint8ClampedArray.init(4);
+        defer u8c.release();
+        const u8c_v = webapi.Uint8ClampedArray.viewOf(&.{ 0, 128, 255 });
+        u8c_v.release();
+
+        const i16a = webapi.Int16Array.init(2);
+        defer i16a.release();
+        const u16a = webapi.Uint16Array.init(2);
+        defer u16a.release();
+        const i32a = webapi.Int32Array.init(2);
+        defer i32a.release();
+        const u32a = webapi.Uint32Array.init(2);
+        defer u32a.release();
+        u32a.indexSet(0, 4000000000);
+        _ = u32a.indexGet(0);
+        const f32a = webapi.Float32Array.init(2);
+        defer f32a.release();
+        const f64a = webapi.Float64Array.init(2);
+        defer f64a.release();
+        const bi64a = webapi.BigInt64Array.init(2);
+        defer bi64a.release();
+        const bu64a = webapi.BigUint64Array.init(2);
+        defer bu64a.release();
+        bu64a.indexSet(0, 123);
+        _ = bu64a.indexGet(0);
+
+        // Math
+        _ = webapi.Math.abs(-1.0);
+        _ = webapi.Math.acos(0.5);
+        _ = webapi.Math.asin(0.5);
+        _ = webapi.Math.atan(1.0);
+        _ = webapi.Math.atan2(1.0, 2.0);
+        _ = webapi.Math.cbrt(8.0);
+        _ = webapi.Math.ceil(1.2);
+        _ = webapi.Math.clz32(1);
+        _ = webapi.Math.cos(0.0);
+        _ = webapi.Math.exp(1.0);
+        _ = webapi.Math.floor(1.8);
+        _ = webapi.Math.hypot(3.0, 4.0);
+        _ = webapi.Math.imul(3, 7);
+        _ = webapi.Math.log(1.0);
+        _ = webapi.Math.log10(10.0);
+        _ = webapi.Math.log2(8.0);
+        _ = webapi.Math.max(1.0, 2.0);
+        _ = webapi.Math.min(1.0, 2.0);
+        _ = webapi.Math.pow(2.0, 8.0);
+        _ = webapi.Math.random();
+        _ = webapi.Math.round(1.5);
+        _ = webapi.Math.sign(-3.0);
+        _ = webapi.Math.sin(0.0);
+        _ = webapi.Math.sqrt(16.0);
+        _ = webapi.Math.tan(0.0);
+        _ = webapi.Math.trunc(1.9);
+
+        // Proxy
+        _ = webapi.Proxy.isSupported();
+        const target = webapi.Object.init();
+        defer target.release();
+        const proxy = webapi.Proxy.init(target.handle, .{});
+        defer proxy.release();
+        const rev = webapi.Proxy.revocable(target.handle, .{});
+        defer rev.release();
+        const rev_p = rev.proxy();
+        rev_p.release();
+        rev.revoke();
+
+        // Promise.all / Promise.any
+        const p_arr = webapi.Array.init();
+        defer p_arr.release();
+        const p_all = webapi.Promise.all(p_arr);
+        p_all.release();
+        const p_any = webapi.Promise.any(p_arr);
+        p_any.release();
+        webapi.js.clearHelpers();
+    }
+    try Mock.assertNoHandleLeaks();
+}
+
+test "DOMParser, Forms, Canvas2D, OffscreenCanvas, ImageBitmap, Screen, StorageManager, LockManager, Fullscreen, atob/btoa, removeEventListener, Wasm streaming" {
+    const alloc = std.testing.allocator;
+    Mock.reset();
+    {
+        // DOMParser
+        _ = dom.DOMParser.isSupported();
+        const parser = dom.DOMParser.init();
+        defer parser.release();
+        const parsed_doc = parser.parseFromString("<p>hi</p>", "text/html");
+        parsed_doc.release();
+
+        // FormData, HTMLFormElement, HTMLInputElement
+        const doc = dom.document();
+        const form_el = doc.createElement("form");
+        defer form_el.release();
+        const form = form_el.asForm();
+        var buf: [128]u8 = undefined;
+        form.setAction("/submit");
+        _ = form.action(&buf);
+        form.setMethod("post");
+        _ = form.method(&buf);
+        form.setName("demo");
+        _ = form.name(&buf);
+        form.setEnctype("multipart/form-data");
+        _ = form.enctype(&buf);
+        form.setNoValidate(true);
+        _ = form.noValidate();
+        _ = form.len();
+        const elems = form.elements();
+        elems.release();
+        _ = form.checkValidity();
+        _ = form.reportValidity();
+        form.requestSubmit(null);
+        form.reset();
+
+        const fd = form.formData();
+        defer fd.release();
+        fd.append("field", "value");
+        fd.set("field", "updated");
+        _ = fd.has("field");
+        _ = fd.getText("field", &buf);
+        const all_vals = fd.getAll("field");
+        all_vals.release();
+        const fk = fd.keys();
+        fk.release();
+        const fv = fd.values();
+        fv.release();
+        const fe = fd.entries();
+        fe.release();
+        fd.delete("field");
+
+        const input_el = doc.createElement("input");
+        defer input_el.release();
+        const input = input_el.asInput();
+        input.setInputType("text");
+        _ = input.inputType(&buf);
+        input.setName("user");
+        _ = input.name(&buf);
+        input.setValue("alice");
+        _ = input.value(&buf);
+        const iv = try input.valueAlloc(alloc);
+        if (iv.len > 0) alloc.free(iv);
+        var aw: std.Io.Writer.Allocating = .init(alloc);
+        defer aw.deinit();
+        _ = try input.valueWriter(&aw.writer);
+        input.setChecked(true);
+        _ = input.checked();
+        input.setDisabled(false);
+        _ = input.disabled();
+        input.setReadOnly(false);
+        _ = input.readOnly();
+        input.setRequired(true);
+        _ = input.required();
+        input.setPlaceholder("Enter name");
+        _ = input.placeholder(&buf);
+        input.setValueAsNumber(7.0);
+        _ = input.valueAsNumber();
+        _ = input.checkValidity();
+        _ = input.reportValidity();
+        input.setCustomValidity("");
+        input.select();
+
+        // HTMLCanvasElement, OffscreenCanvas, ImageBitmap
+        const canvas_el = doc.createElement("canvas");
+        defer canvas_el.release();
+        const canvas = canvas_el.asCanvas();
+        canvas.setWidth(320);
+        canvas.setHeight(200);
+        _ = canvas.width();
+        _ = canvas.height();
+        _ = canvas.toDataURL("image/png", null, &buf);
+        const data_url = try canvas.toDataURLAlloc(alloc, null, null);
+        if (data_url.len > 0) alloc.free(data_url);
+        try canvas.toDataURLWriter(null, null, &aw.writer);
+
+        const BlobCtx = struct {
+            fn onBlob(_: *@This(), _: webapi.Blob) void {}
+            fn onBlobOwned(_: *@This(), b: webapi.Blob) void {
+                b.release();
+            }
+        };
+        var bctx: BlobCtx = .{};
+        canvas.toBlob(BlobCtx, &bctx, BlobCtx.onBlob, "image/png", 0.9);
+        canvas.toBlobOwned(BlobCtx, &bctx, BlobCtx.onBlobOwned, null, null);
+
+        const ctx2d = try canvas.getContext2D();
+        defer ctx2d.release();
+        ctx2d.translate(10.0, 20.0);
+        ctx2d.rotate(0.5);
+        ctx2d.scale(1.5, 1.5);
+        ctx2d.transform(1.0, 0.0, 0.0, 1.0, 0.0, 0.0);
+        ctx2d.setTransform(1.0, 0.0, 0.0, 1.0, 0.0, 0.0);
+        ctx2d.resetTransform();
+        ctx2d.beginPath();
+        ctx2d.arc(10.0, 10.0, 5.0, 0.0, webapi.Math.PI * 2.0, false);
+        ctx2d.arcTo(10.0, 10.0, 20.0, 20.0, 4.0);
+        ctx2d.ellipse(10.0, 10.0, 5.0, 8.0, 0.0, 0.0, 3.14, false);
+        ctx2d.bezierCurveTo(1.0, 2.0, 3.0, 4.0, 5.0, 6.0);
+        ctx2d.quadraticCurveTo(1.0, 2.0, 3.0, 4.0);
+        ctx2d.clip();
+        ctx2d.clipWithRule(.evenodd);
+        ctx2d.fillWithRule(.nonzero);
+
+        const grad = ctx2d.createLinearGradient(0.0, 0.0, 100.0, 0.0);
+        defer grad.release();
+        grad.addColorStop(0.0, "#000");
+        grad.addColorStop(1.0, "#fff");
+        ctx2d.setFillStyleHandle(grad);
+        ctx2d.setStrokeStyleHandle(grad);
+
+        const rgrad = ctx2d.createRadialGradient(0.0, 0.0, 1.0, 0.0, 0.0, 10.0);
+        defer rgrad.release();
+        const cgrad = ctx2d.createConicGradient(0.0, 50.0, 50.0);
+        defer cgrad.release();
+        const pat = ctx2d.createPattern(canvas_el, .repeat);
+        defer pat.release();
+
+        ctx2d.setShadowBlur(4.0);
+        _ = ctx2d.shadowBlur();
+        ctx2d.setShadowColor("rgba(0,0,0,0.5)");
+        _ = ctx2d.shadowColor(&buf);
+        ctx2d.setShadowOffsetX(2.0);
+        _ = ctx2d.shadowOffsetX();
+        ctx2d.setShadowOffsetY(3.0);
+        _ = ctx2d.shadowOffsetY();
+        ctx2d.setGlobalAlpha(0.75);
+        _ = ctx2d.globalAlpha();
+        ctx2d.setGlobalCompositeOperation("multiply");
+        _ = ctx2d.globalCompositeOperation(&buf);
+
+        const idata = ctx2d.createImageData(4, 4);
+        defer idata.release();
+        _ = idata.width();
+        _ = idata.height();
+        const idata_bytes = idata.data();
+        idata_bytes.release();
+        const idata2 = ctx2d.getImageData(0.0, 0.0, 4.0, 4.0);
+        defer idata2.release();
+        ctx2d.putImageData(idata, 0.0, 0.0);
+        ctx2d.putImageDataDirty(idata, 0.0, 0.0, 0.0, 0.0, 2.0, 2.0);
+
+        _ = dom.OffscreenCanvas.isSupported();
+        const off = dom.OffscreenCanvas.init(64, 64);
+        defer off.release();
+        off.setWidth(128);
+        off.setHeight(128);
+        _ = off.width();
+        _ = off.height();
+        const off_p = off.convertToBlob(.{ .type = "image/png", .quality = 0.8 });
+        off_p.release();
+        const bmp = off.transferToImageBitmap();
+        defer bmp.release();
+        _ = bmp.width();
+        _ = bmp.height();
+        bmp.close();
+
+        _ = dom.ImageBitmap.isSupported();
+        const bmp_p = dom.ImageBitmap.create(canvas);
+        bmp_p.release();
+        const bmp_rp = dom.ImageBitmap.createRect(canvas, 0.0, 0.0, 10.0, 10.0);
+        bmp_rp.release();
+
+        // Fullscreen API & Screen
+        _ = doc.fullscreenEnabled();
+        if (doc.fullscreenElement()) |fs_el| fs_el.release();
+        const req_fs = input_el.requestFullscreen();
+        req_fs.release();
+        const exit_fs = doc.exitFullscreen();
+        exit_fs.release();
+
+        const win = dom.window();
+        const scr = win.screen();
+        defer scr.release();
+        _ = scr.width();
+        _ = scr.height();
+        _ = scr.availWidth();
+        _ = scr.availHeight();
+        _ = scr.colorDepth();
+        _ = scr.pixelDepth();
+        _ = scr.isExtended();
+        _ = scr.orientationType(&buf);
+
+        // StorageManager & LockManager on Navigator and WorkerNavigator
+        const nav = win.navigator();
+        defer nav.release();
+        const sm = nav.storage();
+        defer sm.release();
+        const est_p = sm.estimate();
+        est_p.release();
+        const pers_p = sm.persisted();
+        pers_p.release();
+        const req_pers_p = sm.persist();
+        req_pers_p.release();
+        const dir_p = sm.getDirectory();
+        dir_p.release();
+
+        const lm = nav.locks();
+        defer lm.release();
+        const LockCtx = struct {
+            fn onLock(_: *@This(), _: zjb.Handle) void {}
+            fn onLockOwned(_: *@This(), h: zjb.Handle) void {
+                h.release();
+            }
+        };
+        var lctx: LockCtx = .{};
+        const lr1 = lm.request("demo-lock", LockCtx, &lctx, LockCtx.onLock);
+        lr1.release();
+        const lr2 = lm.requestOwned("demo-lock", LockCtx, &lctx, LockCtx.onLockOwned);
+        lr2.release();
+        const lr3 = lm.requestWithOptions(
+            "demo-lock",
+            .{ .mode = .shared, .if_available = true },
+            LockCtx,
+            &lctx,
+            LockCtx.onLock,
+        );
+        lr3.release();
+        const lq_p = lm.query();
+        lq_p.release();
+
+        // atob / btoa
+        _ = webapi.btoa("hello", &buf);
+        _ = webapi.atob("aGVsbG8=", &buf);
+        _ = win.btoa("hello", &buf);
+        _ = win.atob("aGVsbG8=", &buf);
+        const b64 = try webapi.js.btoaAlloc(alloc, "hello");
+        if (b64.len > 0) alloc.free(b64);
+        const raw = try webapi.js.atobAlloc(alloc, "aGVsbG8=");
+        if (raw.len > 0) alloc.free(raw);
+
+        // removeEventListener
+        const EvCtx = struct {
+            fn onClick(_: *@This(), _: webapi.Event.PointerEvent) void {}
+        };
+        var ectx: EvCtx = .{};
+        const listener_h = input_el.addEventListenerRemovable(
+            "click",
+            EvCtx,
+            &ectx,
+            EvCtx.onClick,
+        );
+        input_el.removeEventListener("click", listener_h);
+        listener_h.release();
+
+        const win_lh = win.addEventListenerRemovable(
+            "click",
+            EvCtx,
+            &ectx,
+            EvCtx.onClick,
+        );
+        win.removeEventListener("click", win_lh);
+        win_lh.release();
+
+        // WebAssembly streaming
+        const fake_resp = webapi.Fetch.Response.fromHandle(Mock.allocHandle("Response"));
+        defer fake_resp.release();
+        const cs_p = try webapi.WebAssembly.compileStreaming(fake_resp);
+        cs_p.release();
+        const is_p = try webapi.WebAssembly.instantiateStreaming(fake_resp, null);
+        is_p.release();
     }
     try Mock.assertNoHandleLeaks();
 }

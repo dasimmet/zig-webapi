@@ -14,12 +14,12 @@ const Promise = webapi.Promise;
 const zjb = webapi.zjb;
 
 // File-level struct members
-handle: zjb.Handle,
+handle: webapi.Handle,
 pub const @"null": Queue = .{ .handle = .null };
 
 // Public functions
 /// Wraps a non-null JS `GPUQueue` handle.
-pub fn fromHandle(handle: zjb.Handle) Queue {
+pub fn fromHandle(handle: webapi.Handle) Queue {
     std.debug.assert(!handle.isNull());
     std.debug.assert(@backingInt(handle) != 0);
     return .{ .handle = handle };
@@ -65,7 +65,7 @@ pub fn submit(self: Queue, command_buffers: []const CommandBuffer) void {
 pub fn onSubmittedWorkDone(self: Queue) Promise.Typed(void) {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(@backingInt(self.handle) != 0);
-    const p = self.handle.call("onSubmittedWorkDone", .{}, zjb.Handle);
+    const p = self.handle.call("onSubmittedWorkDone", .{}, webapi.Handle);
     if (p.isNull()) {
         p.release();
         return .{ .promise = .null };

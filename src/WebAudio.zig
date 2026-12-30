@@ -32,11 +32,11 @@ pub const ContextState = enum {
 /// End destination of an audio graph (speakers).
 /// https://developer.mozilla.org/en-US/docs/Web/API/AudioDestinationNode
 pub const AudioDestinationNode = struct {
-    handle: zjb.Handle,
+    handle: webapi.Handle,
     pub const @"null": AudioDestinationNode = .{ .handle = .null };
 
     /// Wraps a non-null JS `AudioDestinationNode` handle.
-    pub fn fromHandle(handle: zjb.Handle) AudioDestinationNode {
+    pub fn fromHandle(handle: webapi.Handle) AudioDestinationNode {
         std.debug.assert(!handle.isNull());
         std.debug.assert(@backingInt(handle) != 0);
         return .{ .handle = handle };
@@ -54,10 +54,10 @@ pub const AudioDestinationNode = struct {
 };
 
 // Public helpers
-/// Extracts a non-null `zjb.Handle` from a handle or wrapper with `.handle`.
-pub fn handleOf(dest: anytype) zjb.Handle {
+/// Extracts a non-null `webapi.Handle` from a handle or wrapper with `.handle`.
+pub fn handleOf(dest: anytype) webapi.Handle {
     const T = @TypeOf(dest);
-    if (T == zjb.Handle) {
+    if (T == webapi.Handle) {
         std.debug.assert(!dest.isNull());
         return dest;
     }
@@ -66,17 +66,17 @@ pub fn handleOf(dest: anytype) zjb.Handle {
         return dest.handle;
     }
     @compileError(
-        "expected zjb.Handle or WebAudio wrapper struct with .handle field",
+        "expected webapi.Handle or WebAudio wrapper struct with .handle field",
     );
 }
 
 /// Creates a temporary JS `Float32Array` view over WASM linear memory for
 /// synchronous Web Audio API calls. Caller must `.release()` the handle.
-pub fn float32ViewFromSlice(samples: []const f32) zjb.Handle {
+pub fn float32ViewFromSlice(samples: []const f32) webapi.Handle {
     std.debug.assert(samples.len > 0);
     const dv = zjb.dataView(samples);
     defer dv.release();
-    const buf_h = dv.get("buffer", zjb.Handle);
+    const buf_h = dv.get("buffer", webapi.Handle);
     defer buf_h.release();
     const byte_offset = dv.get("byteOffset", i32);
     const arr = zjb.global("Float32Array").new(.{

@@ -12,12 +12,12 @@ const BeforeInstallPromptEvent = @This();
 const zjb = webapi.zjb;
 
 // File-level struct members
-handle: zjb.Handle,
+handle: webapi.Handle,
 pub const @"null": BeforeInstallPromptEvent = .{ .handle = .null };
 
 // Public functions
 /// Wraps a non-null JS BeforeInstallPromptEvent handle.
-pub fn fromHandle(handle: zjb.Handle) BeforeInstallPromptEvent {
+pub fn fromHandle(handle: webapi.Handle) BeforeInstallPromptEvent {
     std.debug.assert(!handle.isNull());
     std.debug.assert(@backingInt(handle) != 0);
     return .{ .handle = handle };
@@ -57,7 +57,7 @@ pub fn prompt(self: BeforeInstallPromptEvent) webapi.Promise {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(@backingInt(self.handle) != 0);
     return webapi.Promise.fromHandle(
-        self.handle.call("prompt", .{}, zjb.Handle),
+        self.handle.call("prompt", .{}, webapi.Handle),
     );
 }
 
@@ -67,6 +67,6 @@ pub fn userChoice(self: BeforeInstallPromptEvent) webapi.Promise {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(@backingInt(self.handle) != 0);
     return webapi.Promise.fromHandle(
-        self.handle.get("userChoice", zjb.Handle),
+        self.handle.get("userChoice", webapi.Handle),
     );
 }

@@ -6,6 +6,8 @@
 const std = @import("std");
 const webapi = @import("webapi");
 const AudioInputDemo = @import("AudioInputDemo.zig");
+const Canvas2DDemo = @import("Canvas2DDemo.zig");
+const CoreApisDemo = @import("CoreApisDemo.zig");
 const CryptoDemo = @import("CryptoDemo.zig");
 const DomEventsDemo = @import("DomEventsDemo.zig");
 const DragDropDemo = @import("DragDropDemo.zig");
@@ -27,6 +29,8 @@ const dom = webapi.dom;
 // File-level struct members
 webgl: WebGLDemo,
 webgpu: WebGPUDemo = .{},
+canvas2d: Canvas2DDemo,
+core_apis: CoreApisDemo,
 dom_events: DomEventsDemo,
 fetch_demo: FetchDemo,
 crypto: CryptoDemo,
@@ -48,6 +52,11 @@ pub fn init(allocator: std.mem.Allocator) !*App {
 
     self.* = .{
         .webgl = try WebGLDemo.init(),
+        .canvas2d = .{ .allocator = allocator },
+        .core_apis = .{
+            .allocator = allocator,
+            .log_writer = .init(allocator),
+        },
         .dom_events = .{ .buf = .init(allocator) },
         .fetch_demo = .{},
         .crypto = .{ .allocator = allocator },
@@ -80,6 +89,8 @@ pub fn start(self: *App) void {
     self.webgl.updateBannerText(WebGLDemo.default_banner_text);
     self.webgl.rasterizeDice();
     self.webgpu.bind();
+    self.canvas2d.bind();
+    self.core_apis.bind();
 
     self.dom_events.bind(&self.webgl);
     self.fetch_demo.bind(&self.webgl);

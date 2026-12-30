@@ -173,7 +173,7 @@ pub const CopyExternalImageSourceInfo = types.CopyExternalImageSourceInfo;
 pub const CopyExternalImageDestInfo = types.CopyExternalImageDestInfo;
 
 // File-level struct members
-handle: zjb.Handle,
+handle: webapi.Handle,
 pub const @"null": WebGPU = .{ .handle = .null };
 
 // Public functions
@@ -182,7 +182,7 @@ pub const @"null": WebGPU = .{ .handle = .null };
 /// https://developer.mozilla.org/en-US/docs/Web/API/Navigator/gpu
 pub fn isSupported() bool {
     const nav = zjb.global("navigator");
-    const h = nav.get("gpu", zjb.Handle);
+    const h = nav.get("gpu", webapi.Handle);
     defer h.release();
     return !h.isNull();
 }
@@ -191,7 +191,7 @@ pub fn isSupported() bool {
 /// if WebGPU is not supported. Caller must `.release()` when non-null.
 /// https://developer.mozilla.org/en-US/docs/Web/API/Navigator/gpu
 pub fn fromNavigator() WebGPU {
-    const h = zjb.global("navigator").get("gpu", zjb.Handle);
+    const h = zjb.global("navigator").get("gpu", webapi.Handle);
     if (h.isNull()) {
         h.release();
         return .null;
@@ -200,7 +200,7 @@ pub fn fromNavigator() WebGPU {
 }
 
 /// Wraps a non-null JS `GPU` handle.
-pub fn fromHandle(handle: zjb.Handle) WebGPU {
+pub fn fromHandle(handle: webapi.Handle) WebGPU {
     std.debug.assert(!handle.isNull());
     std.debug.assert(@backingInt(handle) != 0);
     return .{ .handle = handle };
@@ -227,8 +227,8 @@ pub fn requestAdapter(
     const p = if (options) |opt| blk: {
         const opt_h = opt.toHandle();
         defer opt_h.release();
-        break :blk self.handle.call("requestAdapter", .{opt_h}, zjb.Handle);
-    } else self.handle.call("requestAdapter", .{}, zjb.Handle);
+        break :blk self.handle.call("requestAdapter", .{opt_h}, webapi.Handle);
+    } else self.handle.call("requestAdapter", .{}, webapi.Handle);
     if (p.isNull()) {
         p.release();
         return .{ .promise = .null };
@@ -251,7 +251,7 @@ pub fn getPreferredCanvasFormat(self: WebGPU) ?TextureFormat {
 pub fn getPreferredCanvasFormatRaw(self: WebGPU, buf: []u8) []u8 {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(buf.len > 0);
-    const fmt_h = self.handle.call("getPreferredCanvasFormat", .{}, zjb.Handle);
+    const fmt_h = self.handle.call("getPreferredCanvasFormat", .{}, webapi.Handle);
     defer fmt_h.release();
     if (fmt_h.isNull()) return "";
     return webapi.String.readHandle(fmt_h, buf);
@@ -262,7 +262,7 @@ pub fn getPreferredCanvasFormatRaw(self: WebGPU, buf: []u8) []u8 {
 /// https://developer.mozilla.org/en-US/docs/Web/API/GPU/wgslLanguageFeatures
 pub fn wgslLanguageFeatures(self: WebGPU) SupportedFeatures {
     std.debug.assert(!self.handle.isNull());
-    const h = self.handle.get("wgslLanguageFeatures", zjb.Handle);
+    const h = self.handle.get("wgslLanguageFeatures", webapi.Handle);
     if (h.isNull()) {
         h.release();
         return .null;
@@ -279,7 +279,7 @@ pub const RequestAdapterOptions = struct {
     feature_level: ?[]const u8 = null,
 
     /// Converts these options into a JS `GPURequestAdapterOptions` handle.
-    pub fn toHandle(self: RequestAdapterOptions) zjb.Handle {
+    pub fn toHandle(self: RequestAdapterOptions) webapi.Handle {
         const obj = zjb.global("Object").new(.{});
         std.debug.assert(!obj.isNull());
         std.debug.assert(@backingInt(obj) != 0);

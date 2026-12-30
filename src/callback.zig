@@ -3,7 +3,7 @@
 //! Exports at most two C-ABI dispatcher entry points (`webapi_callback` and
 //! `webapi_callback_owned`) via `zjb.fnHandle`, memoizes the bound function
 //! trampoline per `(Context, owned, f)` as a `zjb.ConstHandle`, and binds the
-//! runtime context pointer into a releasable `zjb.Handle`.
+//! runtime context pointer into a releasable `webapi.Handle`.
 
 const std = @import("std");
 const webapi = @import("webapi.zig");
@@ -16,7 +16,7 @@ const JsPtrInt = @Int(.signed, @bitSizeOf(usize));
 pub fn memoizeCallback(
     comptime Context: type,
     comptime owned: bool,
-    comptime f: *const fn (*Context, zjb.Handle) void,
+    comptime f: *const fn (*Context, webapi.Handle) void,
 ) zjb.ConstHandle {
     std.debug.assert(@intFromPtr(f) != 0);
 
@@ -30,7 +30,7 @@ pub fn memoizeCallback(
             );
             const h = callback(owned).call(
                 "bind",
-                .{ zjb.Handle.null, tramp_ptr },
+                .{ webapi.Handle.null, tramp_ptr },
                 zjb.ConstHandle,
             );
             std.debug.assert(!h.isNull());
@@ -41,28 +41,28 @@ pub fn memoizeCallback(
 }
 
 /// Binds runtime `ctx` onto the memoized dispatcher handle for `(Context,
-/// owned, f)`, returning a `zjb.Handle` that the caller must release.
+/// owned, f)`, returning a `webapi.Handle` that the caller must release.
 pub fn bindCallback(
     comptime Context: type,
     comptime owned: bool,
     ctx: *Context,
-    comptime f: *const fn (*Context, zjb.Handle) void,
-) zjb.Handle {
+    comptime f: *const fn (*Context, webapi.Handle) void,
+) webapi.Handle {
     std.debug.assert(@intFromPtr(ctx) != 0 or @sizeOf(Context) == 0);
     std.debug.assert(@intFromPtr(f) != 0);
 
     const ctx_ptr: JsPtrInt = @bitCast(@intFromPtr(ctx));
     return memoizeCallback(Context, owned, f).call(
         "bind",
-        .{ zjb.Handle.null, ctx_ptr },
-        zjb.Handle,
+        .{ webapi.Handle.null, ctx_ptr },
+        webapi.Handle,
     );
 }
 
 /// Type-erased internal trampoline signature invoked by `callback`.
-const CallbackTrampoline = *const fn (*anyopaque, zjb.Handle) void;
+const CallbackTrampoline = *const fn (*anyopaque, webapi.Handle) void;
 
-/// Wraps `f` to construct `ReturnType` from `zjb.Handle` and attaches the
+/// Wraps `f` to construct `ReturnType` from `webapi.Handle` and attaches the
 /// listener onto JS object `h` (`owned` controls automatic payload release).
 pub fn attachTypedListener(
     comptime Context: type,
@@ -74,7 +74,7 @@ pub fn attachTypedListener(
     ctx: *Context,
 ) void {
     const TypeWrapper = struct {
-        fn wrap_f(inner_ctx: *Context, handle: zjb.Handle) void {
+        fn wrap_f(inner_ctx: *Context, handle: webapi.Handle) void {
             f(inner_ctx, ReturnType.fromHandle(handle));
         }
     };
@@ -95,20 +95,91 @@ pub fn attachBoundListener(
     comptime owned: bool,
     comptime event_name: []const u8,
     h: anytype,
-    comptime f: *const fn (*Context, zjb.Handle) void,
+    comptime f: *const fn (*Context, webapi.Handle) void,
     ctx: *Context,
 ) void {
-    if (@TypeOf(h) != zjb.Handle and @TypeOf(h) != zjb.ConstHandle) {
+    const bound_f = attachBoundListenerHandle(
+        Context,
+        owned,
+        event_name,
+        h,
+        f,
+        ctx,
+    );
+    bound_f.release();
+}
+
+/// Binds a callback, registers it via `h.addEventListener(event_name, ...)`,
+/// and returns the owned JS listener handle so it can later be passed to
+/// `detachListener` / `removeEventListener`. Caller must `.release()` the
+/// returned handle when done.
+pub fn attachBoundListenerHandle(
+    comptime Context: type,
+    comptime owned: bool,
+    comptime event_name: []const u8,
+    h: anytype,
+    comptime f: *const fn (*Context, webapi.Handle) void,
+    ctx: *Context,
+) webapi.Handle {
+    if (@TypeOf(h) != webapi.Handle and @TypeOf(h) != zjb.ConstHandle) {
         @compileError("expected a Handle or ConstHandle");
     }
     std.debug.assert(event_name.len > 0);
     std.debug.assert(!h.isNull());
 
     const bound_f = bindCallback(Context, owned, ctx, f);
-    defer bound_f.release();
     h.call("addEventListener", .{
         zjb.constString(event_name),
         bound_f,
+    }, void);
+    return bound_f;
+}
+
+/// Like `attachTypedListener`, returning the owned JS listener handle so it
+/// can be unregistered with `detachListener` / `removeEventListener`. Caller
+/// must `.release()` the returned handle when done.
+pub fn attachTypedListenerHandle(
+    comptime Context: type,
+    comptime ReturnType: type,
+    comptime owned: bool,
+    comptime event_name: []const u8,
+    h: anytype,
+    comptime f: *const fn (*Context, ReturnType) void,
+    ctx: *Context,
+) zjb.Handle {
+    const TypeWrapper = struct {
+        fn wrap_f(inner_ctx: *Context, handle: zjb.Handle) void {
+            f(inner_ctx, ReturnType.fromHandle(handle));
+        }
+    };
+    return attachBoundListenerHandle(
+        Context,
+        owned,
+        event_name,
+        h,
+        &TypeWrapper.wrap_f,
+        ctx,
+    );
+}
+
+/// Unregisters a previously attached listener handle via
+/// `h.removeEventListener(event_name, listener_h)`. Does not release
+/// `listener_h`.
+pub fn detachListener(
+    comptime event_name: []const u8,
+    h: anytype,
+    listener_h: zjb.Handle,
+) void {
+    if (@TypeOf(h) != zjb.Handle and @TypeOf(h) != zjb.ConstHandle) {
+        @compileError("expected a Handle or ConstHandle");
+    }
+    std.debug.assert(event_name.len > 0);
+    std.debug.assert(!h.isNull());
+    std.debug.assert(!listener_h.isNull());
+
+    h.call("removeEventListener", .{
+        zjb.constString(event_name),
+        listener_h,
     }, void);
 }
 

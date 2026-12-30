@@ -43,7 +43,7 @@ banner_texture: WebGL.Texture,
 banner_pos_loc: i32,
 banner_uv_loc: i32,
 u_banner: WebGL.UniformLocation,
-frame_cb: zjb.Handle = .null,
+frame_cb: webapi.Handle = .null,
 dice_source: ?DiceSource = null,
 yaw: f32 = 0.65,
 pitch: f32 = -0.45,
@@ -256,7 +256,7 @@ pub fn formatReport(
 // Extra classes
 const DiceSource = struct {
     image: webapi.Image,
-    url: zjb.Handle,
+    url: webapi.Handle,
 };
 
 const Vertex = extern struct {
@@ -364,7 +364,7 @@ fn onDiceDecoded(self: *WebGLDemo) void {
     dom.window().requestAnimationFrame(self.frame_cb);
 }
 
-fn onDiceError(self: *WebGLDemo, err: zjb.Handle) void {
+fn onDiceError(self: *WebGLDemo, err: webapi.Handle) void {
     self.releaseDiceSource();
     webapi.console.@"error"("Could not load the dice texture:", .{err});
 }
@@ -460,11 +460,11 @@ fn render(self: *WebGLDemo) void {
     self.gl.disableVertexAttribArray(self.banner_uv_loc);
 }
 
-fn onFrame(self: *WebGLDemo, ts_h: zjb.Handle) void {
+fn onFrame(self: *WebGLDemo, ts_h: webapi.Handle) void {
     if (ts_h.isNull()) return;
     const ts_ms = zjb.global("Number").call(
         "call",
-        .{ zjb.Handle.null, ts_h },
+        .{ webapi.Handle.null, ts_h },
         f64,
     );
     if (self.last_frame_ms) |prev_ms| {

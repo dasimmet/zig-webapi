@@ -572,7 +572,7 @@ pub fn applyIdbResult(
     self: *FileSystem,
     mount_point: *ActiveIndexedFsMountPoint,
     path: []const u8,
-    result_h: zjb.Handle,
+    result_h: webapi.Handle,
 ) void {
     std.debug.assert(path.len > 0);
 
@@ -1135,7 +1135,7 @@ const IndexedFsOpenContext = struct {
         self.finish();
     }
 
-    fn onError(self: *IndexedFsOpenContext, _: zjb.Handle) void {
+    fn onError(self: *IndexedFsOpenContext, _: webapi.Handle) void {
         self.finish();
     }
 };
@@ -1145,8 +1145,8 @@ const IndexedFsPreloadContext = struct {
     mount_index: usize,
     prefix: []const u8,
     tx: webapi.IndexedDb.Transaction = .null,
-    keys_req: zjb.Handle = .null,
-    vals_req: zjb.Handle = .null,
+    keys_req: webapi.Handle = .null,
+    vals_req: webapi.Handle = .null,
 
     fn start(
         fs: *FileSystem,
@@ -1168,7 +1168,7 @@ const IndexedFsPreloadContext = struct {
         }
         defer store.release();
 
-        var key_range: zjb.Handle = .null;
+        var key_range: webapi.Handle = .null;
         defer if (!key_range.isNull()) key_range.release();
         if (owned_prefix.len > 0) {
             key_range = buildPrefixKeyRange(fs.allocator, owned_prefix);
@@ -1229,9 +1229,9 @@ const IndexedFsPreloadContext = struct {
 
     fn finish(self: *IndexedFsPreloadContext, succeeded: bool) void {
         if (!self.tx.isNull()) {
-            self.tx.handle.set("oncomplete", zjb.Handle.null);
-            self.tx.handle.set("onerror", zjb.Handle.null);
-            self.tx.handle.set("onabort", zjb.Handle.null);
+            self.tx.handle.set("oncomplete", webapi.Handle.null);
+            self.tx.handle.set("onerror", webapi.Handle.null);
+            self.tx.handle.set("onabort", webapi.Handle.null);
             self.tx.release();
             self.tx = .null;
         }
@@ -1271,7 +1271,7 @@ const IndexedFsPreloadContext = struct {
         self: *IndexedFsPreloadContext,
         dir_path: []const u8,
         key_str: []const u8,
-        val_h: zjb.Handle,
+        val_h: webapi.Handle,
         default_mtime: u64,
     ) void {
         std.debug.assert(key_str.len > 0);
@@ -1299,12 +1299,12 @@ const IndexedFsPreloadContext = struct {
         };
     }
 
-    fn onComplete(self: *IndexedFsPreloadContext, _: zjb.Handle) void {
+    fn onComplete(self: *IndexedFsPreloadContext, _: webapi.Handle) void {
         std.debug.assert(!self.keys_req.isNull());
 
-        const keys_arr = self.keys_req.get("result", zjb.Handle);
+        const keys_arr = self.keys_req.get("result", webapi.Handle);
         defer if (!keys_arr.isNull()) keys_arr.release();
-        const vals_arr = self.vals_req.get("result", zjb.Handle);
+        const vals_arr = self.vals_req.get("result", webapi.Handle);
         defer if (!vals_arr.isNull()) vals_arr.release();
 
         if (!keys_arr.isNull() and !vals_arr.isNull()) {
@@ -1313,9 +1313,9 @@ const IndexedFsPreloadContext = struct {
             const default_mtime = self.fs.nextTimestampNs();
             var i: i32 = 0;
             while (i < count) : (i += 1) {
-                const key_h = keys_arr.indexGet(i, zjb.Handle);
+                const key_h = keys_arr.indexGet(i, webapi.Handle);
                 defer key_h.release();
-                const val_h = vals_arr.indexGet(i, zjb.Handle);
+                const val_h = vals_arr.indexGet(i, webapi.Handle);
                 defer val_h.release();
 
                 var key_buf: [1024]u8 = undefined;
@@ -1337,7 +1337,7 @@ const IndexedFsPreloadContext = struct {
         self.finish(true);
     }
 
-    fn onAbortOrError(self: *IndexedFsPreloadContext, _: zjb.Handle) void {
+    fn onAbortOrError(self: *IndexedFsPreloadContext, _: webapi.Handle) void {
         self.finish(false);
     }
 };
@@ -1345,9 +1345,9 @@ const IndexedFsPreloadContext = struct {
 fn buildPrefixKeyRange(
     allocator: std.mem.Allocator,
     prefix: []const u8,
-) zjb.Handle {
+) webapi.Handle {
     std.debug.assert(prefix.len > 0);
-    const range_cls = zjb.ConstHandle.global.get("IDBKeyRange", zjb.Handle);
+    const range_cls = zjb.ConstHandle.global.get("IDBKeyRange", webapi.Handle);
     defer range_cls.release();
     if (range_cls.isNull()) return .null;
 
@@ -1362,7 +1362,7 @@ fn buildPrefixKeyRange(
     defer lo_s.release();
     const hi_s = zjb.string(upper);
     defer hi_s.release();
-    return range_cls.call("bound", .{ lo_s, hi_s }, zjb.Handle);
+    return range_cls.call("bound", .{ lo_s, hi_s }, webapi.Handle);
 }
 
 fn resolvePreloadPrefix(

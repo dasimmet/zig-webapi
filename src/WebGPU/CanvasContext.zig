@@ -14,7 +14,7 @@ const Element = webapi.dom.Element;
 const zjb = webapi.zjb;
 
 // File-level struct members
-handle: zjb.Handle,
+handle: webapi.Handle,
 pub const @"null": CanvasContext = .{ .handle = .null };
 
 // Public functions
@@ -27,7 +27,7 @@ pub fn fromCanvas(canvas_el: Element) CanvasContext {
     const h = canvas_el.handle.call(
         "getContext",
         .{zjb.constString("webgpu")},
-        zjb.Handle,
+        webapi.Handle,
     );
     if (h.isNull()) {
         h.release();
@@ -37,7 +37,7 @@ pub fn fromCanvas(canvas_el: Element) CanvasContext {
 }
 
 /// Wraps a non-null JS `GPUCanvasContext` handle.
-pub fn fromHandle(handle: zjb.Handle) CanvasContext {
+pub fn fromHandle(handle: webapi.Handle) CanvasContext {
     std.debug.assert(!handle.isNull());
     std.debug.assert(@backingInt(handle) != 0);
     return .{ .handle = handle };
@@ -75,7 +75,7 @@ pub fn unconfigure(self: CanvasContext) void {
 /// https://developer.mozilla.org/en-US/docs/Web/API/GPUCanvasContext/getCurrentTexture
 pub fn getCurrentTexture(self: CanvasContext) Texture {
     std.debug.assert(!self.handle.isNull());
-    const h = self.handle.call("getCurrentTexture", .{}, zjb.Handle);
+    const h = self.handle.call("getCurrentTexture", .{}, webapi.Handle);
     if (h.isNull()) {
         h.release();
         return .null;
@@ -88,7 +88,7 @@ pub fn getCurrentTexture(self: CanvasContext) Texture {
 /// https://developer.mozilla.org/en-US/docs/Web/API/GPUCanvasContext/canvas
 pub fn canvas(self: CanvasContext) Element {
     std.debug.assert(!self.handle.isNull());
-    const h = self.handle.get("canvas", zjb.Handle);
+    const h = self.handle.get("canvas", webapi.Handle);
     if (h.isNull()) {
         h.release();
         return .null;
@@ -108,7 +108,7 @@ pub const Configuration = struct {
     alpha_mode: types.CanvasAlphaMode = .@"opaque",
 
     /// Converts this configuration into a JS `GPUCanvasConfiguration` handle.
-    pub fn toHandle(self: Configuration) zjb.Handle {
+    pub fn toHandle(self: Configuration) webapi.Handle {
         std.debug.assert(!self.device.isNull());
         std.debug.assert(self.usage != 0);
         const obj = zjb.global("Object").new(.{});

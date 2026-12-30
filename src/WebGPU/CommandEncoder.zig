@@ -16,12 +16,12 @@ const CommandEncoder = @This();
 const zjb = webapi.zjb;
 
 // File-level struct members
-handle: zjb.Handle,
+handle: webapi.Handle,
 pub const @"null": CommandEncoder = .{ .handle = .null };
 
 // Public functions
 /// Wraps a non-null JS `GPUCommandEncoder` handle.
-pub fn fromHandle(handle: zjb.Handle) CommandEncoder {
+pub fn fromHandle(handle: webapi.Handle) CommandEncoder {
     std.debug.assert(!handle.isNull());
     std.debug.assert(@backingInt(handle) != 0);
     return .{ .handle = handle };
@@ -58,7 +58,7 @@ pub fn beginRenderPass(
     std.debug.assert(!self.handle.isNull());
     const desc_h = descriptor.toHandle();
     defer desc_h.release();
-    const h = self.handle.call("beginRenderPass", .{desc_h}, zjb.Handle);
+    const h = self.handle.call("beginRenderPass", .{desc_h}, webapi.Handle);
     if (h.isNull()) {
         h.release();
         return .null;
@@ -77,8 +77,8 @@ pub fn beginComputePass(
     const h = if (descriptor) |desc| blk: {
         const desc_h = desc.toHandle();
         defer desc_h.release();
-        break :blk self.handle.call("beginComputePass", .{desc_h}, zjb.Handle);
-    } else self.handle.call("beginComputePass", .{}, zjb.Handle);
+        break :blk self.handle.call("beginComputePass", .{desc_h}, webapi.Handle);
+    } else self.handle.call("beginComputePass", .{}, webapi.Handle);
     if (h.isNull()) {
         h.release();
         return .null;
@@ -237,8 +237,8 @@ pub fn finish(
     const h = if (descriptor) |desc| blk: {
         const desc_h = desc.toHandle();
         defer desc_h.release();
-        break :blk self.handle.call("finish", .{desc_h}, zjb.Handle);
-    } else self.handle.call("finish", .{}, zjb.Handle);
+        break :blk self.handle.call("finish", .{desc_h}, webapi.Handle);
+    } else self.handle.call("finish", .{}, webapi.Handle);
     if (h.isNull()) {
         h.release();
         return .null;
@@ -253,7 +253,7 @@ pub const Descriptor = struct {
     label: ?[]const u8 = null,
 
     /// Converts this descriptor into a JS `GPUCommandEncoderDescriptor` handle.
-    pub fn toHandle(self: Descriptor) zjb.Handle {
+    pub fn toHandle(self: Descriptor) webapi.Handle {
         const obj = zjb.global("Object").new(.{});
         std.debug.assert(!obj.isNull());
         std.debug.assert(@backingInt(obj) != 0);

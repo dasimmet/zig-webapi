@@ -15,12 +15,12 @@ const ComputePassEncoder = @This();
 const zjb = webapi.zjb;
 
 // File-level struct members
-handle: zjb.Handle,
+handle: webapi.Handle,
 pub const @"null": ComputePassEncoder = .{ .handle = .null };
 
 // Public functions
 /// Wraps a non-null JS `GPUComputePassEncoder` handle.
-pub fn fromHandle(handle: zjb.Handle) ComputePassEncoder {
+pub fn fromHandle(handle: webapi.Handle) ComputePassEncoder {
     std.debug.assert(!handle.isNull());
     std.debug.assert(@backingInt(handle) != 0);
     return .{ .handle = handle };
@@ -64,7 +64,7 @@ pub fn setBindGroup(
     dynamic_offsets: []const u32,
 ) void {
     std.debug.assert(!self.handle.isNull());
-    const bg_h: zjb.Handle = if (bind_group) |bg| bg.handle else .null;
+    const bg_h: webapi.Handle = if (bind_group) |bg| bg.handle else .null;
     if (dynamic_offsets.len > 0) {
         const arr = types.u32ArrayView(dynamic_offsets);
         defer arr.release();
@@ -153,7 +153,7 @@ pub const Descriptor = struct {
     timestamp_writes: ?RenderPassEncoder.TimestampWrites = null,
 
     /// Converts this descriptor into a JS `GPUComputePassDescriptor` handle.
-    pub fn toHandle(self: Descriptor) zjb.Handle {
+    pub fn toHandle(self: Descriptor) webapi.Handle {
         const obj = zjb.global("Object").new(.{});
         std.debug.assert(!obj.isNull());
         std.debug.assert(@backingInt(obj) != 0);

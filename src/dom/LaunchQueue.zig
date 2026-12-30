@@ -12,12 +12,12 @@ const LaunchQueue = @This();
 const zjb = webapi.zjb;
 
 // File-level struct members
-handle: zjb.Handle,
+handle: webapi.Handle,
 pub const @"null": LaunchQueue = .{ .handle = .null };
 
 // Public functions
 /// Wraps a non-null JS LaunchQueue handle.
-pub fn fromHandle(handle: zjb.Handle) LaunchQueue {
+pub fn fromHandle(handle: webapi.Handle) LaunchQueue {
     std.debug.assert(!handle.isNull());
     std.debug.assert(@backingInt(handle) != 0);
     return .{ .handle = handle };
@@ -74,7 +74,7 @@ fn setConsumerImpl(
     std.debug.assert(@intFromPtr(ctx) != 0 or @sizeOf(Context) == 0);
 
     const Wrapper = struct {
-        fn call(inner_ctx: *Context, params_h: zjb.Handle) void {
+        fn call(inner_ctx: *Context, params_h: webapi.Handle) void {
             consumer(inner_ctx, LaunchParams.fromHandle(params_h));
         }
     };

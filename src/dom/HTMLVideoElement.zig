@@ -15,12 +15,12 @@ const Promise = webapi.Promise;
 const zjb = webapi.zjb;
 
 // File-level struct members
-handle: zjb.Handle,
+handle: webapi.Handle,
 pub const @"null": HTMLVideoElement = .{ .handle = .null };
 
 // Public functions
 /// Wraps a non-null JS `HTMLVideoElement` handle.
-pub fn fromHandle(handle: zjb.Handle) HTMLVideoElement {
+pub fn fromHandle(handle: webapi.Handle) HTMLVideoElement {
     std.debug.assert(!handle.isNull());
     std.debug.assert(@backingInt(handle) != 0);
     return .{ .handle = handle };

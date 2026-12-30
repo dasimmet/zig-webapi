@@ -10,12 +10,12 @@ const WorkerLocation = @This();
 const zjb = webapi.zjb;
 
 // File-level struct members
-handle: zjb.Handle,
+handle: webapi.Handle,
 pub const @"null": WorkerLocation = .{ .handle = .null };
 
 // Public functions
 /// Wraps a non-null JS WorkerLocation handle.
-pub fn fromHandle(handle: zjb.Handle) WorkerLocation {
+pub fn fromHandle(handle: webapi.Handle) WorkerLocation {
     std.debug.assert(!handle.isNull());
     std.debug.assert(@backingInt(handle) != 0);
     return .{ .handle = handle };
@@ -95,7 +95,7 @@ fn readStringProp(
 ) []u8 {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(buf.len > 0);
-    const h = self.handle.get(prop, zjb.Handle);
+    const h = self.handle.get(prop, webapi.Handle);
     defer h.release();
     if (h.isNull()) return "";
     return webapi.String.readHandle(h, buf);

@@ -13,12 +13,12 @@ const Promise = webapi.Promise;
 const zjb = webapi.zjb;
 
 // File-level struct members
-handle: zjb.Handle,
+handle: webapi.Handle,
 pub const @"null": ShaderModule = .{ .handle = .null };
 
 // Public functions
 /// Wraps a non-null JS `GPUShaderModule` handle.
-pub fn fromHandle(handle: zjb.Handle) ShaderModule {
+pub fn fromHandle(handle: webapi.Handle) ShaderModule {
     std.debug.assert(!handle.isNull());
     std.debug.assert(@backingInt(handle) != 0);
     return .{ .handle = handle };
@@ -53,7 +53,7 @@ pub fn setLabel(self: ShaderModule, value: []const u8) void {
 pub fn getCompilationInfo(self: ShaderModule) Promise.Typed(CompilationInfo) {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(@backingInt(self.handle) != 0);
-    const p = self.handle.call("getCompilationInfo", .{}, zjb.Handle);
+    const p = self.handle.call("getCompilationInfo", .{}, webapi.Handle);
     if (p.isNull()) {
         p.release();
         return .{ .promise = .null };
@@ -69,7 +69,7 @@ pub const Descriptor = struct {
     code: []const u8,
 
     /// Converts this descriptor into a JS `GPUShaderModuleDescriptor` handle.
-    pub fn toHandle(self: Descriptor) zjb.Handle {
+    pub fn toHandle(self: Descriptor) webapi.Handle {
         std.debug.assert(self.code.len > 0);
         const obj = zjb.global("Object").new(.{});
         std.debug.assert(!obj.isNull());
@@ -83,11 +83,11 @@ pub const Descriptor = struct {
 /// Single WGSL diagnostic message (`GPUCompilationMessage`).
 /// https://developer.mozilla.org/en-US/docs/Web/API/GPUCompilationMessage
 pub const CompilationMessage = struct {
-    handle: zjb.Handle,
+    handle: webapi.Handle,
     pub const @"null": CompilationMessage = .{ .handle = .null };
 
     /// Wraps a non-null JS `GPUCompilationMessage` handle.
-    pub fn fromHandle(handle: zjb.Handle) CompilationMessage {
+    pub fn fromHandle(handle: webapi.Handle) CompilationMessage {
         std.debug.assert(!handle.isNull());
         std.debug.assert(@backingInt(handle) != 0);
         return .{ .handle = handle };
@@ -140,11 +140,11 @@ pub const CompilationMessage = struct {
 /// Result of `ShaderModule.getCompilationInfo()` (`GPUCompilationInfo`).
 /// https://developer.mozilla.org/en-US/docs/Web/API/GPUCompilationInfo
 pub const CompilationInfo = struct {
-    handle: zjb.Handle,
+    handle: webapi.Handle,
     pub const @"null": CompilationInfo = .{ .handle = .null };
 
     /// Wraps a non-null JS `GPUCompilationInfo` handle.
-    pub fn fromHandle(handle: zjb.Handle) CompilationInfo {
+    pub fn fromHandle(handle: webapi.Handle) CompilationInfo {
         std.debug.assert(!handle.isNull());
         std.debug.assert(@backingInt(handle) != 0);
         return .{ .handle = handle };
@@ -163,7 +163,7 @@ pub const CompilationInfo = struct {
     /// Returns the number of compilation messages in `info.messages`.
     pub fn messageCount(self: CompilationInfo) usize {
         if (self.handle.isNull()) return 0;
-        const msgs = self.handle.get("messages", zjb.Handle);
+        const msgs = self.handle.get("messages", webapi.Handle);
         if (msgs.isNull()) {
             msgs.release();
             return 0;
@@ -176,7 +176,7 @@ pub const CompilationInfo = struct {
     /// Returns an owned `CompilationMessage` at `idx`, or `null` if out of bounds.
     pub fn getMessage(self: CompilationInfo, idx: usize) ?CompilationMessage {
         if (self.handle.isNull()) return null;
-        const msgs = self.handle.get("messages", zjb.Handle);
+        const msgs = self.handle.get("messages", webapi.Handle);
         if (msgs.isNull()) {
             msgs.release();
             return null;
@@ -185,7 +185,7 @@ pub const CompilationInfo = struct {
         const raw_len = msgs.get("length", i32);
         const len: usize = if (raw_len > 0) @intCast(raw_len) else 0;
         if (idx >= len) return null;
-        const item = msgs.indexGet(@as(i32, @intCast(idx)), zjb.Handle);
+        const item = msgs.indexGet(@as(i32, @intCast(idx)), webapi.Handle);
         if (item.isNull()) {
             item.release();
             return null;

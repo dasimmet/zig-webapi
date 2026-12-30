@@ -104,7 +104,7 @@ fn onDropZoneDrop(self: *DragDropDemo, ev: Event.DragEvent) void {
     dom.document().setElemText("drop-output", "Dropped item contained no files.");
 }
 
-fn onDropFileInputChange(self: *DragDropDemo, ev_h: zjb.Handle) void {
+fn onDropFileInputChange(self: *DragDropDemo, ev_h: webapi.Handle) void {
     const ev = Event.fromHandle(ev_h);
     const target_h = ev.target();
     if (target_h.isNull()) return;

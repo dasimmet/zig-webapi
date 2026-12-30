@@ -10,12 +10,12 @@ const Clipboard = @This();
 const zjb = webapi.zjb;
 
 // File-level struct members
-handle: zjb.Handle,
+handle: webapi.Handle,
 pub const @"null": Clipboard = .{ .handle = .null };
 
 // Public functions
 /// Wraps a non-null JS `Clipboard` handle.
-pub fn fromHandle(handle: zjb.Handle) Clipboard {
+pub fn fromHandle(handle: webapi.Handle) Clipboard {
     std.debug.assert(!handle.isNull());
     std.debug.assert(@backingInt(handle) != 0);
     return .{ .handle = handle };
@@ -38,7 +38,7 @@ pub fn writeText(self: Clipboard, text: []const u8) webapi.Promise.Typed(void) {
     std.debug.assert(text.len <= 1024 * 1024);
     const text_s = zjb.string(text);
     defer text_s.release();
-    const h = self.handle.call("writeText", .{text_s}, zjb.Handle);
+    const h = self.handle.call("writeText", .{text_s}, webapi.Handle);
     return .fromHandle(h);
 }
 
@@ -47,5 +47,5 @@ pub fn writeText(self: Clipboard, text: []const u8) webapi.Promise.Typed(void) {
 pub fn readText(self: Clipboard) webapi.Promise {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(@backingInt(self.handle) != 0);
-    return .fromHandle(self.handle.call("readText", .{}, zjb.Handle));
+    return .fromHandle(self.handle.call("readText", .{}, webapi.Handle));
 }

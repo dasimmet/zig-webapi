@@ -13,12 +13,12 @@ const MediaStreamTrackEvent = @This();
 const zjb = webapi.zjb;
 
 // File-level struct members
-handle: zjb.Handle,
+handle: webapi.Handle,
 pub const @"null": MediaStreamTrackEvent = .{ .handle = .null };
 
 // Public functions
 /// Wraps a non-null JS `MediaStreamTrackEvent` handle.
-pub fn fromHandle(handle: zjb.Handle) MediaStreamTrackEvent {
+pub fn fromHandle(handle: webapi.Handle) MediaStreamTrackEvent {
     std.debug.assert(!handle.isNull());
     std.debug.assert(@backingInt(handle) != 0);
     return .{ .handle = handle };
@@ -52,7 +52,7 @@ pub fn release(self: MediaStreamTrackEvent) void {
 pub fn track(self: MediaStreamTrackEvent) MediaStreamTrack {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(@backingInt(self.handle) != 0);
-    const h = self.handle.get("track", zjb.Handle);
+    const h = self.handle.get("track", webapi.Handle);
     if (h.isNull()) return .null;
     return MediaStreamTrack.fromHandle(h);
 }

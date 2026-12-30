@@ -15,12 +15,12 @@ const RenderBundleEncoder = @This();
 const zjb = webapi.zjb;
 
 // File-level struct members
-handle: zjb.Handle,
+handle: webapi.Handle,
 pub const @"null": RenderBundleEncoder = .{ .handle = .null };
 
 // Public functions
 /// Wraps a non-null JS `GPURenderBundleEncoder` handle.
-pub fn fromHandle(handle: zjb.Handle) RenderBundleEncoder {
+pub fn fromHandle(handle: webapi.Handle) RenderBundleEncoder {
     std.debug.assert(!handle.isNull());
     std.debug.assert(@backingInt(handle) != 0);
     return .{ .handle = handle };
@@ -62,7 +62,7 @@ pub fn setBindGroup(
     dynamic_offsets: []const u32,
 ) void {
     std.debug.assert(!self.handle.isNull());
-    const bg_h: zjb.Handle = if (bind_group) |bg| bg.handle else .null;
+    const bg_h: webapi.Handle = if (bind_group) |bg| bg.handle else .null;
     if (dynamic_offsets.len > 0) {
         const arr = types.u32ArrayView(dynamic_offsets);
         defer arr.release();
@@ -85,7 +85,7 @@ pub fn setVertexBuffer(
     size_bytes: ?u64,
 ) void {
     std.debug.assert(!self.handle.isNull());
-    const buf_h: zjb.Handle = if (buffer) |b| b.handle else .null;
+    const buf_h: webapi.Handle = if (buffer) |b| b.handle else .null;
     if (size_bytes) |sz| {
         self.handle.call(
             "setVertexBuffer",
@@ -229,8 +229,8 @@ pub fn finish(
     const h = if (descriptor) |desc| blk: {
         const desc_h = desc.toHandle();
         defer desc_h.release();
-        break :blk self.handle.call("finish", .{desc_h}, zjb.Handle);
-    } else self.handle.call("finish", .{}, zjb.Handle);
+        break :blk self.handle.call("finish", .{desc_h}, webapi.Handle);
+    } else self.handle.call("finish", .{}, webapi.Handle);
     if (h.isNull()) {
         h.release();
         return .null;
@@ -250,7 +250,7 @@ pub const Descriptor = struct {
     stencil_read_only: bool = false,
 
     /// Converts this descriptor into a JS `GPURenderBundleEncoderDescriptor` handle.
-    pub fn toHandle(self: Descriptor) zjb.Handle {
+    pub fn toHandle(self: Descriptor) webapi.Handle {
         std.debug.assert(self.sample_count >= 1);
         const obj = zjb.global("Object").new(.{});
         std.debug.assert(!obj.isNull());
@@ -261,7 +261,7 @@ pub const Descriptor = struct {
             if (maybe_fmt) |fmt| {
                 arr.call("push", .{webapi.constTagName(fmt)}, void);
             } else {
-                arr.call("push", .{zjb.Handle.null}, void);
+                arr.call("push", .{webapi.Handle.null}, void);
             }
         }
         obj.set("colorFormats", arr);

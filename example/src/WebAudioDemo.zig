@@ -143,7 +143,7 @@ fn onAudioMp3Response(self: *WebAudioDemo, resp: Fetch.Response) void {
     ab_p.thenFn(WebAudioDemo, self, onAudioMp3Bytes, onAudioError);
 }
 
-fn onAudioMp3Bytes(self: *WebAudioDemo, buf_h: zjb.Handle) void {
+fn onAudioMp3Bytes(self: *WebAudioDemo, buf_h: webapi.Handle) void {
     if (self.audio_ctx.isNull()) {
         self.beep_loading = false;
         return;
@@ -203,12 +203,12 @@ fn onAudioMp3Ended(_: *WebAudioDemo, _: Event) void {
     dom.document().setElemText("audio-output", "blue-beep.mp3 playback finished.");
 }
 
-fn onAudioDecodedError(self: *WebAudioDemo, err_h: zjb.Handle) void {
+fn onAudioDecodedError(self: *WebAudioDemo, err_h: webapi.Handle) void {
     defer if (!err_h.isNull()) err_h.release();
     self.onAudioError(err_h);
 }
 
-fn onAudioError(self: *WebAudioDemo, err_h: zjb.Handle) void {
+fn onAudioError(self: *WebAudioDemo, err_h: webapi.Handle) void {
     self.beep_loading = false;
     webapi.console.@"error"("Web Audio failed:", .{err_h});
     dom.document().setElemText(

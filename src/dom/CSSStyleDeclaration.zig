@@ -10,12 +10,12 @@ const CSSStyleDeclaration = @This();
 const zjb = webapi.zjb;
 
 // File-level struct members
-handle: zjb.Handle,
+handle: webapi.Handle,
 pub const @"null": CSSStyleDeclaration = .{ .handle = .null };
 
 // Public functions
 /// Wraps a non-null JS `CSSStyleDeclaration` handle.
-pub fn fromHandle(handle: zjb.Handle) CSSStyleDeclaration {
+pub fn fromHandle(handle: webapi.Handle) CSSStyleDeclaration {
     std.debug.assert(!handle.isNull());
     std.debug.assert(@backingInt(handle) != 0);
     return .{ .handle = handle };
@@ -56,7 +56,7 @@ pub fn getPropertyValue(
     std.debug.assert(buf.len > 0);
     const prop_s = zjb.string(prop);
     defer prop_s.release();
-    const val_h = self.handle.call("getPropertyValue", .{prop_s}, zjb.Handle);
+    const val_h = self.handle.call("getPropertyValue", .{prop_s}, webapi.Handle);
     defer val_h.release();
     if (val_h.isNull()) return "";
     return webapi.String.readHandle(val_h, buf);
@@ -73,7 +73,7 @@ pub fn getPropertyValueAlloc(
     std.debug.assert(prop.len > 0);
     const prop_s = zjb.string(prop);
     defer prop_s.release();
-    const val_h = self.handle.call("getPropertyValue", .{prop_s}, zjb.Handle);
+    const val_h = self.handle.call("getPropertyValue", .{prop_s}, webapi.Handle);
     defer val_h.release();
     return webapi.String.readHandleAlloc(allocator, val_h);
 }

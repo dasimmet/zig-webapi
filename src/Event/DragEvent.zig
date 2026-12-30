@@ -15,12 +15,12 @@ const DragEvent = @This();
 const zjb = webapi.zjb;
 
 // File-level struct members
-handle: zjb.Handle,
+handle: webapi.Handle,
 pub const @"null": DragEvent = .{ .handle = .null };
 
 // Public functions
 /// Wraps a non-null JS DragEvent handle.
-pub fn fromHandle(handle: zjb.Handle) DragEvent {
+pub fn fromHandle(handle: webapi.Handle) DragEvent {
     std.debug.assert(!handle.isNull());
     std.debug.assert(@backingInt(handle) != 0);
     return .{ .handle = handle };
@@ -77,7 +77,7 @@ pub fn stopPropagation(self: DragEvent) void {
 pub fn dataTransfer(self: DragEvent) DataTransfer {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(@backingInt(self.handle) != 0);
-    const dt_h = self.handle.get("dataTransfer", zjb.Handle);
+    const dt_h = self.handle.get("dataTransfer", webapi.Handle);
     if (dt_h.isNull()) {
         dt_h.release();
         return .null;

@@ -61,12 +61,12 @@ const Event = @This();
 const zjb = webapi.zjb;
 
 // File-level struct members
-handle: zjb.Handle,
+handle: webapi.Handle,
 pub const @"null": Event = .{ .handle = .null };
 
 // Public functions
 /// Wraps a non-null JS Event handle as an Event view.
-pub fn fromHandle(handle: zjb.Handle) Event {
+pub fn fromHandle(handle: webapi.Handle) Event {
     std.debug.assert(!handle.isNull());
     std.debug.assert(@backingInt(handle) != 0);
     return .{ .handle = handle };
@@ -87,10 +87,10 @@ pub fn release(self: Event) void {
 pub fn preventDefault(self: Event) void {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(@backingInt(self.handle) != 0);
-    const prevent_fn = self.handle.get("preventDefault", zjb.Handle);
+    const prevent_fn = self.handle.get("preventDefault", webapi.Handle);
     if (!prevent_fn.isNull()) {
         defer prevent_fn.release();
-        prevent_fn.call("apply", .{ self.handle, zjb.Handle.null }, void);
+        prevent_fn.call("apply", .{ self.handle, webapi.Handle.null }, void);
     }
 }
 
@@ -99,10 +99,10 @@ pub fn preventDefault(self: Event) void {
 pub fn stopPropagation(self: Event) void {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(@backingInt(self.handle) != 0);
-    const stop_fn = self.handle.get("stopPropagation", zjb.Handle);
+    const stop_fn = self.handle.get("stopPropagation", webapi.Handle);
     if (!stop_fn.isNull()) {
         defer stop_fn.release();
-        stop_fn.call("apply", .{ self.handle, zjb.Handle.null }, void);
+        stop_fn.call("apply", .{ self.handle, webapi.Handle.null }, void);
     }
 }
 
@@ -111,10 +111,10 @@ pub fn stopPropagation(self: Event) void {
 pub fn stopImmediatePropagation(self: Event) void {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(@backingInt(self.handle) != 0);
-    const stop_fn = self.handle.get("stopImmediatePropagation", zjb.Handle);
+    const stop_fn = self.handle.get("stopImmediatePropagation", webapi.Handle);
     if (!stop_fn.isNull()) {
         defer stop_fn.release();
-        stop_fn.call("apply", .{ self.handle, zjb.Handle.null }, void);
+        stop_fn.call("apply", .{ self.handle, webapi.Handle.null }, void);
     }
 }
 
@@ -163,25 +163,25 @@ pub fn timeStamp(self: Event) f64 {
 pub fn eventType(self: Event, buf: []u8) []u8 {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(buf.len > 0);
-    const type_h = self.handle.get("type", zjb.Handle);
+    const type_h = self.handle.get("type", webapi.Handle);
     defer type_h.release();
     return webapi.String.readHandle(type_h, buf);
 }
 
 /// Returns an owned JS handle to `event.target`.
 /// https://developer.mozilla.org/en-US/docs/Web/API/Event/target
-pub fn target(self: Event) zjb.Handle {
+pub fn target(self: Event) webapi.Handle {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(@backingInt(self.handle) != 0);
-    return self.handle.get("target", zjb.Handle);
+    return self.handle.get("target", webapi.Handle);
 }
 
 /// Returns an owned JS handle to `event.currentTarget`.
 /// https://developer.mozilla.org/en-US/docs/Web/API/Event/currentTarget
-pub fn currentTarget(self: Event) zjb.Handle {
+pub fn currentTarget(self: Event) webapi.Handle {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(@backingInt(self.handle) != 0);
-    return self.handle.get("currentTarget", zjb.Handle);
+    return self.handle.get("currentTarget", webapi.Handle);
 }
 
 /// Maps a DOM event name at compile time to its typed Event wrapper struct.

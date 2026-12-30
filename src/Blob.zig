@@ -10,20 +10,20 @@ const Blob = @This();
 const zjb = webapi.zjb;
 
 // File-level struct members
-handle: zjb.Handle,
+handle: webapi.Handle,
 pub const @"null": Blob = .{ .handle = .null };
 
 // Public functions
 /// Returns true if `Blob` is available in the current global scope.
 pub fn isSupported() bool {
-    const cls = zjb.ConstHandle.global.get("Blob", zjb.Handle);
+    const cls = zjb.ConstHandle.global.get("Blob", webapi.Handle);
     defer cls.release();
     return !cls.isNull();
 }
 
 /// Constructs a `Blob` from a JS array handle of parts and optional `Options`.
 /// https://developer.mozilla.org/en-US/docs/Web/API/Blob/Blob
-pub fn init(parts: zjb.Handle, options: ?Options) Blob {
+pub fn init(parts: webapi.Handle, options: ?Options) Blob {
     std.debug.assert(!parts.isNull());
     std.debug.assert(@backingInt(parts) != 0);
 
@@ -65,7 +65,7 @@ pub fn fromText(data: []const u8, options: ?Options) Blob {
 }
 
 /// Wraps a non-null JS `Blob` handle.
-pub fn fromHandle(handle: zjb.Handle) Blob {
+pub fn fromHandle(handle: webapi.Handle) Blob {
     std.debug.assert(!handle.isNull());
     std.debug.assert(@backingInt(handle) != 0);
     return .{ .handle = handle };
@@ -98,7 +98,7 @@ pub fn size(self: Blob) u64 {
 pub fn mimeType(self: Blob, buf: []u8) []u8 {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(buf.len > 0);
-    const type_h = self.handle.get("type", zjb.Handle);
+    const type_h = self.handle.get("type", webapi.Handle);
     defer type_h.release();
     if (type_h.isNull()) return "";
     return webapi.String.readHandle(type_h, buf);
@@ -126,7 +126,7 @@ pub fn slice(
         return fromHandle(self.handle.call(
             "slice",
             .{ start_f, end_f, ct_s },
-            zjb.Handle,
+            webapi.Handle,
         ));
     }
     if (end) |e| {
@@ -135,14 +135,14 @@ pub fn slice(
         return fromHandle(self.handle.call(
             "slice",
             .{ start_f, end_f },
-            zjb.Handle,
+            webapi.Handle,
         ));
     }
     if (start) |s| {
         const start_f: f64 = @floatFromInt(s);
-        return fromHandle(self.handle.call("slice", .{start_f}, zjb.Handle));
+        return fromHandle(self.handle.call("slice", .{start_f}, webapi.Handle));
     }
-    return fromHandle(self.handle.call("slice", .{}, zjb.Handle));
+    return fromHandle(self.handle.call("slice", .{}, webapi.Handle));
 }
 
 /// Reads the `Blob` contents as a UTF-8 string into a `Promise`.
@@ -150,7 +150,7 @@ pub fn slice(
 pub fn text(self: Blob) webapi.Promise {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(@backingInt(self.handle) != 0);
-    const p = self.handle.call("text", .{}, zjb.Handle);
+    const p = self.handle.call("text", .{}, webapi.Handle);
     std.debug.assert(!p.isNull());
     return .fromHandle(p);
 }
@@ -160,7 +160,7 @@ pub fn text(self: Blob) webapi.Promise {
 pub fn arrayBuffer(self: Blob) webapi.Promise {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(@backingInt(self.handle) != 0);
-    const p = self.handle.call("arrayBuffer", .{}, zjb.Handle);
+    const p = self.handle.call("arrayBuffer", .{}, webapi.Handle);
     std.debug.assert(!p.isNull());
     return .fromHandle(p);
 }
@@ -170,17 +170,17 @@ pub fn arrayBuffer(self: Blob) webapi.Promise {
 pub fn bytes(self: Blob) webapi.Promise {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(@backingInt(self.handle) != 0);
-    const p = self.handle.call("bytes", .{}, zjb.Handle);
+    const p = self.handle.call("bytes", .{}, webapi.Handle);
     std.debug.assert(!p.isNull());
     return .fromHandle(p);
 }
 
 /// Returns an owned JS handle to a `ReadableStream` for the `Blob` contents.
 /// https://developer.mozilla.org/en-US/docs/Web/API/Blob/stream
-pub fn stream(self: Blob) zjb.Handle {
+pub fn stream(self: Blob) webapi.Handle {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(@backingInt(self.handle) != 0);
-    return self.handle.call("stream", .{}, zjb.Handle);
+    return self.handle.call("stream", .{}, webapi.Handle);
 }
 
 // Extra classes and constants
@@ -197,7 +197,7 @@ pub const Options = struct {
     endings: ?Endings = null,
 
     /// Converts these options into a JavaScript `BlobPropertyBag` object handle.
-    pub fn toHandle(self: Options) zjb.Handle {
+    pub fn toHandle(self: Options) webapi.Handle {
         const obj = zjb.global("Object").new(.{});
         std.debug.assert(!obj.isNull());
         std.debug.assert(@backingInt(obj) != 0);

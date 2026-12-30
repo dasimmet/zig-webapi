@@ -12,7 +12,7 @@ const String = webapi.String;
 const zjb = webapi.zjb;
 
 // File-level struct members
-handle: zjb.Handle,
+handle: webapi.Handle,
 pub const @"null": RegExp = .{ .handle = .null };
 
 // init
@@ -75,15 +75,15 @@ pub fn tryInitPattern(pattern: []const u8) ?RegExp {
 // Public functions
 /// Returns `true` if `RegExp` is available in the current global scope.
 pub fn isSupported() bool {
-    std.debug.assert(@sizeOf(RegExp) == @sizeOf(zjb.Handle));
-    const cls = zjb.ConstHandle.global.get("RegExp", zjb.Handle);
+    std.debug.assert(@sizeOf(RegExp) == @sizeOf(webapi.Handle));
+    const cls = zjb.ConstHandle.global.get("RegExp", webapi.Handle);
     defer cls.release();
     std.debug.assert(@backingInt(cls) != 0 or cls.isNull());
     return !cls.isNull();
 }
 
 /// Wraps a non-null JavaScript `RegExp` handle.
-pub fn fromHandle(handle: zjb.Handle) RegExp {
+pub fn fromHandle(handle: webapi.Handle) RegExp {
     std.debug.assert(!handle.isNull());
     std.debug.assert(@backingInt(handle) != 0);
     return .{ .handle = handle };
@@ -136,7 +136,7 @@ pub fn flagsAlloc(self: RegExp, allocator: std.mem.Allocator) ![]u8 {
 pub fn toStringAlloc(self: RegExp, allocator: std.mem.Allocator) ![]u8 {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(@backingInt(self.handle) != 0);
-    const s = self.handle.call("toString", .{}, zjb.Handle);
+    const s = self.handle.call("toString", .{}, webapi.Handle);
     defer s.release();
     return try String.readHandleAlloc(allocator, s);
 }
@@ -213,7 +213,7 @@ pub fn testStr(self: RegExp, input: []const u8) bool {
 
 /// Executes a match test against a JS string handle (`regExp.test(input)`).
 /// https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/RegExp/test
-pub fn testHandle(self: RegExp, input_h: zjb.Handle) bool {
+pub fn testHandle(self: RegExp, input_h: webapi.Handle) bool {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(!input_h.isNull());
     return self.handle.call("test", .{input_h}, bool);
@@ -233,10 +233,10 @@ pub fn exec(self: RegExp, input: []const u8) ?Match {
 /// Executes a search for a match in a JS string handle (`regExp.exec(input)`).
 /// Caller must `.release()` the returned `Match` when non-null.
 /// https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/RegExp/exec
-pub fn execHandle(self: RegExp, input_h: zjb.Handle) ?Match {
+pub fn execHandle(self: RegExp, input_h: webapi.Handle) ?Match {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(!input_h.isNull());
-    const h = self.handle.call("exec", .{input_h}, zjb.Handle);
+    const h = self.handle.call("exec", .{input_h}, webapi.Handle);
     if (h.isNull()) {
         h.release();
         return null;
@@ -252,7 +252,7 @@ pub fn match(self: RegExp, input: []const u8) ?Match {
     std.debug.assert(@intFromPtr(input.ptr) != 0 or input.len == 0);
     const s = zjb.string(input);
     defer s.release();
-    const h = s.call("match", .{self.handle}, zjb.Handle);
+    const h = s.call("match", .{self.handle}, webapi.Handle);
     if (h.isNull()) {
         h.release();
         return null;
@@ -277,12 +277,12 @@ pub fn search(self: RegExp, input: []const u8) ?usize {
 /// Splits `input` using `input.split(regExp)`. Caller must `.release()` the
 /// returned JS array handle.
 /// https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/split
-pub fn split(self: RegExp, input: []const u8) zjb.Handle {
+pub fn split(self: RegExp, input: []const u8) webapi.Handle {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(@intFromPtr(input.ptr) != 0 or input.len == 0);
     const s = zjb.string(input);
     defer s.release();
-    return s.call("split", .{self.handle}, zjb.Handle);
+    return s.call("split", .{self.handle}, webapi.Handle);
 }
 
 /// Replaces matches using `input.replace(regExp, replacement)`.
@@ -337,11 +337,11 @@ pub fn replaceAllAlloc(
 // Extra classes
 /// Wrapper for a JavaScript `RegExpExecArray` returned by `exec` or `match`.
 pub const Match = struct {
-    handle: zjb.Handle,
+    handle: webapi.Handle,
     pub const @"null": Match = .{ .handle = .null };
 
     /// Wraps a non-null JS `RegExpExecArray` handle.
-    pub fn fromHandle(handle: zjb.Handle) Match {
+    pub fn fromHandle(handle: webapi.Handle) Match {
         std.debug.assert(!handle.isNull());
         std.debug.assert(@backingInt(handle) != 0);
         return .{ .handle = handle };
@@ -383,17 +383,17 @@ pub const Match = struct {
     pub fn inputAlloc(self: Match, allocator: std.mem.Allocator) ![]u8 {
         std.debug.assert(!self.handle.isNull());
         std.debug.assert(@backingInt(self.handle) != 0);
-        const h = self.handle.get("input", zjb.Handle);
+        const h = self.handle.get("input", webapi.Handle);
         defer h.release();
         return try String.readHandleAlloc(allocator, h);
     }
 
     /// Returns the raw JS handle for capture group `idx` (0 = full match).
     /// Caller must `.release()` the returned handle when non-null.
-    pub fn groupHandle(self: Match, idx: usize) zjb.Handle {
+    pub fn groupHandle(self: Match, idx: usize) webapi.Handle {
         std.debug.assert(!self.handle.isNull());
         std.debug.assert(@backingInt(self.handle) != 0);
-        return self.handle.indexGet(@as(f64, @floatFromInt(idx)), zjb.Handle);
+        return self.handle.indexGet(@as(f64, @floatFromInt(idx)), webapi.Handle);
     }
 
     /// Reads capture group `idx` (0 = full match) as UTF-8, or `null` if the
@@ -426,7 +426,7 @@ fn callReplace(
     defer in_s.release();
     const rep_s = zjb.string(replacement);
     defer rep_s.release();
-    const out_h = in_s.call(method, .{ self.handle, rep_s }, zjb.Handle);
+    const out_h = in_s.call(method, .{ self.handle, rep_s }, webapi.Handle);
     return String.fromHandle(out_h);
 }
 
@@ -443,7 +443,7 @@ fn readStringProp(
 ) ![]u8 {
     std.debug.assert(!self.handle.isNull());
     std.debug.assert(@backingInt(self.handle) != 0);
-    const h = self.handle.get(prop, zjb.Handle);
+    const h = self.handle.get(prop, webapi.Handle);
     defer h.release();
     return try String.readHandleAlloc(allocator, h);
 }
